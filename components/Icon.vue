@@ -1,5 +1,5 @@
 <template>
-    <i v-if="name" :class="['hgi hgi-stroke', iconClass, size]"></i>
+    <i v-if="name" :class="['hgi hgi-stroke', iconClass, size, { 'hgi--flip': flip }]"></i>
 </template>
 
 <script setup lang="ts">
@@ -9,11 +9,11 @@ const props = withDefaults(
     defineProps<{
         name: string;
         size?: string;
-        clean?: boolean;
+        flip?: boolean;
     }>(),
     {
         size: 'sm',
-        clean: false
+        flip: false
     }
 );
 
@@ -96,6 +96,10 @@ const iconClass = computed(() => {
 
     &.lg {
         --tblr-icon-size: 1.5rem;
+    }
+
+    &.hgi--flip {
+        transform: scaleX(-1);
     }
 
     &.xl {

@@ -1,0 +1,52 @@
+================================================================================
+CATATAN UPGRADE HUGEICONS (STROKE ROUNDED) — NUXT-UI
+================================================================================
+
+Status Saat Ini:
+- Style         : Stroke Rounded (Free Tier — 100% gratis, tidak perlu beli Pro
+                  jika hanya membutuhkan style Stroke Rounded)
+- Lokal saat ini: 4.481 ikon (assets/css/hgi-stroke-rounded.css + public/fonts/)
+- Web terbaru   : ~6.083 ikon (HugeIcons v4.4.0 Stroke Rounded Free)
+- Catatan       : CDN publik (cdn.hugeicons.com/font/hgi-stroke-rounded.css)
+                  masih build lama (4.127 ikon), jadi JANGAN pakai CDN tersebut.
+
+--------------------------------------------------------------------------------
+CARA UPGRADE VIA HUGEICONS ICON FONT GENERATOR (DISARANKAN)
+--------------------------------------------------------------------------------
+1. Buka https://hugeicons.com dan masuk ke halaman Icon Font / Font Generator
+   (login akun gratis jika diminta).
+2. Pilih style: "Stroke Rounded" (Free) dan pilih seluruh ikon (Select All).
+3. Export / Download paket Webfont (format .woff2, .woff, dan file .css).
+4. Ekstrak hasil download, lalu timpa (replace) file berikut di repo ini:
+   - public/fonts/hgi-stroke-rounded.woff2
+   - public/fonts/hgi-stroke-rounded.woff  (opsional, untuk fallback)
+   - assets/css/hgi-stroke-rounded.css
+5. Buka assets/css/hgi-stroke-rounded.css dan pastikan bagian @font-face
+   mengarah ke path "/fonts/...":
+
+   @font-face {
+     font-family: "hugeicons-stroke-rounded";
+     src: url("/fonts/hgi-stroke-rounded.woff2") format("woff2"),
+          url("/fonts/hgi-stroke-rounded.woff") format("woff");
+     font-display: block;
+   }
+
+   Pastikan juga selector class utamanya tetap menggunakan `.hgi-stroke`
+   dan `.hgi-stroke.hgi-<nama-icon>:before` agar kompatibel dengan
+   components/Icon.vue.
+6. Verifikasi jumlah ikon baru lewat PowerShell:
+   (Select-String -Path 'assets/css/hgi-stroke-rounded.css' -Pattern '\.hgi-stroke\.hgi-' -AllMatches).Matches.Count
+7. Update angka jumlah ikon & versi di:
+   playground/pages/core/icon.vue
+8. Jalankan `yarn build` untuk memastikan tidak ada error, lalu commit & push.
+
+--------------------------------------------------------------------------------
+ALTERNATIF: GENERATE DARI NPM (@hugeicons/core-free-icons)
+--------------------------------------------------------------------------------
+Jika Font Generator membatasi jumlah ekspor sekaligus:
+1. Install sementara di folder terpisah: `@hugeicons/core-free-icons` (MIT).
+2. Konversi SVG ke webfont (.woff2 + .css) menggunakan `fantasticon` atau
+   `svgtofont` dengan prefix class `hgi-` dan font-family `hugeicons-stroke-rounded`.
+3. Salin hasil .woff2 ke `public/fonts/` dan .css ke `assets/css/`.
+================================================================================
+
