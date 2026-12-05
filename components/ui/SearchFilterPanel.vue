@@ -61,8 +61,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DropdownItem } from '~/components/ui/DropdownMenu.vue'
-import type { ActiveFilterItem } from '~/components/ui/ActiveFilters.vue'
+import type { DropdownItem } from './DropdownMenu.vue'
+import type { ActiveFilterItem } from './ActiveFilters.vue'
 
 const props = withDefaults(defineProps<{
   searchQuery: string

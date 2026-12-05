@@ -11,7 +11,7 @@
     <div ref="rootRef" class="relative w-full">
       <!-- Trigger -->
       <button :id="triggerId" ref="triggerRef" type="button" role="combobox" :aria-expanded="open"
-        aria-haspopup="listbox" :disabled="disabled" :aria-readonly="readonly || undefined"
+        aria-haspopup="listbox" :disabled="disabled || loading" :aria-readonly="readonly || undefined"
         :tabindex="readonly ? -1 : undefined" @click="toggleOpen" @keydown="handleTriggerKeydown"
         class="flex w-full items-center justify-between rounded-lg border transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         :class="[
@@ -36,8 +36,8 @@
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
 
-          <!-- Clear Button (Suffix X when clearable and value is selected) -->
-          <button v-if="showClearButton" type="button" @click.stop="clearSelection"
+          <!-- Clear Button (Suffix X when clearable and value is selected, hidden while loading) -->
+          <button v-if="showClearButton && !loading" type="button" @click.stop="clearSelection"
             class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-emerald-500 flex items-center justify-center"
             title="Clear" aria-label="Clear selection">
             <Icon name="cancel-01" class="text-xs" />

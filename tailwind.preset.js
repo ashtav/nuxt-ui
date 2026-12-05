@@ -1,32 +1,35 @@
+const withOpacity = (cssVar) =>
+  `color-mix(in srgb, var(${cssVar}) calc(<alpha-value> * 100%), transparent)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        'theme-app': 'var(--bg-app)',
-        'theme-card': 'var(--bg-card)',
-        'theme-hover': 'var(--bg-hover)',
-        'theme-input': 'var(--bg-input)',
-        'theme-border': 'var(--border-default)',
-        'theme-border-input': 'var(--border-input)',
-        'theme-range-bg': 'var(--date-range-bg)',
-        'theme-range-text': 'var(--date-range-text)',
-        'theme-primary': 'var(--primary)',
-        'theme-primary-hover': 'var(--primary-hover)',
-        'theme-primary-soft': 'var(--primary-soft)'
+        'theme-app': withOpacity('--bg-app'),
+        'theme-card': withOpacity('--bg-card'),
+        'theme-hover': withOpacity('--bg-hover'),
+        'theme-input': withOpacity('--bg-input'),
+        'theme-border': withOpacity('--border-default'),
+        'theme-border-input': withOpacity('--border-input'),
+        'theme-range-bg': withOpacity('--date-range-bg'),
+        'theme-range-text': withOpacity('--date-range-text'),
+        'theme-primary': withOpacity('--primary'),
+        'theme-primary-hover': withOpacity('--primary-hover'),
+        'theme-primary-soft': withOpacity('--primary-soft')
       },
       borderColor: {
-        'theme-border': 'var(--border-default)',
-        'theme-default': 'var(--border-default)',
-        'theme-card': 'var(--border-default)',
-        'theme-input': 'var(--border-input)'
+        'theme-border': withOpacity('--border-default'),
+        'theme-default': withOpacity('--border-default'),
+        'theme-card': withOpacity('--border-default'),
+        'theme-input': withOpacity('--border-input')
       },
       divideColor: {
-        'theme-border': 'var(--border-default)',
-        'theme-default': 'var(--border-default)',
-        'theme-card': 'var(--border-default)',
-        'theme-input': 'var(--border-input)'
+        'theme-border': withOpacity('--border-default'),
+        'theme-default': withOpacity('--border-default'),
+        'theme-card': withOpacity('--border-default'),
+        'theme-input': withOpacity('--border-input')
       },
       borderRadius: {
         'sm': 'calc(var(--radius, 0.75rem) - 4px)',

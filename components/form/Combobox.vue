@@ -22,11 +22,14 @@
         
         <!-- Selected Chips -->
         <div v-for="val in selectedOptions" :key="val.value"
-          class="flex items-center gap-1 bg-slate-100 dark:bg-theme-card text-slate-800 dark:text-slate-200 pl-2 pr-1 py-0.5 rounded-md text-xs font-medium border border-theme-border max-w-full">
-          <span class="truncate max-w-[120px]">{{ val.label }}</span>
+          class="inline-flex items-center gap-1 bg-slate-100 dark:bg-theme-card text-slate-800 dark:text-slate-200 pl-2 pr-1 py-0.5 rounded-md text-xs font-medium leading-none border border-theme-border max-w-full">
+          <span class="truncate max-w-[120px] leading-tight">{{ val.label }}</span>
           <button type="button" :disabled="disabled" @click.stop="removeOption(val.value)"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors focus:outline-none flex items-center justify-center cursor-pointer">
-            <Icon name="cancel-01" class="text-[10px]" />
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors focus:outline-none inline-flex items-center justify-center shrink-0 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 block">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
         </div>
 
@@ -70,9 +73,12 @@
 
             <!-- Options list -->
             <ul role="listbox" class="max-h-60 overflow-y-auto p-1">
-              <li v-if="!loading && displayedOptions.length === 0 && !allowCustom"
-                class="px-3 py-2 text-sm text-slate-500 dark:text-slate-400 text-center">
-                {{ emptyText }}
+              <li v-if="!loading && displayedOptions.length === 0 && !canShowCustomAdd"
+                class="px-3 py-2.5 text-xs text-slate-500 dark:text-slate-400 text-center">
+                <span>{{ emptyText }}</span>
+                <span v-if="allowCustom" class="block text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                  Type to add a custom option
+                </span>
               </li>
               <li v-for="(option, index) in displayedOptions" :key="option.value + '-' + option.label" role="option"
                 :aria-selected="isSelected(option)" @click="toggleOption(option)"

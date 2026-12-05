@@ -15,6 +15,7 @@
         :max="effectiveFromMax"
         :disabled="disabled"
         :clearable="clearable"
+        :error="Boolean(error)"
         @change="handleFromChange" />
 
       <FormDatePicker
@@ -24,11 +25,17 @@
         :max="effectiveMax"
         :disabled="disabled"
         :clearable="clearable"
+        :error="Boolean(error)"
         @change="handleToChange" />
     </div>
 
+    <!-- Error message display -->
+    <span v-if="typeof error === 'string' && error" class="text-xs text-red-500 dark:text-red-400 mt-0.5 font-normal">
+      {{ error }}
+    </span>
+
     <!-- Hint Text -->
-    <span v-if="hint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+    <span v-else-if="hint" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
       {{ hint }}
     </span>
   </div>
@@ -48,6 +55,7 @@ interface Props {
   maxToday?: boolean
   max?: string
   min?: string
+  error?: string | boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -59,7 +67,8 @@ const props = withDefaults(defineProps<Props>(), {
   clearable: true,
   maxToday: false,
   max: undefined,
-  min: undefined
+  min: undefined,
+  error: false
 })
 
 const from = defineModel<string>('from', { default: '' })

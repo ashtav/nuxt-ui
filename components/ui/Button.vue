@@ -1,8 +1,8 @@
 <template>
   <UiTooltip v-if="tooltip" :content="tooltip" :position="tooltipPosition">
     <button v-bind="$attrs" :type="type" :disabled="isDisabled" @click="handleClick"
-      class="relative inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-theme-app disabled:cursor-not-allowed disabled:opacity-50"
-      :class="[roundedClass, sizeClasses, variantClasses, block && 'w-full']">
+      class="relative inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-theme-app disabled:cursor-not-allowed disabled:opacity-50"
+      :class="[roundedClass, sizeClasses, variantClasses, elevatedClasses, shine && 'ui-btn-shine overflow-hidden', block && 'w-full']">
       <!-- Loading spinner -->
       <svg v-if="loading" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
         class="h-4 w-4 shrink-0 animate-spin">
@@ -36,8 +36,8 @@
   </UiTooltip>
 
   <button v-else v-bind="$attrs" :type="type" :disabled="isDisabled" @click="handleClick"
-    class="relative inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-theme-app disabled:cursor-not-allowed disabled:opacity-50"
-    :class="[roundedClass, sizeClasses, variantClasses, block && 'w-full']">
+    class="relative inline-flex items-center justify-center gap-2 text-sm whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-theme-app disabled:cursor-not-allowed disabled:opacity-50"
+    :class="[roundedClass, sizeClasses, variantClasses, elevatedClasses, shine && 'ui-btn-shine overflow-hidden', block && 'w-full']">
     <!-- Loading spinner -->
     <svg v-if="loading" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
       class="h-4 w-4 shrink-0 animate-spin">
@@ -92,6 +92,12 @@ interface Props {
   tooltip?: string
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right'
   rounded?: string
+  /** 3D tactile bottom lip shadow that depresses instantly on press */
+  elevated?: boolean
+  /** Diagonal light glare sweep on hover */
+  shine?: boolean
+  /** Transparent background with semantic colored border & text matching variant */
+  outline?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -107,7 +113,23 @@ const props = withDefaults(defineProps<Props>(), {
   iconPosition: 'left',
   tooltip: '',
   tooltipPosition: 'top',
-  rounded: ''
+  rounded: '',
+  elevated: false,
+  shine: false,
+  outline: false
+})
+
+const elevatedClasses = computed(() => {
+  if (!props.elevated) return ''
+  const lipMap: Record<string, string> = {
+    primary: 'shadow-[0_3px_0_0_#047857] active:translate-y-[2px] active:shadow-[0_1px_0_0_#047857]',
+    success: 'shadow-[0_3px_0_0_#15803d] active:translate-y-[2px] active:shadow-[0_1px_0_0_#15803d]',
+    warning: 'shadow-[0_3px_0_0_#b45309] active:translate-y-[2px] active:shadow-[0_1px_0_0_#b45309]',
+    danger: 'shadow-[0_3px_0_0_#be123c] active:translate-y-[2px] active:shadow-[0_1px_0_0_#be123c]',
+    secondary: 'shadow-[0_3px_0_0_rgba(15,23,42,0.18)] dark:shadow-[0_3px_0_0_rgba(0,0,0,0.45)] active:translate-y-[2px] active:shadow-[0_1px_0_0_rgba(15,23,42,0.18)] dark:active:shadow-[0_1px_0_0_rgba(0,0,0,0.45)]',
+    outline: 'shadow-[0_3px_0_0_rgba(15,23,42,0.12)] dark:shadow-[0_3px_0_0_rgba(0,0,0,0.4)] active:translate-y-[2px] active:shadow-[0_1px_0_0_rgba(15,23,42,0.12)]'
+  }
+  return lipMap[props.variant] || ''
 })
 
 const attrs = useAttrs()
@@ -181,6 +203,21 @@ const sizeClasses = computed(() => {
 })
 
 const variantClasses = computed(() => {
+  if (props.outline) {
+    switch (props.variant) {
+      case 'primary':
+        return 'bg-transparent border border-theme-primary text-theme-primary hover:bg-theme-primary/10 focus:ring-theme-primary'
+      case 'success':
+        return 'bg-transparent border border-emerald-600 dark:border-emerald-400 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 focus:ring-emerald-500'
+      case 'warning':
+        return 'bg-transparent border border-amber-500 dark:border-amber-400 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 focus:ring-amber-500'
+      case 'danger':
+        return 'bg-transparent border border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-500/10 focus:ring-red-500'
+      case 'secondary':
+      default:
+        return 'bg-transparent border border-theme-border text-slate-700 dark:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-theme-hover focus:ring-slate-400'
+    }
+  }
   switch (props.variant) {
     case 'primary':
       return 'bg-theme-primary text-white hover:bg-theme-primary-hover focus:ring-theme-primary shadow-sm'
@@ -203,3 +240,25 @@ const variantClasses = computed(() => {
   }
 })
 </script>
+
+<style scoped>
+.ui-btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.ui-btn-shine:not(:disabled):hover::after {
+  transform: translateX(260%) skewX(-20deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+</style>

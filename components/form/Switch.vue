@@ -1,35 +1,149 @@
 <template>
-  <label 
-    class="relative inline-flex items-center gap-2.5 cursor-pointer select-none"
-    :class="[disabled && 'opacity-50 pointer-events-none']"
-  >
-    <div class="relative shrink-0 flex items-center">
-      <input 
-        type="checkbox" 
-        v-model="modelValue" 
-        :disabled="disabled"
-        class="sr-only peer" 
-      />
-      <div
-        class="w-9 h-5 bg-slate-200 dark:bg-theme-hover rounded-full peer peer-focus:ring-2 peer-focus:ring-theme-primary/30 peer-checked:after:translate-x-4 peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-theme-border peer-checked:bg-theme-primary"
-      ></div>
+  <div class="inline-flex flex-col gap-1 w-fit self-start justify-self-start">
+    <label
+      class="switch-root relative inline-flex items-center gap-2.5 w-fit self-start select-none group"
+      :class="[
+        (disabled || loading) ? 'pointer-events-none' : 'cursor-pointer',
+        disabled ? 'opacity-50' : (loading ? 'opacity-80' : '')
+      ]"
+    >
+      <div class="relative shrink-0 flex items-center">
+        <input
+          type="checkbox"
+          v-model="modelValue"
+          :disabled="disabled || loading"
+          class="sr-only peer"
+        />
+        <!-- Track -->
+        <div
+          class="switch-track relative w-10 h-5.5 rounded-full bg-slate-200 dark:bg-theme-hover border peer-checked:bg-theme-primary peer-checked:border-theme-primary peer-focus-visible:ring-2 peer-focus-visible:ring-theme-primary/35 peer-focus-visible:ring-offset-1 dark:peer-focus-visible:ring-offset-theme-app"
+          :class="error ? 'border-red-500 dark:border-red-500 ring-1 ring-red-500/30' : 'border-slate-300/60 dark:border-theme-border'"
+        >
+        <!-- Single Persistent Thumb Wrapper (preserves spring slide animation) -->
+        <span
+          class="switch-thumb absolute top-0.5 left-0.5 h-4 w-4 rounded-full flex items-center justify-center"
+          :class="[
+            modelValue ? 'is-checked' : '',
+            showSpinner ? 'is-loading' : 'bg-white shadow-sm'
+          ]"
+        >
+          <svg
+            v-if="showSpinner"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            class="h-3.5 w-3.5 animate-spin"
+            :class="modelValue ? 'text-white' : 'text-theme-primary'"
+          >
+            <circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" />
+            <path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V1C5.925 1 1 5.925 1 12h3Z" />
+          </svg>
+        </span>
+      </div>
     </div>
-    <span v-if="label || $slots.default" class="text-xs font-medium text-slate-700 dark:text-slate-300 select-none">
-      <slot>{{ label }}</slot>
+      <span v-if="label || $slots.default" class="text-xs font-medium text-slate-700 dark:text-slate-300 select-none">
+        <slot>{{ label }}</slot>
+      </span>
+    </label>
+    <span v-if="typeof error === 'string' && error" class="text-xs text-red-500 dark:text-red-400 font-normal">
+      {{ error }}
     </span>
-  </label>
+  </div>
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue'
+
 interface Props {
   disabled?: boolean
+  loading?: boolean
   label?: string
+  error?: string | boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   disabled: false,
-  label: ''
+  loading: false,
+  label: '',
+  error: false
 })
 
 const modelValue = defineModel<boolean>({ default: false })
+
+// Delay spinner slightly when loading starts so the thumb finishes sliding first
+const showSpinner = ref(props.loading)
+let spinnerTimer: ReturnType<typeof setTimeout> | null = null
+
+watch(
+  () => props.loading,
+  (isLoading) => {
+    if (spinnerTimer) {
+      clearTimeout(spinnerTimer)
+      spinnerTimer = null
+    }
+    if (isLoading) {
+      spinnerTimer = setTimeout(() => {
+        showSpinner.value = true
+      }, 240)
+    } else {
+      showSpinner.value = false
+    }
+  }
+)
 </script>
+
+<style scoped>
+.switch-track {
+  height: 1.375rem; /* 22px */
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+
+.switch-thumb {
+  will-change: transform, width;
+  box-shadow:
+    0 1px 3px rgb(15 23 42 / 0.22),
+    0 1px 1px rgb(15 23 42 / 0.12);
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
+}
+
+.switch-thumb.is-loading {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Checked position with spring bounce overshoot */
+.switch-thumb.is-checked {
+  transform: translateX(1.125rem); /* 18px */
+}
+
+/* Liquid stretch when pressed (unchecked -> stretches right) */
+.switch-root:active .switch-thumb:not(.is-checked) {
+  width: 1.375rem; /* 22px */
+}
+
+/* Liquid stretch when pressed (checked -> anchors right & stretches left) */
+.switch-root:active .switch-thumb.is-checked {
+  width: 1.375rem; /* 22px */
+  transform: translateX(0.75rem); /* 12px */
+}
+
+/* Subtle hover lift */
+.switch-root:hover .switch-thumb {
+  box-shadow:
+    0 2px 5px rgb(15 23 42 / 0.26),
+    0 1px 2px rgb(15 23 42 / 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-thumb {
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>

@@ -1,12 +1,63 @@
 <template>
-  <div
-    ref="containerRef"
-    class="relative w-full h-72 select-none"
-    @mousemove="handleMouseMove"
-    @mouseleave="clearHovered"
-  >
-    <ClientOnly>
-      <svg v-if="data && data.length > 0" class="w-full h-full overflow-visible">
+  <div class="w-full space-y-3 select-none">
+    <!-- Interactive Legend (click to toggle series) -->
+    <div v-if="showLegend && categories.length > 1" class="flex flex-wrap items-center gap-2 text-xs">
+      <button
+        v-for="(cat, idx) in categories"
+        :key="cat"
+        type="button"
+        @click="toggleCategory(cat)"
+        class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md transition-all cursor-pointer"
+        :class="hiddenCategories.has(cat) ? 'opacity-40 line-through text-slate-400' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-theme-hover'"
+      >
+        <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="{ backgroundColor: colors[idx] || defaultColors[idx % defaultColors.length] }" />
+        <span class="font-medium">{{ categoryLabels[cat] || cat }}</span>
+      </button>
+    </div>
+
+    <!-- Horizontal Ranking Bar Mode -->
+    <div v-if="horizontal" class="w-full space-y-3">
+      <div v-if="!data || data.length === 0" class="w-full py-12 flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
+        {{ emptyText }}
+      </div>
+      <div v-else v-for="(item, idx) in data" :key="'h-' + idx" class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">{{ item[index] }}</span>
+          <span class="font-mono font-semibold text-slate-900 dark:text-white shrink-0 tabular-nums">
+            {{ yPrefix }}{{ Number(item[visibleCategories[0] || categories[0] || ''] || 0).toLocaleString('id-ID') }}{{ ySuffix }}
+          </span>
+        </div>
+        <div class="space-y-1">
+          <div
+            v-for="cat in visibleCategories"
+            :key="cat"
+            class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-theme-input overflow-hidden cursor-pointer"
+            @click="emit('select', { item, index: idx, category: cat, value: Number(item[cat] || 0) })"
+          >
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              :style="{
+                width: `${Math.min(100, Math.max(2, (Number(item[cat] || 0) / (maxVal || 1)) * 100))}%`,
+                backgroundColor: getCategoryColor(cat)
+              }"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-else
+      ref="containerRef"
+      class="relative w-full h-72 select-none"
+      @mousemove="handleMouseMove"
+      @mouseleave="clearHovered"
+    >
+      <ClientOnly>
+        <div v-if="!data || data.length === 0" class="w-full h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
+          {{ emptyText }}
+        </div>
+        <svg v-else class="w-full h-full overflow-visible">
         <!-- Horizontal Grid Lines -->
         <line
           v-for="yVal in yGridLines"
@@ -32,18 +83,15 @@
 
         <!-- Grouped Bars -->
         <g v-for="(item, groupIdx) in data" :key="'group-' + groupIdx">
-          <g v-for="(cat, catIdx) in categories" :key="cat">
-            <rect
-              :x="barX(groupIdx, catIdx)"
-              :y="barY(item[cat] || 0)"
-              :width="barWidth"
-              :height="barHeight(item[cat] || 0)"
-              :fill="colors[catIdx] || defaultColors[catIdx % defaultColors.length]"
-              :rx="Math.min(barWidth / 2, 4)"
-              class="transition-all duration-200"
+          <g v-for="(cat, catIdx) in visibleCategories" :key="cat">
+            <path
+              :d="barPath(groupIdx, catIdx, item[cat] || 0)"
+              :fill="getCategoryColor(cat)"
+              class="transition-all duration-200 cursor-pointer"
               :class="[
                 hoveredIndex !== null && hoveredIndex !== groupIdx ? 'opacity-35' : 'opacity-100'
               ]"
+              @click="emit('select', { item, index: groupIdx, category: cat, value: Number(item[cat] || 0) })"
             />
           </g>
         </g>
@@ -70,7 +118,7 @@
           text-anchor="end"
           class="fill-slate-500 dark:fill-slate-400 font-medium text-[10px]"
         >
-          Rp {{ formatYLabel(yVal) }}
+          {{ yPrefix }}{{ formatYLabel(yVal) }}{{ ySuffix }}
         </text>
       </svg>
 
@@ -85,19 +133,19 @@
         </div>
         <div class="mt-2 space-y-1.5 text-xs">
           <div
-            v-for="(cat, catIdx) in categories"
+            v-for="cat in visibleCategories"
             :key="cat"
             class="flex items-center justify-between gap-3"
           >
             <div class="flex items-center gap-1.5">
               <span
                 class="w-2 h-2 rounded-full shrink-0"
-                :style="{ backgroundColor: colors[catIdx] || defaultColors[catIdx % defaultColors.length] }"
+                :style="{ backgroundColor: getCategoryColor(cat) }"
               ></span>
               <span class="text-slate-600 dark:text-slate-300 capitalize text-[11px]">{{ categoryLabels[cat] || cat }}:</span>
             </div>
             <span class="font-mono font-semibold text-slate-900 dark:text-white text-[11px]">
-              Rp {{ Number(hoveredData[cat] || 0).toLocaleString('id-ID') }}
+              {{ yPrefix }}{{ Number(hoveredData[cat] || 0).toLocaleString('id-ID') }}{{ ySuffix }}
             </span>
           </div>
 
@@ -109,12 +157,13 @@
           >
             <span>Net Profit:</span>
             <span class="font-mono">
-              Rp {{ (Number(hoveredData.revenue) - Number(hoveredData.expenses)).toLocaleString('id-ID') }}
+              {{ yPrefix }}{{ (Number(hoveredData.revenue) - Number(hoveredData.expenses)).toLocaleString('id-ID') }}{{ ySuffix }}
             </span>
           </div>
         </div>
       </div>
-    </ClientOnly>
+      </ClientOnly>
+    </div>
   </div>
 </template>
 
@@ -129,13 +178,45 @@ const props = withDefaults(
     colors?: string[]
     categoryLabels?: Record<string, string>
     rotateMobileXLabels?: boolean
+    rotateXLabels?: boolean
+    horizontal?: boolean
+    showLegend?: boolean
+    yPrefix?: string
+    ySuffix?: string
+    emptyText?: string
   }>(),
   {
     colors: () => ['#3b82f6', '#f43f5e', '#10b981'],
     categoryLabels: () => ({}),
-    rotateMobileXLabels: true
+    rotateMobileXLabels: true,
+    rotateXLabels: false,
+    horizontal: false,
+    showLegend: true,
+    yPrefix: '',
+    ySuffix: '',
+    emptyText: 'No data available'
   }
 )
+
+const emit = defineEmits<{
+  (e: 'select', payload: { item: any; index: number; category: string; value: number }): void
+}>()
+
+const hiddenCategories = ref<Set<string>>(new Set())
+const visibleCategories = computed(() => props.categories.filter(c => !hiddenCategories.value.has(c)))
+const toggleCategory = (cat: string) => {
+  const next = new Set(hiddenCategories.value)
+  if (next.has(cat)) {
+    next.delete(cat)
+  } else if (visibleCategories.value.length > 1) {
+    next.add(cat)
+  }
+  hiddenCategories.value = next
+}
+const getCategoryColor = (cat: string) => {
+  const idx = props.categories.indexOf(cat)
+  return props.colors[idx] || defaultColors[idx % defaultColors.length]
+}
 
 const defaultColors = ['#3b82f6', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6']
 
@@ -145,7 +226,7 @@ const height = ref(280)
 const hoveredIndex = ref<number | null>(null)
 const isMobile = ref(false)
 
-const shouldRotateXLabels = computed(() => isMobile.value && props.rotateMobileXLabels)
+const shouldRotateXLabels = computed(() => props.rotateXLabels || (isMobile.value && props.rotateMobileXLabels))
 
 const padding = computed(() => ({
   top: 25,
@@ -224,6 +305,16 @@ const barHeight = (val: number) => {
 
 const barY = (val: number) => {
   return yScale(val)
+}
+
+const barPath = (groupIdx: number, catIdx: number, val: number) => {
+  const x = barX(groupIdx, catIdx)
+  const y = barY(val)
+  const w = barWidth.value
+  const h = barHeight(val)
+  if (h <= 0 || w <= 0) return ''
+  const r = Math.min(6, w / 2, h)
+  return `M ${x} ${y + r} Q ${x} ${y} ${x + r} ${y} L ${x + w - r} ${y} Q ${x + w} ${y} ${x + w} ${y + r} L ${x + w} ${y + h} L ${x} ${y + h} Z`
 }
 
 const hoveredData = computed(() => {

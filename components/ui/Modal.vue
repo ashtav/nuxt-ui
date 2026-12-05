@@ -16,10 +16,10 @@
         :enter-to-class="panelTransition.enterTo" :leave-active-class="panelTransition.leaveActive"
         :leave-from-class="panelTransition.leaveFrom" :leave-to-class="panelTransition.leaveTo"
         @after-leave="handleAfterLeave">
-        <div v-if="open" ref="panelRef" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined"
+        <div v-if="open" ref="panelRef" tabindex="-1" role="dialog" aria-modal="true" :aria-labelledby="title ? titleId : undefined"
           :aria-describedby="description ? descId : undefined"
-          class="pointer-events-auto relative z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain"
-          :class="[panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '']"
+          class="pointer-events-auto relative z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none"
+          :class="[panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '', isShaking ? 'modal-shake' : '']"
           v-bind="$attrs">
           <!-- Base Content Layer (Cupertino depth: steps back to the left and dims when stack layer is active) -->
           <div class="flex-1 flex flex-col min-h-0 w-full transition-all duration-300 ease-out origin-left" :class="{
@@ -27,7 +27,8 @@
           }">
             <!-- Header (Symmetrical Title, Actions, and Controls) -->
             <div v-if="title || description || $slots.header || showCloseButton || visibleActions.length"
-              class="flex items-start justify-between gap-4 px-4 sm:px-6 pt-5 sm:pt-6 pb-2 shrink-0">
+              class="flex items-start justify-between gap-4 px-4 sm:px-6 pt-5 sm:pt-6 pb-2 shrink-0"
+              :class="fullscreenOnMobile ? 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))] sm:pt-6' : ''">
               <!-- Left: Title & Description (or custom #header slot) -->
               <div v-if="title || description || $slots.header" class="flex flex-col gap-1 flex-1 min-w-0">
                 <slot name="header">
@@ -46,24 +47,48 @@
               <div v-if="visibleActions.length || expandable || showCloseButton"
                 class="flex items-center gap-2 shrink-0">
                 <!-- Actions -->
-                <UiTooltip v-for="(action, index) in visibleActions" :key="index"
-                  :content="action.tooltip || (!action.label ? action.label : undefined)" position="top">
-                  <button type="button" :disabled="action.disabled"
-                    @click="action.onclick ? action.onclick($event) : (action.onClick ? action.onClick($event) : undefined)"
-                    class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
-                    :class="[
-                      action.variant === 'primary'
-                        ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
-                        : action.label
-                          ? 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'
-                          : action.variant === 'danger'
-                            ? 'w-7 rounded-md text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer'
-                            : 'w-7 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover cursor-pointer'
-                    ]">
-                    <Icon v-if="action.icon" :name="action.icon" />
-                    <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
-                  </button>
-                </UiTooltip>
+                <template v-for="(action, index) in visibleActions" :key="index">
+                  <!-- Action with Dropdown Menu (children or options) -->
+                  <UiDropdownMenu v-if="(action.children && action.children.length > 0) || (action.options && action.options.length > 0)"
+                    :options="action.children || action.options || []" align="right" teleport>
+                    <UiTooltip :content="action.tooltip || (!action.label ? action.label : undefined)" position="top">
+                      <button type="button" :disabled="action.disabled"
+                        class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        :class="[
+                          action.variant === 'primary'
+                            ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
+                            : action.label
+                              ? 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'
+                              : action.variant === 'danger'
+                                ? 'w-7 rounded-md text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer'
+                                : 'w-7 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover cursor-pointer'
+                        ]">
+                        <Icon v-if="action.icon" :name="action.icon" />
+                        <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
+                      </button>
+                    </UiTooltip>
+                  </UiDropdownMenu>
+
+                  <!-- Standard Action Button -->
+                  <UiTooltip v-else
+                    :content="action.tooltip || (!action.label ? action.label : undefined)" position="top">
+                    <button type="button" :disabled="action.disabled"
+                      @click="action.onclick ? action.onclick($event) : (action.onClick ? action.onClick($event) : undefined)"
+                      class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                      :class="[
+                        action.variant === 'primary'
+                          ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
+                          : action.label
+                            ? 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'
+                            : action.variant === 'danger'
+                              ? 'w-7 rounded-md text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer'
+                              : 'w-7 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover cursor-pointer'
+                      ]">
+                      <Icon v-if="action.icon" :name="action.icon" />
+                      <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
+                    </button>
+                  </UiTooltip>
+                </template>
 
                 <!-- Expand/Collapse button -->
                 <UiTooltip v-if="expandable" :content="isExpanded ? 'Minimize' : 'Maximize'" position="top">
@@ -74,8 +99,8 @@
                 </UiTooltip>
 
                 <!-- Close button -->
-                <button v-if="showCloseButton" type="button" @click="close"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button v-if="showCloseButton" type="button" :disabled="loading" @click="close"
+                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed">
                   <Icon name="cancel-01" />
                 </button>
               </div>
@@ -84,8 +109,8 @@
             <!-- Tabs (Sticky & Full-width) -->
             <div v-if="tabs && tabs.length > 0" ref="tabsContainerRef" @wheel="handleTabsWheel"
               class="flex border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-theme-card sticky top-0 z-10 shrink-0 overflow-x-auto overflow-y-hidden scrollbar-none">
-              <button v-for="(tab, index) in tabs" :key="tab.id" type="button" :disabled="tab.disabled"
-                class="py-3 text-xs transition-all relative shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400"
+              <button v-for="(tab, index) in tabs" :key="tab.id" :data-tab-id="tab.id" type="button" :disabled="tab.disabled"
+                class="py-3 text-xs transition-colors relative shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-gray-400"
                 :class="[
                   index === 0 ? 'pl-4 sm:pl-6 pr-4 sm:pr-5' : 'px-4 sm:px-5',
                   activeTab === tab.id
@@ -108,10 +133,15 @@
                     class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                   <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
                 </span>
-                <!-- Active Indicator Bar: strictly at bottom-0 within button bounds so it never submerges -->
-                <span class="absolute bottom-0 inset-x-0 h-0.5 transition-all duration-200 z-10 rounded-t-sm"
-                  :class="activeTab === tab.id ? 'bg-emerald-500 dark:bg-emerald-400 opacity-100' : 'bg-transparent opacity-0 pointer-events-none'" />
               </button>
+
+              <!-- Animated Sliding Active Indicator Bar -->
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-emerald-500 dark:bg-emerald-400 rounded-t-sm z-10"
+                :class="tabIndicatorReady ? 'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''"
+                :style="tabIndicatorStyle"
+              />
             </div>
 
             <!-- Body -->
@@ -120,7 +150,7 @@
             </div>
 
             <!-- Footer -->
-            <div v-if="$slots.footer" :class="footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0'">
+            <div v-if="$slots.footer" :class="[footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', fullscreenOnMobile ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
               <slot name="footer" />
             </div>
           </div>
@@ -134,7 +164,78 @@
             leave-to-class="translate-x-full opacity-0 shadow-2xl">
             <div v-if="$slots.stack"
               class="absolute inset-0 z-30 bg-white dark:bg-theme-card flex flex-col overflow-hidden shadow-2xl border-l border-theme-border rounded-l-xl">
-              <slot name="stack" />
+              <!-- Blank mode: full custom control -->
+              <template v-if="stackBlank">
+                <slot name="stack" :close="() => emit('close-stack')" />
+              </template>
+
+              <!-- Structured mode (default): mirrors UiModal header, body, and footer -->
+              <template v-else>
+                <!-- Stack Header -->
+                <div v-if="stackTitle || stackDescription || $slots['stack-header'] || stackShowCloseButton || visibleStackActions.length"
+                  class="flex items-start justify-between gap-4 px-4 sm:px-6 pt-5 sm:pt-6 pb-2 shrink-0"
+                  :class="fullscreenOnMobile ? 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))] sm:pt-6' : ''">
+                  <!-- Left: Title & Description (or custom #stack-header slot) -->
+                  <div v-if="stackTitle || stackDescription || $slots['stack-header']" class="flex flex-col gap-1 flex-1 min-w-0">
+                    <slot name="stack-header">
+                      <h2 v-if="stackTitle" class="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-tight truncate">
+                        {{ stackTitle }}
+                      </h2>
+                      <p v-if="stackDescription" class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ stackDescription }}
+                      </p>
+                    </slot>
+                  </div>
+
+                  <!-- Right: Stack Actions & Close Button -->
+                  <div v-if="visibleStackActions.length || stackShowCloseButton"
+                    class="flex items-center gap-2 shrink-0 ml-auto">
+                    <template v-for="(action, index) in visibleStackActions" :key="index">
+                      <!-- Stack Action with Dropdown Menu -->
+                      <UiDropdownMenu v-if="(action.children && action.children.length > 0) || (action.options && action.options.length > 0)"
+                        :options="action.children || action.options || []" align="right" teleport>
+                        <UiTooltip :content="action.tooltip || (!action.label ? action.label : undefined)" position="top">
+                          <button type="button" :disabled="action.disabled"
+                            class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            :class="getActionButtonClass(action)">
+                            <Icon v-if="action.icon" :name="action.icon" />
+                            <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
+                          </button>
+                        </UiTooltip>
+                      </UiDropdownMenu>
+
+                      <!-- Standard Stack Action Button -->
+                      <UiTooltip v-else
+                        :content="action.tooltip || (!action.label ? action.label : undefined)" position="top">
+                        <button type="button" :disabled="action.disabled"
+                          @click="action.onclick ? action.onclick($event) : (action.onClick ? action.onClick($event) : undefined)"
+                          class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                          :class="getActionButtonClass(action)">
+                          <Icon v-if="action.icon" :name="action.icon" />
+                          <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
+                        </button>
+                      </UiTooltip>
+                    </template>
+
+                    <!-- Close Stack button -->
+                    <button v-if="stackShowCloseButton" type="button" @click="emit('close-stack')"
+                      class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      <Icon name="cancel-01" />
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Stack Body -->
+                <div :class="stackBodyClass || 'px-4 sm:px-6 py-4 overflow-y-auto flex-1 min-h-0 overscroll-contain'">
+                  <slot name="stack" :close="() => emit('close-stack')" />
+                </div>
+
+                <!-- Stack Footer -->
+                <div v-if="$slots['stack-footer']"
+                  :class="[stackFooterClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', fullscreenOnMobile ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
+                  <slot name="stack-footer" :close="() => emit('close-stack')" />
+                </div>
+              </template>
             </div>
           </Transition>
         </div>
@@ -159,6 +260,8 @@ onMounted(() => {
   isMounted.value = true
 })
 
+import type { DropdownItem } from './DropdownMenu.vue'
+
 export interface ModalAction {
   icon?: string
   tooltip?: string
@@ -168,6 +271,8 @@ export interface ModalAction {
   onClick?: (event: MouseEvent) => void
   disabled?: boolean
   show?: boolean
+  children?: DropdownItem[]
+  options?: DropdownItem[]
 }
 
 export interface ModalTab {
@@ -197,6 +302,17 @@ interface Props {
   expandable?: boolean
   bodyClass?: string
   footerClass?: string
+  /** Lock closing (backdrop, Esc, X button) while async work is in progress */
+  loading?: boolean
+  /** Stacked sheet props (when #stack slot is used) */
+  stackTitle?: string
+  stackDescription?: string
+  stackActions?: ModalAction[]
+  stackShowCloseButton?: boolean
+  /** Render #stack as a raw blank container without built-in header/body/footer */
+  stackBlank?: boolean
+  stackBodyClass?: string
+  stackFooterClass?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -212,7 +328,13 @@ const props = withDefaults(defineProps<Props>(), {
   backdropZIndex: 200,
   panelZIndex: 210,
   fullscreenOnMobile: true,
-  expandable: false
+  expandable: false,
+  loading: false,
+  stackTitle: '',
+  stackDescription: '',
+  stackActions: () => [],
+  stackShowCloseButton: true,
+  stackBlank: false
 })
 
 const emit = defineEmits<{
@@ -228,6 +350,51 @@ const activeTab = defineModel<string>('activeTab', { default: '' })
 
 const tabsContainerRef = ref<HTMLDivElement | null>(null)
 const bodyRef = ref<HTMLDivElement | null>(null)
+const tabIndicatorReady = ref(false)
+const tabIndicatorStyle = ref<Record<string, string>>({ opacity: '0', width: '0px', transform: 'translateX(0px)' })
+
+function updateTabIndicator(animate = true) {
+  const container = tabsContainerRef.value
+  if (!container || !activeTab.value) {
+    tabIndicatorStyle.value = { opacity: '0', width: '0px', transform: 'translateX(0px)' }
+    return
+  }
+  const activeEl = container.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(activeTab.value)}"]`)
+  if (!activeEl) {
+    tabIndicatorStyle.value = { opacity: '0', width: '0px', transform: 'translateX(0px)' }
+    return
+  }
+  if (!animate) {
+    tabIndicatorReady.value = false
+  }
+  tabIndicatorStyle.value = {
+    opacity: '1',
+    width: `${activeEl.offsetWidth}px`,
+    transform: `translateX(${activeEl.offsetLeft}px)`
+  }
+  if (!animate) {
+    requestAnimationFrame(() => {
+      tabIndicatorReady.value = true
+    })
+  }
+}
+
+watch(activeTab, () => {
+  nextTick(() => updateTabIndicator(true))
+})
+
+watch(() => props.tabs, () => {
+  nextTick(() => updateTabIndicator(true))
+}, { deep: true })
+
+watch(open, (isOpen) => {
+  if (isOpen && props.tabs.length > 0) {
+    tabIndicatorReady.value = false
+    nextTick(() => {
+      requestAnimationFrame(() => updateTabIndicator(false))
+    })
+  }
+})
 
 function scrollToTop(behavior: ScrollBehavior = 'smooth') {
   if (bodyRef.value) {
@@ -268,6 +435,23 @@ const visibleActions = computed(() => {
   return props.actions.filter(action => action.show !== false)
 })
 
+const visibleStackActions = computed(() => {
+  return props.stackActions.filter(action => action.show !== false)
+})
+
+function getActionButtonClass(action: ModalAction) {
+  if (action.variant === 'primary') {
+    return 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
+  }
+  if (action.label) {
+    return 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'
+  }
+  if (action.variant === 'danger') {
+    return 'w-7 rounded-md text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer'
+  }
+  return 'w-7 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover cursor-pointer'
+}
+
 const panelRef = ref<HTMLDivElement | null>(null)
 const titleId = useId()
 const descId = useId()
@@ -281,7 +465,7 @@ const toggleExpand = () => {
 
 const wrapperPositionClasses = computed(() => {
   if (props.variant === 'right') {
-    return 'flex justify-end'
+    return isExpanded.value ? 'flex justify-end p-0' : 'flex justify-end xl:p-[10px]'
   }
   if (isExpanded.value) {
     return 'flex items-center justify-center p-0'
@@ -294,20 +478,21 @@ const wrapperPositionClasses = computed(() => {
 
 const panelClasses = computed(() => {
   if (props.variant === 'right') {
-    const borderClass = isExpanded.value
-      ? 'border-0'
-      : props.fullscreenOnMobile
-        ? 'border-0 sm:border-l border-y-0 border-r-0 border-slate-200 dark:border-theme-border'
-        : 'border-l border-y-0 border-r-0 border-slate-200 dark:border-theme-border'
-    return `h-full max-h-dvh sm:max-h-screen rounded-none ${borderClass}`
+    if (isExpanded.value) {
+      return 'h-full max-h-dvh sm:max-h-screen rounded-none border-0'
+    }
+    const borderClass = props.fullscreenOnMobile
+      ? 'border-0 sm:border-l sm:border-y-0 sm:border-r-0 xl:border border-slate-200 dark:border-theme-border'
+      : 'border-l border-y-0 border-r-0 xl:border border-slate-200 dark:border-theme-border'
+    return `h-full max-h-dvh sm:max-h-screen xl:max-h-[calc(100vh-20px)] rounded-none xl:rounded-xl ${borderClass}`
   }
   if (isExpanded.value) {
     return 'h-full max-h-screen rounded-none border-0'
   }
   if (!props.fullscreenOnMobile) {
-    return `${props.expandable ? 'h-full' : 'h-auto'} max-h-[85vh] rounded-xl border border-slate-200 dark:border-theme-border`
+    return 'h-auto max-h-[85vh] rounded-xl border border-slate-200 dark:border-theme-border'
   }
-  return `h-full ${props.expandable ? 'sm:h-full' : 'sm:h-auto'} max-h-dvh sm:max-h-[85vh] rounded-none sm:rounded-xl border-0 sm:border border-slate-200 dark:border-theme-border`
+  return 'h-full sm:h-auto max-h-dvh sm:max-h-[85vh] rounded-none sm:rounded-xl border-0 sm:border border-slate-200 dark:border-theme-border'
 })
 
 const panelTransition = computed(() => {
@@ -345,7 +530,70 @@ const sizeClasses = computed(() => {
   return sizeMap[props.size || 'md'] || sizeMap.md
 })
 
+const isShaking = ref(false)
+let shakeTimeout: ReturnType<typeof setTimeout> | null = null
+let previouslyFocusedEl: HTMLElement | null = null
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(', ')
+
+const triggerShake = () => {
+  isShaking.value = false
+  if (shakeTimeout) clearTimeout(shakeTimeout)
+  requestAnimationFrame(() => {
+    isShaking.value = true
+    shakeTimeout = setTimeout(() => {
+      isShaking.value = false
+    }, 300)
+  })
+}
+
+const getActiveModalStack = (): string[] => {
+  if (typeof window === 'undefined') return []
+  if (!Array.isArray((window as any).__activeModalStack)) {
+    (window as any).__activeModalStack = []
+  }
+  return (window as any).__activeModalStack
+}
+
+const pushModalStack = () => {
+  const stack = getActiveModalStack()
+  if (!stack.includes(titleId)) {
+    stack.push(titleId)
+  }
+}
+
+const removeModalStack = () => {
+  const stack = getActiveModalStack()
+  const idx = stack.indexOf(titleId)
+  if (idx !== -1) {
+    stack.splice(idx, 1)
+  }
+}
+
+const isTopMostModal = () => {
+  const stack = getActiveModalStack()
+  return stack.length === 0 || stack[stack.length - 1] === titleId
+}
+
+const getFocusableElements = (): HTMLElement[] => {
+  if (!panelRef.value) return []
+  return Array.from(panelRef.value.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    el => el.offsetParent !== null && !el.closest('.pointer-events-none')
+  )
+}
+
 const close = () => {
+  if (props.loading) {
+    triggerShake()
+    return
+  }
   let defaultPrevented = false
   const eventPayload = {
     preventDefault: () => {
@@ -359,23 +607,57 @@ const close = () => {
 }
 
 const handleBackdropClick = () => {
-  if (props.closeOnBackdrop) {
-    if (slots.stack) {
-      emit('close-stack')
-      return
-    }
-    close()
+  if (props.loading || !props.closeOnBackdrop) {
+    triggerShake()
+    return
   }
+  if (slots.stack) {
+    emit('close-stack')
+    return
+  }
+  close()
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && open.value && props.closeOnEsc) {
+  if (!open.value || !isTopMostModal()) return
+
+  if (event.key === 'Escape') {
+    if (props.loading || !props.closeOnEsc) {
+      triggerShake()
+      return
+    }
     if (slots.stack) {
       event.stopPropagation()
       emit('close-stack')
       return
     }
     close()
+    return
+  }
+
+  // Focus trap (Tab / Shift+Tab)
+  if (event.key === 'Tab') {
+    const focusables = getFocusableElements()
+    if (focusables.length === 0) {
+      event.preventDefault()
+      panelRef.value?.focus()
+      return
+    }
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    const active = document.activeElement as HTMLElement | null
+
+    if (event.shiftKey) {
+      if (!active || active === first || !panelRef.value?.contains(active)) {
+        event.preventDefault()
+        last?.focus()
+      }
+    } else {
+      if (!active || active === last || !panelRef.value?.contains(active)) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
   }
 }
 const getActiveModalsCount = () => {
@@ -417,14 +699,16 @@ const unlockScroll = () => {
   window.scrollTo(scrollX, scrollY)
 }
 
-// Freeze body scroll while the modal is open without hiding scrollbar or breaking sticky elements, and manage Esc key listener
+// Freeze body scroll while the modal is open without hiding scrollbar or breaking sticky elements, and manage Esc/Tab listeners
 watch(
   open,
   (isOpen, oldVal) => {
     if (typeof document === 'undefined') return
 
     if (isOpen) {
+      previouslyFocusedEl = document.activeElement as HTMLElement | null
       isExpanded.value = false
+      pushModalStack()
       document.addEventListener('keydown', handleKeydown)
 
       const activeCount = getActiveModalsCount()
@@ -433,10 +717,18 @@ watch(
       }
       incrementActiveModals()
 
-      nextTick(() => panelRef.value?.focus())
+      nextTick(() => {
+        const focusables = getFocusableElements()
+        if (focusables.length > 0) {
+          focusables[0]?.focus()
+        } else {
+          panelRef.value?.focus()
+        }
+      })
     } else if (oldVal) {
+      removeModalStack()
       document.removeEventListener('keydown', handleKeydown)
-      // unlockScroll is deferred to handleAfterLeave so page scrollbar doesn't pop in while modal is animating out
+      // unlockScroll & focus restore are deferred to handleAfterLeave so page scrollbar doesn't pop in while modal is animating out
     }
   }
 )
@@ -447,12 +739,18 @@ const handleAfterLeave = () => {
     if (getActiveModalsCount() === 0) {
       unlockScroll()
     }
+    if (previouslyFocusedEl && typeof previouslyFocusedEl.focus === 'function') {
+      previouslyFocusedEl.focus()
+      previouslyFocusedEl = null
+    }
   }
 }
 
 onMounted(() => {
   if (open.value && typeof document !== 'undefined') {
+    previouslyFocusedEl = document.activeElement as HTMLElement | null
     isExpanded.value = false
+    pushModalStack()
     document.addEventListener('keydown', handleKeydown)
     const activeCount = getActiveModalsCount()
     if (activeCount === 0) {
@@ -463,6 +761,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (shakeTimeout) clearTimeout(shakeTimeout)
+  removeModalStack()
   if (typeof document !== 'undefined') {
     document.removeEventListener('keydown', handleKeydown)
   }
@@ -479,3 +779,21 @@ defineExpose({
   scrollToTop
 })
 </script>
+
+<style scoped>
+@keyframes modal-shake {
+  0%, 100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.015);
+  }
+  60% {
+    transform: scale(0.992);
+  }
+}
+
+.modal-shake {
+  animation: modal-shake 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+</style>

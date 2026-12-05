@@ -1,20 +1,21 @@
 <template>
-  <div class="flex flex-col gap-1 w-full select-none">
-    <!-- Header: Label & Unit / Info Badge -->
-    <div v-if="label || unit" class="flex items-center justify-between">
-      <label v-if="label" :for="inputId" class="text-sm font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-0.5">
-        <span>{{ label }}</span>
-        <span v-if="required" class="text-red-500 font-bold" aria-hidden="true">*</span>
-      </label>
+  <div class="flex flex-col gap-1 w-full">
+    <!-- Label -->
+    <label v-if="label" :for="inputId" class="text-sm font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-0.5 self-start">
+      <span>{{ label }}</span>
+      <span v-if="required" class="text-red-500 font-bold" aria-hidden="true">*</span>
+    </label>
 
-      <!-- Unit Badge -->
-      <span v-if="unit" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-800/40">
-        {{ numericValue }} {{ unit }}
-      </span>
-    </div>
-
-    <!-- Number Input with Suffix Minus & Plus Buttons -->
-    <div class="relative w-full flex items-center">
+    <!-- Number Input with Inline Unit & Suffix Minus/Plus Buttons -->
+    <div
+      class="flex h-9 w-full items-center rounded-lg border transition-all focus-within:ring-2"
+      :class="[
+        disabled ? 'opacity-50 cursor-not-allowed' : '',
+        error
+          ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10'
+          : 'border-theme-input bg-theme-input focus-within:ring-emerald-500 focus-within:border-emerald-500'
+      ]"
+    >
       <input
         :id="inputId"
         ref="inputRef"
@@ -29,24 +30,32 @@
         @input="handleInput"
         @keydown="handleKeyDown"
         @wheel="handleWheel"
-        class="flex h-9 w-full rounded-lg border pl-3 pr-16 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
-        :class="[
-          error
-            ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input bg-theme-input focus:ring-emerald-500 focus:border-emerald-500'
-        ]"
+        class="h-full w-full min-w-0 bg-transparent pl-3 pr-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none disabled:cursor-not-allowed"
       />
+
+      <!-- Inline Unit Suffix -->
+      <span
+        v-if="unit"
+        class="shrink-0 pr-2 text-xs font-medium text-slate-400 dark:text-slate-500 select-none whitespace-nowrap"
+      >
+        {{ unit }}
+      </span>
 
       <!-- Suffix Controls: United Stepper Group [- | +] -->
       <div
-        class="absolute inset-y-1 right-1 flex items-center rounded-md border border-slate-200 dark:border-theme-border bg-slate-100/80 dark:bg-theme-card overflow-hidden shadow-2xs"
+        class="shrink-0 mr-1 h-7 flex items-center rounded-md border border-slate-200 dark:border-theme-border bg-slate-100/80 dark:bg-theme-card overflow-hidden shadow-2xs select-none"
       >
         <!-- Decrement Button -->
         <button
           type="button"
           :disabled="disabled || isMinReached"
-          @click="decrement"
-          title="Decrease"
+          @pointerdown.prevent="startRepeat('dec')"
+          @pointerup="stopRepeat"
+          @pointerleave="stopRepeat"
+          @pointercancel="stopRepeat"
+          @keydown.enter.prevent="decrement"
+          @keydown.space.prevent="decrement"
+          title="Decrease (hold to repeat)"
           class="flex h-full w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 active:bg-slate-300 dark:hover:bg-theme-hover transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
@@ -61,8 +70,13 @@
         <button
           type="button"
           :disabled="disabled || isMaxReached"
-          @click="increment"
-          title="Increase"
+          @pointerdown.prevent="startRepeat('inc')"
+          @pointerup="stopRepeat"
+          @pointerleave="stopRepeat"
+          @pointercancel="stopRepeat"
+          @keydown.enter.prevent="increment"
+          @keydown.space.prevent="increment"
+          title="Increase (hold to repeat)"
           class="flex h-full w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 active:bg-slate-300 dark:hover:bg-theme-hover transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
@@ -86,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, onBeforeUnmount } from 'vue'
 
 const inputId = useId()
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -244,4 +258,41 @@ const handleKeyDown = (e: KeyboardEvent) => {
     decrement()
   }
 }
+
+// Press-and-hold auto-repeat for +/- stepper buttons
+let repeatTimeout: ReturnType<typeof setTimeout> | null = null
+let repeatInterval: ReturnType<typeof setInterval> | null = null
+
+const stopRepeat = () => {
+  if (repeatTimeout) {
+    clearTimeout(repeatTimeout)
+    repeatTimeout = null
+  }
+  if (repeatInterval) {
+    clearInterval(repeatInterval)
+    repeatInterval = null
+  }
+}
+
+const startRepeat = (dir: 'inc' | 'dec') => {
+  if (props.disabled) return
+  stopRepeat()
+
+  const stepFn = () => {
+    if (dir === 'inc') {
+      if (isMaxReached.value) { stopRepeat(); return }
+      increment()
+    } else {
+      if (isMinReached.value) { stopRepeat(); return }
+      decrement()
+    }
+  }
+
+  stepFn()
+  repeatTimeout = setTimeout(() => {
+    repeatInterval = setInterval(stepFn, 75)
+  }, 350)
+}
+
+onBeforeUnmount(stopRepeat)
 </script>

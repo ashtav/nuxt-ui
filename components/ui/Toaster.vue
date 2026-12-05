@@ -2,7 +2,7 @@
 import { onMounted, onBeforeUnmount, computed } from 'vue'
 import { Toaster as Sonner, toast } from 'vue-sonner'
 import 'vue-sonner/style.css'
-import { useTheme } from '~/composables/useTheme'
+import { useTheme } from '../../composables/useTheme'
 
 interface ToasterProps {
   theme?: 'light' | 'dark' | 'system'
@@ -120,6 +120,12 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+/* Compact, proportionate toast padding */
+[data-sonner-toast] {
+  padding: 10px 14px !important;
+  gap: 8px !important;
+}
+
 /* 
   Pindahkan tombol close (x) ke dalam toast di sebelah kanan (sebagai bagian dari flex layout)
 */

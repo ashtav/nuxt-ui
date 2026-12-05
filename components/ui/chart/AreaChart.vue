@@ -1,9 +1,14 @@
 <template>
   <div class="relative w-full h-full min-h-[260px] select-none" ref="containerRef" @mousemove="handleMouseMove"
-    @mouseleave="clearHovered">
+    @mouseleave="clearHovered" @click="handleChartClick">
     <ClientOnly>
+      <!-- Empty State -->
+      <div v-if="!data || data.length === 0" class="w-full h-full min-h-[260px] flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
+        {{ emptyText }}
+      </div>
+
       <!-- SVG Area Chart -->
-      <svg class="w-full h-full overflow-visible" v-if="points.length > 0">
+      <svg class="w-full h-full overflow-visible cursor-pointer" v-else-if="points.length > 0">
         <!-- Grid Lines -->
         <line v-for="yVal in yGridLines" :key="yVal" :x1="padding.left" :y1="yScale(yVal)" :x2="width - padding.right"
           :y2="yScale(yVal)" class="stroke-slate-100 dark:stroke-theme-border" stroke-dasharray="4 4" />
@@ -73,7 +78,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import dayjs from 'dayjs'
-import { formatIDR } from '~/utils/format'
+import { formatIDR } from '../../../utils/format'
 
 interface Props {
   data: any[]
@@ -82,12 +87,14 @@ interface Props {
   colors?: string[]
   mobileXLabelFormat?: string
   rotateMobileXLabels?: boolean
+  rotateXLabels?: boolean
   xFormatter?: (val: string, idx: number, total: number) => string
   yMin?: number
   yMax?: number
   ySteps?: number
   yPrefix?: string
   ySuffix?: string
+  emptyText?: string
   yFormatter?: (val: number) => string
   categoryLabel?: string
   valueFormatter?: (val: any, dataItem?: any) => string
@@ -98,10 +105,26 @@ const props = withDefaults(defineProps<Props>(), {
   colors: () => ['#10b981'],
   mobileXLabelFormat: 'MM/YYYY',
   rotateMobileXLabels: false,
+  rotateXLabels: false,
   yMin: 0,
   ySteps: 4,
-  yPrefix: 'Rp '
+  yPrefix: 'Rp ',
+  emptyText: 'No data available'
 })
+
+const emit = defineEmits<{
+  (e: 'select', payload: { item: any; index: number; value: number }): void
+}>()
+
+const handleChartClick = () => {
+  if (hoveredIndex.value === null || !props.data[hoveredIndex.value]) return
+  const item = props.data[hoveredIndex.value]
+  emit('select', {
+    item,
+    index: hoveredIndex.value,
+    value: Number(item[categoryKey.value] || 0)
+  })
+}
 
 const containerRef = ref<HTMLElement | null>(null)
 const width = ref(500)
@@ -112,7 +135,7 @@ const isMobile = ref(false)
 // Unique ID for gradients
 const gradientId = Math.random().toString(36).substring(2, 9)
 
-const shouldRotateXLabels = computed(() => isMobile.value && props.rotateMobileXLabels && !props.xFormatter)
+const shouldRotateXLabels = computed(() => props.rotateXLabels || (isMobile.value && props.rotateMobileXLabels && !props.xFormatter))
 
 const padding = computed(() => ({
   top: 24,

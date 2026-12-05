@@ -56,7 +56,7 @@ interface Props {
   maxLength?: string | number
   required?: boolean
   rows?: string | number
-  resize?: 'none' | 'vertical' | 'horizontal' | 'both'
+  resize?: 'none' | 'vertical'
   autoFocus?: boolean
   error?: string | boolean
   grow?: boolean
@@ -101,19 +101,9 @@ const isNumericOrCurrency = computed(() => {
   return activeFormatters.value.includes('numeric') || activeFormatters.value.includes('number') || activeFormatters.value.includes('currency')
 })
 
-// Map resize prop to Tailwind class
+// Map resize prop to Tailwind class (vertical resize only)
 const resizeClass = computed(() => {
-  switch (props.resize) {
-    case 'none':
-      return 'resize-none'
-    case 'horizontal':
-      return 'resize-x'
-    case 'both':
-      return 'resize'
-    case 'vertical':
-    default:
-      return 'resize-y'
-  }
+  return props.resize === 'none' ? 'resize-none' : 'resize-y'
 })
 
 // Keypress handler to prevent entering non-numeric characters for numeric/currency formatters

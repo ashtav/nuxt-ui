@@ -150,7 +150,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useProfileCompletion } from '~/composables/useProfileCompletion'
+import { useProfileCompletion } from '../../composables/useProfileCompletion'
 
 const { completion, fetchCompletion } = useProfileCompletion()
 const isOpen = ref(false)

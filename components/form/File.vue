@@ -7,11 +7,62 @@
       <span v-if="required" class="text-red-500 font-bold" aria-hidden="true">*</span>
     </label>
 
-    <!-- Input wrapper -->
-    <div class="relative w-full flex items-center">
-      <!-- Hidden file input -->
-      <input type="file" ref="fileInputRef" class="hidden" :accept="accept" :multiple="multiple"
-        @change="handleFileChange" />
+    <!-- Hidden file input (shared across variants) -->
+    <input type="file" ref="fileInputRef" class="hidden" :accept="accept" :multiple="multiple"
+      @change="handleFileChange" />
+
+    <!-- Dropzone Variant -->
+    <div
+      v-if="variant === 'dropzone'"
+      @click="triggerFileSelect"
+      @dragover.prevent="isDragging = true"
+      @dragleave.prevent="isDragging = false"
+      @drop.prevent="handleDrop"
+      class="relative flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-all cursor-pointer"
+      :class="[
+        displayError
+          ? 'border-red-500 bg-red-50/20 dark:bg-red-950/15'
+          : isDragging
+            ? 'border-theme-primary bg-emerald-50/40 dark:bg-emerald-950/25 scale-[1.01]'
+            : 'border-slate-300 dark:border-theme-border bg-slate-50/60 dark:bg-theme-input/50 hover:border-theme-primary/70 hover:bg-slate-50 dark:hover:bg-theme-hover/40'
+      ]"
+    >
+      <!-- Image Preview Thumbnail -->
+      <img
+        v-if="imagePreviewUrl"
+        :src="imagePreviewUrl"
+        alt="Preview"
+        class="h-20 w-20 object-cover rounded-lg border border-theme-border shadow-xs"
+      />
+      <div
+        v-else
+        class="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/40"
+      >
+        <Icon name="cloud-upload" class="text-xl" />
+      </div>
+
+      <div class="space-y-0.5">
+        <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+          {{ selectedFileName || 'Click to upload or drag and drop' }}
+        </p>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500">
+          {{ accept !== '*/*' ? accept : 'Any file format' }}{{ maxSize ? ` · Max ${maxSize} MB` : '' }}
+        </p>
+      </div>
+
+      <button
+        v-if="hasValue"
+        type="button"
+        @click.stop="clearFile"
+        class="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+      >
+        <Icon name="delete-02" class="text-xs" />
+        <span>Remove</span>
+      </button>
+    </div>
+
+    <!-- Input Variant (default) -->
+    <div v-else class="relative w-full flex items-center">
 
       <!-- Readonly TextInput showing filename -->
       <input :id="inputId" type="text" readonly :value="selectedFileName" :placeholder="placeholder"
@@ -72,6 +123,7 @@ interface Props {
   minSize?: number // in MB
   accept?: string
   multiple?: boolean
+  variant?: 'input' | 'dropzone'
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -82,7 +134,8 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   placeholder: 'Select a file...',
   accept: '*/*',
-  multiple: false
+  multiple: false,
+  variant: 'input'
 })
 
 const emit = defineEmits<{
@@ -95,6 +148,24 @@ const inputId = useId()
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const selectedFileName = ref('')
 const localError = ref<string | null>(null)
+const isDragging = ref(false)
+
+const imagePreviewUrl = computed(() => {
+  const val = Array.isArray(modelValue.value) ? modelValue.value[0] : modelValue.value
+  if (typeof val === 'string' && val.startsWith('data:image/')) return val
+  return ''
+})
+
+const handleDrop = (event: DragEvent) => {
+  isDragging.value = false
+  if (props.loading) return
+  const files = event.dataTransfer?.files
+  if (!files || files.length === 0 || !fileInputRef.value) return
+  const dt = new DataTransfer()
+  Array.from(files).forEach((f) => dt.items.add(f))
+  fileInputRef.value.files = dt.files
+  fileInputRef.value.dispatchEvent(new Event('change'))
+}
 
 // Combine error prop and local validation error
 const displayError = computed(() => {

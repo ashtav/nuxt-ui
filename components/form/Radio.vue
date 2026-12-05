@@ -7,8 +7,14 @@
       <span v-if="required" class="text-red-500 font-bold" aria-hidden="true">*</span>
     </legend>
 
-    <!-- Skeleton Loading Options -->
-    <div v-if="loading" class="flex gap-x-4 gap-y-2.5 animate-pulse"
+    <!-- Skeleton Loading Options (Segmented, Pill, or Default) -->
+    <div v-if="loading && variant === 'segmented'" class="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-theme-input border border-slate-200/80 dark:border-theme-border w-fit animate-pulse" role="status" aria-label="Loading options">
+      <div v-for="item in skeletonItems" :key="item.id" class="h-7 rounded-md bg-slate-200 dark:bg-theme-border/80" :class="item.width" />
+    </div>
+    <div v-else-if="loading && variant === 'pill'" class="flex flex-wrap gap-1.5 py-0.5 animate-pulse" role="status" aria-label="Loading options">
+      <div v-for="item in skeletonItems" :key="item.id" class="h-9 rounded-lg bg-slate-200 dark:bg-theme-border/80" :class="item.width" />
+    </div>
+    <div v-else-if="loading" class="flex gap-x-4 gap-y-2.5 animate-pulse"
       :class="orientation === 'horizontal' ? 'flex-row flex-wrap items-start py-1.5' : 'flex-col'" role="status"
       aria-label="Loading options">
       <div v-for="item in skeletonItems" :key="item.id" class="inline-flex items-center gap-2.5 py-0.5 select-none">
@@ -17,11 +23,65 @@
       </div>
     </div>
 
-    <!-- Actual Options -->
+    <!-- Segmented Variant (Sliding Active Indicator) -->
+    <div
+      v-else-if="variant === 'segmented'"
+      ref="segmentedRef"
+      class="relative inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-theme-input border border-slate-200/80 dark:border-theme-border w-fit max-w-full overflow-x-auto scrollbar-none"
+      role="radiogroup"
+    >
+      <!-- Sliding Active Pill -->
+      <div
+        v-if="hasIndicator"
+        class="segmented-indicator absolute top-1 bottom-1 left-0 rounded-md bg-white dark:bg-theme-card shadow-xs border border-slate-200/70 dark:border-theme-border pointer-events-none"
+        :style="indicatorStyle"
+      />
+      <button
+        v-for="(option, idx) in options"
+        :key="option.value"
+        :ref="(el) => setSegmentedBtnRef(el, idx)"
+        type="button"
+        :disabled="disabled || option.disabled"
+        @click="handleChange(option)"
+        class="relative z-10 px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-200 flex items-center gap-1.5 select-none whitespace-nowrap"
+        :class="[
+          modelValue === option.value
+            ? 'text-slate-900 dark:text-white font-semibold'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
+          (disabled || option.disabled) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+        ]"
+      >
+        <Icon v-if="option.icon" :name="option.icon" class="text-sm shrink-0" />
+        <span>{{ option.label }}</span>
+      </button>
+    </div>
+
+    <!-- Pill Variant -->
+    <div v-else-if="variant === 'pill'" class="flex flex-wrap gap-1.5 py-0.5" role="radiogroup">
+      <button
+        v-for="option in options"
+        :key="option.value"
+        type="button"
+        :disabled="disabled || option.disabled"
+        @click="handleChange(option)"
+        :class="[
+          'px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 select-none border',
+          modelValue === option.value
+            ? 'bg-theme-primary text-white border-theme-primary shadow-sm shadow-theme-primary/20'
+            : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-300 border-slate-200 dark:border-theme-border hover:bg-slate-50 dark:hover:bg-theme-hover',
+          (disabled || option.disabled) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+        ]"
+      >
+        <Icon v-if="option.icon" :name="option.icon" class="text-sm shrink-0" />
+        <span class="whitespace-nowrap">{{ option.label }}</span>
+      </button>
+    </div>
+
+    <!-- Actual Options: Default Variant -->
     <div v-else class="flex gap-x-4 gap-y-2.5"
       :class="orientation === 'horizontal' ? 'flex-row flex-wrap items-start py-1.5' : 'flex-col'" role="radiogroup">
       <label v-for="option in options" :key="option.value" :for="`${groupId}-${option.value}`"
-        class="inline-flex items-start gap-2.5 text-sm text-slate-900 dark:text-white py-0.5"
+        class="inline-flex items-start gap-2.5 w-fit self-start text-sm text-slate-900 dark:text-white py-0.5"
         :class="(disabled || option.disabled) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'">
         <span class="relative inline-flex h-4 w-4 shrink-0 items-center justify-center mt-0.5">
           <input :id="`${groupId}-${option.value}`" type="radio" :name="groupId" :value="option.value"
@@ -59,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { useId, ref, watch } from 'vue'
+import { useId, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 defineOptions({
   inheritAttrs: false
@@ -69,6 +129,7 @@ export interface RadioOption {
   label: string
   value: string
   disabled?: boolean
+  icon?: string
 }
 
 interface Props {
@@ -78,6 +139,7 @@ interface Props {
   disabled?: boolean
   options: RadioOption[]
   orientation?: 'vertical' | 'horizontal'
+  variant?: 'default' | 'pill' | 'segmented'
   error?: string | string[] | boolean
   loading?: boolean
 }
@@ -88,6 +150,7 @@ const props = withDefaults(defineProps<Props>(), {
   required: false,
   disabled: false,
   orientation: 'vertical',
+  variant: 'default',
   error: '',
   loading: false
 })
@@ -99,6 +162,44 @@ const emit = defineEmits<{
 const modelValue = defineModel<string>({ default: '' })
 
 const groupId = useId()
+
+// Sliding indicator state for `variant="segmented"`
+const segmentedRef = ref<HTMLDivElement | null>(null)
+const segmentedBtns = ref<(HTMLButtonElement | null)[]>([])
+const hasIndicator = ref(false)
+const indicatorStyle = ref<Record<string, string>>({})
+
+const setSegmentedBtnRef = (el: any, idx: number) => {
+  segmentedBtns.value[idx] = el as HTMLButtonElement | null
+}
+
+const updateSegmentedIndicator = async () => {
+  if (props.variant !== 'segmented' || props.loading) {
+    hasIndicator.value = false
+    return
+  }
+  await nextTick()
+  const activeIdx = props.options.findIndex((o) => o.value === modelValue.value)
+  const activeEl = activeIdx >= 0 ? segmentedBtns.value[activeIdx] : null
+  if (!activeEl) {
+    hasIndicator.value = false
+    return
+  }
+  hasIndicator.value = true
+  indicatorStyle.value = {
+    width: `${activeEl.offsetWidth}px`,
+    transform: `translateX(${activeEl.offsetLeft}px)`
+  }
+}
+
+watch([modelValue, () => props.variant, () => props.options, () => props.loading], updateSegmentedIndicator, { deep: true })
+onMounted(() => {
+  updateSegmentedIndicator()
+  window.addEventListener('resize', updateSegmentedIndicator)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateSegmentedIndicator)
+})
 
 // Skeleton generation (random 2-5 items with varied widths)
 const skeletonWidths = ['w-16', 'w-20', 'w-24', 'w-28', 'w-14', 'w-32']
@@ -127,3 +228,12 @@ const handleChange = (option: RadioOption) => {
   emit('change', option)
 }
 </script>
+
+<style scoped>
+.segmented-indicator {
+  will-change: transform, width;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+</style>

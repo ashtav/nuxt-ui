@@ -143,7 +143,7 @@
 
 <script setup lang="ts">
 import { computed, ref, nextTick, useId, onMounted, onBeforeUnmount, watch, type CSSProperties } from 'vue'
-import { COUNTRY_CODES, type CountryCode } from '~~/shared/utils/countries'
+import { COUNTRY_CODES, type CountryCode } from '../../shared/utils/countries'
 
 interface Props {
   label?: string

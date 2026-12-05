@@ -1,24 +1,45 @@
 <template>
   <div class="flex flex-col gap-1 w-full" :class="{ 'relative': !isFullscreen }">
     <!-- Backdrop when fullscreen -->
-    <div v-if="isFullscreen" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 transition-opacity" @click="toggleFullscreen" />
+    <Transition
+      enter-active-class="transition-opacity duration-300 ease-out"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition-opacity duration-250 ease-in"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="showBackdrop"
+        class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40"
+        @click="toggleFullscreen"
+      />
+    </Transition>
 
     <!-- Label -->
-    <label v-if="label && !isFullscreen" :for="inputId"
+    <label v-if="label" :for="inputId"
       class="text-sm font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-0.5 self-start">
       <span>{{ label }}</span>
       <span v-if="required" class="text-red-500 font-bold" aria-hidden="true">*</span>
     </label>
 
-    <!-- Editor Container -->
+    <!-- Layout placeholder wrapper (prevents page jump during Hero morph) -->
     <div
-      class="flex flex-col rounded-lg border bg-theme-input border-theme-input transition-all focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500"
-      :class="[
-        isFullscreen
-          ? 'fixed inset-10 md:inset-20 z-50 shadow-2xl flex flex-col bg-theme-card'
-          : 'relative min-h-[160px] flex flex-col',
-        error ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10' : ''
-      ]">
+      ref="placeholderRef"
+      class="w-full"
+      :style="isFullscreen && placeholderHeight ? { minHeight: `${placeholderHeight}px` } : undefined"
+    >
+      <!-- Editor Container -->
+      <div
+        ref="containerRef"
+        class="flex flex-col rounded-lg border bg-theme-input border-theme-input focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500"
+        :style="heroStyle"
+        :class="[
+          isFullscreen
+            ? 'fixed z-50 shadow-2xl bg-theme-card rich-hero-transition'
+            : 'relative min-h-[160px]',
+          error ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10' : ''
+        ]">
       
       <!-- Toolbar -->
       <div class="flex items-center justify-between border-b border-theme-border px-3 py-1.5 bg-slate-50 dark:bg-theme-card rounded-t-lg select-none">
@@ -94,9 +115,10 @@
       </div>
       
       <!-- Footer Info -->
-      <div v-if="isFullscreen" class="border-t border-theme-border px-3 py-1.5 bg-slate-50 dark:bg-theme-card rounded-b-lg flex justify-between items-center text-[10px] text-slate-400 dark:text-slate-500 select-none">
+      <div v-if="showBackdrop" class="border-t border-theme-border px-3 py-1.5 bg-slate-50 dark:bg-theme-card rounded-b-lg flex justify-between items-center text-[10px] text-slate-400 dark:text-slate-500 select-none">
         <span>Press <kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-theme-hover rounded font-semibold text-slate-700 dark:text-slate-300">ESC</kbd> or click the expand button to close</span>
         <span>Word count: {{ wordCount }}</span>
+      </div>
       </div>
     </div>
 
@@ -137,8 +159,14 @@ const emit = defineEmits<{
 }>()
 
 const editorRef = ref<HTMLDivElement | null>(null)
+const containerRef = ref<HTMLDivElement | null>(null)
+const placeholderRef = ref<HTMLDivElement | null>(null)
 const inputId = useId()
 const isFullscreen = ref(false)
+const showBackdrop = ref(false)
+const isAnimating = ref(false)
+const placeholderHeight = ref(0)
+const heroStyle = ref<Record<string, string>>({})
 
 // Sync model value to editor innerHTML
 watch(() => modelValue.value, (newVal) => {
@@ -185,12 +213,67 @@ const handleEscKey = (e: KeyboardEvent) => {
   }
 }
 
+const getFullscreenRect = () => {
+  const margin = window.innerWidth >= 768 ? 56 : 20
+  return {
+    top: `${margin}px`,
+    left: `${margin}px`,
+    width: `${window.innerWidth - margin * 2}px`,
+    height: `${window.innerHeight - margin * 2}px`
+  }
+}
+
 const toggleFullscreen = () => {
-  isFullscreen.value = !isFullscreen.value
-  // Auto-focus when switching to full screen
-  setTimeout(() => {
-    editorRef.value?.focus()
-  }, 100)
+  if (isAnimating.value) return
+
+  if (!isFullscreen.value) {
+    // FLIP Expand: measure exact inline position first
+    const rect = containerRef.value?.getBoundingClientRect()
+    if (!rect) return
+
+    isAnimating.value = true
+    placeholderHeight.value = rect.height
+    heroStyle.value = {
+      top: `${rect.top}px`,
+      left: `${rect.left}px`,
+      width: `${rect.width}px`,
+      height: `${rect.height}px`
+    }
+    isFullscreen.value = true
+    showBackdrop.value = true
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        heroStyle.value = getFullscreenRect()
+        setTimeout(() => {
+          isAnimating.value = false
+          editorRef.value?.focus()
+        }, 380)
+      })
+    })
+  } else {
+    // FLIP Collapse: morph smoothly back to inline placeholder rect
+    const targetRect = placeholderRef.value?.getBoundingClientRect()
+    isAnimating.value = true
+    showBackdrop.value = false
+
+    if (targetRect) {
+      heroStyle.value = {
+        top: `${targetRect.top}px`,
+        left: `${targetRect.left}px`,
+        width: `${targetRect.width}px`,
+        height: `${targetRect.height}px`
+      }
+    }
+
+    setTimeout(() => {
+      isFullscreen.value = false
+      heroStyle.value = {}
+      placeholderHeight.value = 0
+      isAnimating.value = false
+      editorRef.value?.focus()
+    }, 340)
+  }
 }
 
 const execCmd = (command: string, value: string = '') => {
@@ -227,5 +310,18 @@ const wordCount = computed(() => {
   return text.split(/\s+/).length
 })
 </script>
+
+<style scoped>
+.rich-hero-transition {
+  will-change: top, left, width, height;
+  transition:
+    top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.36s ease,
+    border-radius 0.36s ease;
+}
+</style>
 
 

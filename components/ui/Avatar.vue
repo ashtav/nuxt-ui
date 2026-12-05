@@ -19,8 +19,9 @@
 
       <!-- User Photo Image (Rendered on top if src is valid and loaded) -->
       <img
-        v-if="src && !hasError"
-        :src="src"
+        v-if="normalizedSrc && !hasError"
+        ref="imgRef"
+        :src="normalizedSrc"
         :alt="alt || name || 'Avatar'"
         class="absolute inset-0 w-full h-full object-cover transition-opacity duration-200"
         :class="[shapeClasses, isLoaded ? 'opacity-100' : 'opacity-0']"
@@ -58,8 +59,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { getInitials, getAvatarColor } from '~/utils/utils'
+import { ref, computed, watch, onMounted } from 'vue'
+import { getInitials, getAvatarColor } from '../../utils/utils'
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'custom'
 export type AvatarShape = 'circle' | 'square' | 'rounded'
@@ -90,17 +91,30 @@ const props = withDefaults(
   }
 )
 
+const imgRef = ref<HTMLImageElement | null>(null)
 const hasError = ref(false)
 const isLoaded = ref(false)
 
+const normalizedSrc = computed(() => (typeof props.src === 'string' ? props.src.trim() : ''))
+
 // Reset error & loaded states whenever src changes
 watch(
-  () => props.src,
-  (newSrc) => {
+  normalizedSrc,
+  () => {
     hasError.value = false
     isLoaded.value = false
   }
 )
+
+onMounted(() => {
+  if (imgRef.value && imgRef.value.complete) {
+    if (imgRef.value.naturalWidth > 0) {
+      isLoaded.value = true
+    } else if (normalizedSrc.value) {
+      hasError.value = true
+    }
+  }
+})
 
 const onLoad = () => {
   isLoaded.value = true

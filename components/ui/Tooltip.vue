@@ -24,7 +24,8 @@
     <!-- Tooltip Bubble (Local DOM fallback when teleport=false) -->
     <div v-else-if="!teleport && isHovered && (content || $slots.content)" ref="tooltipRef"
       class="absolute z-50 px-2.5 py-1.5 text-xs font-semibold text-white bg-slate-900 dark:bg-slate-800 border border-slate-800 dark:border-slate-700 rounded-lg shadow-xl pointer-events-none whitespace-nowrap"
-      :class="positionClasses">
+      :class="positionClasses"
+      :style="localOffsetStyle">
       <slot name="content">
         {{ content }}
       </slot>
@@ -92,14 +93,29 @@ onBeforeUnmount(() => {
 const positionClasses = computed(() => {
   switch (resolvedPosition.value) {
     case 'bottom':
-      return 'top-full left-1/2 -translate-x-1/2 mt-2'
+      return 'top-full left-1/2 -translate-x-1/2'
     case 'left':
-      return 'right-full top-1/2 -translate-y-1/2 mr-2'
+      return 'right-full top-1/2 -translate-y-1/2'
     case 'right':
-      return 'left-full top-1/2 -translate-y-1/2 ml-2'
+      return 'left-full top-1/2 -translate-y-1/2'
     case 'top':
     default:
-      return 'bottom-full left-1/2 -translate-x-1/2 mb-2'
+      return 'bottom-full left-1/2 -translate-x-1/2'
+  }
+})
+
+const localOffsetStyle = computed(() => {
+  const gap = `${Number(props.offset) || 0}px`
+  switch (resolvedPosition.value) {
+    case 'bottom':
+      return { marginTop: gap }
+    case 'left':
+      return { marginRight: gap }
+    case 'right':
+      return { marginLeft: gap }
+    case 'top':
+    default:
+      return { marginBottom: gap }
   }
 })
 
@@ -151,7 +167,7 @@ const calculatePosition = () => {
   const tooltipWidth = tooltipRef.value?.offsetWidth || 120
   const tooltipHeight = tooltipRef.value?.offsetHeight || 32
   const padding = 12
-  const gap = props.offset
+  const gap = Number(props.offset) || 0
 
   // 1. Auto-flip if not enough space
   if (currentPos === 'top' && triggerRect.top - tooltipHeight - gap < padding) {

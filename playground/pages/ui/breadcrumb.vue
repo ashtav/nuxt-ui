@@ -1,0 +1,52 @@
+<template>
+  <div class="space-y-12 pb-20">
+    <div class="border-b border-theme-border pb-6">
+      <div class="flex items-center gap-3 mb-2">
+        <h1 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white">UiBreadcrumb</h1>
+        <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold border border-emerald-500/20">&lt;UiBreadcrumb /&gt;</span>
+      </div>
+      <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-2xl">
+        Accessible navigation breadcrumb trail with NuxtLink support, optional item icons, and customizable separator icon.
+      </p>
+    </div>
+
+    <DocExampleCard title="Navigation Breadcrumb" description="Intermediate items with `to` render as clickable NuxtLinks; the active final item is highlighted." :code="code">
+      <div class="space-y-4">
+        <UiBreadcrumb :items="[
+          { label: 'Home', to: '/', icon: 'home-01' },
+          { label: 'UI Components', to: '/ui/modal' },
+          { label: 'UiBreadcrumb' }
+        ]" />
+      </div>
+    </DocExampleCard>
+
+    <section class="space-y-4">
+      <div class="flex items-center gap-2">
+        <Icon name="book-open-01" class="text-emerald-500 text-lg" />
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">API Reference</h2>
+      </div>
+      <div class="rounded-xl border border-theme-border bg-white dark:bg-theme-card overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-theme-app border-b border-theme-border text-slate-500 uppercase tracking-wider">
+            <tr>
+              <th class="px-4 py-3 font-bold">Prop</th>
+              <th class="px-4 py-3 font-bold">Type</th>
+              <th class="px-4 py-3 font-bold">Default</th>
+              <th class="px-4 py-3 font-bold">Description</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-theme-border text-slate-700 dark:text-slate-300">
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">items</td><td class="px-4 py-3 font-mono text-slate-500">{ label: string, to?: string, icon?: string }[]</td><td class="px-4 py-3 font-mono text-slate-500">required</td><td class="px-4 py-3">Breadcrumb trail items; items with `to` render as NuxtLink.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">separatorIcon</td><td class="px-4 py-3 font-mono text-slate-500">string</td><td class="px-4 py-3 font-mono text-slate-500">'arrow-right-01'</td><td class="px-4 py-3">Hugeicons name displayed between breadcrumb items.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({ title: 'UiBreadcrumb Showcase' })
+const code = `<UiBreadcrumb :items="[\n  { label: 'Home', to: '/', icon: 'home-01' },\n  { label: 'UI Components', to: '/ui/modal' },\n  { label: 'UiBreadcrumb' }\n]" />`
+</script>
+

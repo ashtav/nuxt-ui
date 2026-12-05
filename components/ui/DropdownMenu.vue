@@ -1,7 +1,7 @@
 <template>
   <div ref="containerRef" class="relative inline-block text-left">
     <!-- Trigger Slot -->
-    <div @click="toggleOpen" class="h-full">
+    <div @click="toggleOpen" class="h-full" :aria-expanded="isOpen" aria-haspopup="menu">
       <slot :open="isOpen" />
     </div>
 
@@ -10,7 +10,7 @@
       <transition enter-active-class="transition ease-out duration-100" enter-from-class="transform opacity-0 scale-95"
         enter-to-class="transform opacity-100 scale-100" leave-active-class="transition ease-in duration-75"
         leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95">
-        <div v-if="isOpen" ref="menuRef" :class="[
+        <div v-if="isOpen" ref="menuRef" role="menu" :class="[
           menuContainerClass,
           computedWidthClass,
           teleport ? '' : props.zIndex + ' absolute ' + positionClasses
@@ -25,6 +25,12 @@
             <template v-for="(item, index) in visibleOptions" :key="index">
               <!-- Separator: if the object is empty -->
               <div v-if="isSeparator(item)" :class="separatorClass" />
+
+              <!-- Section / Group Heading -->
+              <div v-else-if="item.heading"
+                class="px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 select-none">
+                {{ item.heading }}
+              </div>
 
               <!-- Message Item -->
               <div v-else-if="item.message" :class="messageClass">
@@ -79,7 +85,7 @@
               </div>
 
               <!-- Standard Dropdown Item (No children) -->
-              <button v-else type="button" :disabled="item.disabled || item.loading" :class="getItemButtonClass(item)"
+              <button v-else type="button" role="menuitem" :disabled="item.disabled || item.loading" :class="getItemButtonClass(item)"
                 @click="handleItemClick($event, item)">
                 <!-- Loading Spinner -->
                 <svg v-if="item.loading" class="animate-spin h-3.5 w-3.5 text-current flex-shrink-0" fill="none"
@@ -90,8 +96,9 @@
                 <img v-else-if="item.flagUrl" :src="item.flagUrl" :class="flagImageClass" />
                 <Icon v-else-if="item.icon" :name="item.icon" :class="getItemIconClass(item)" />
                 <span class="flex-1 truncate">{{ item.label }}</span>
-                <span v-if="item.badge !== undefined && Number(item.badge) > 0"
-                  class="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-white animate-pulse flex-shrink-0">
+                <span v-if="item.badge !== undefined && item.badge !== null && item.badge !== '' && item.badge !== 0"
+                  class="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[9px] font-extrabold text-white flex-shrink-0"
+                  :class="typeof item.badge === 'number' ? 'animate-pulse' : ''">
                   {{ item.badge }}
                 </span>
                 <!-- Shortcut Text -->
@@ -99,6 +106,10 @@
                   :class="[shortcutClass, item.badge ? 'ml-2' : 'ml-auto']">
                   {{ formatShortcutText(item.shortcut) }}
                 </span>
+                <!-- Checked Suffix Indicator -->
+                <Icon v-if="item.checked" name="tick-02"
+                  class="text-sm text-emerald-600 dark:text-emerald-400 shrink-0"
+                  :class="(item.badge || (item.shortcut && item.shortcut.length > 0)) ? 'ml-2' : 'ml-auto'" />
               </button>
             </template>
 
@@ -117,7 +128,7 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import type { CSSProperties } from 'vue'
-import { useKeys } from '~/composables/useKeys'
+import { useKeys } from '../../composables/useKeys'
 
 export interface DropdownItem {
   icon?: string
@@ -136,6 +147,8 @@ export interface DropdownItem {
   flagUrl?: string
   selected?: boolean
   active?: boolean
+  checked?: boolean
+  heading?: string
   shortcut?: string[]
 }
 
@@ -536,8 +549,8 @@ const calculatePosition = () => {
     if (!containerRef.value) return
 
     const rect = containerRef.value.getBoundingClientRect()
-    const menuWidth = menuRef.value?.getBoundingClientRect().width || (props.width ? parseInt(props.width.replace(/\D/g, '')) * 4 : 224) || 224
-    const menuHeight = menuRef.value?.getBoundingClientRect().height || 180
+    const menuWidth = menuRef.value?.offsetWidth || (props.width ? parseInt(props.width.replace(/\D/g, '')) * 4 : 224) || 224
+    const menuHeight = menuRef.value?.offsetHeight || 180
 
     const viewportWidth = window.innerWidth
     const viewportHeight = window.innerHeight
@@ -673,6 +686,40 @@ const close = () => {
   isOpen.value = false
 }
 
+watch([() => props.align, () => props.width, () => props.teleport], () => {
+  if (isOpen.value) {
+    calculatePosition()
+  }
+})
+
+const handleMenuKeydown = (event: KeyboardEvent) => {
+  if (!isOpen.value) return
+
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    isOpen.value = false
+    return
+  }
+
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault()
+    const items = Array.from(
+      menuRef.value?.querySelectorAll<HTMLButtonElement>(':scope > div > button:not([disabled]), :scope > div > .group\\/submenu > button:not([disabled])') || []
+    )
+    if (items.length === 0) return
+
+    const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement)
+    let nextIndex = 0
+    if (event.key === 'ArrowDown') {
+      nextIndex = activeIndex < items.length - 1 ? activeIndex + 1 : 0
+    } else {
+      nextIndex = activeIndex > 0 ? activeIndex - 1 : items.length - 1
+    }
+    items[nextIndex]?.focus()
+  }
+}
+
 watch(isOpen, (newVal) => {
   if (newVal) {
     calculatePosition()
@@ -681,6 +728,7 @@ watch(isOpen, (newVal) => {
       if (isOpen.value) {
         document.addEventListener('pointerdown', handleClickOutside)
         document.addEventListener('mousedown', handleClickOutside)
+        document.addEventListener('keydown', handleMenuKeydown)
       }
     }, 0)
     window.addEventListener('scroll', calculatePosition, { capture: true, passive: true })
@@ -690,6 +738,7 @@ watch(isOpen, (newVal) => {
     if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
     document.removeEventListener('pointerdown', handleClickOutside)
     document.removeEventListener('mousedown', handleClickOutside)
+    document.removeEventListener('keydown', handleMenuKeydown)
     window.removeEventListener('scroll', calculatePosition, { capture: true })
     window.removeEventListener('resize', calculatePosition)
   }
@@ -699,6 +748,7 @@ onUnmounted(() => {
   if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
   document.removeEventListener('pointerdown', handleClickOutside)
   document.removeEventListener('mousedown', handleClickOutside)
+  document.removeEventListener('keydown', handleMenuKeydown)
   window.removeEventListener('scroll', calculatePosition, { capture: true })
   window.removeEventListener('resize', calculatePosition)
 })

@@ -2,9 +2,10 @@
   <!-- 1. Minimal / Compact Inline Player (Card & Modal Grid Friendly) -->
   <div
     v-if="minimal"
-    class="w-full rounded-xl p-2.5 bg-slate-50 dark:bg-theme-app border border-slate-200 dark:border-theme-border flex items-center gap-2.5 select-none transition-all shadow-2xs"
+    tabindex="0"
+    @keydown="handleKeydown"
+    class="w-full rounded-2xl px-3 py-2.5 bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border flex items-center gap-3 select-none transition-all shadow-sm hover:border-slate-300 dark:hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
   >
-    <!-- Hidden native audio element -->
     <audio
       ref="audioRef"
       :src="src"
@@ -20,50 +21,84 @@
       @error="onError"
     />
 
-    <!-- Play/Pause Button -->
+    <!-- Play/Pause Pill Button -->
     <button
       type="button"
-      class="w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-      :disabled="isLoading || !src"
-      :title="isPlaying ? 'Pause Audio' : 'Play Audio'"
+      class="w-9 h-9 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      :class="isPlaying ? 'shadow-md shadow-emerald-500/30 ring-4 ring-emerald-500/15' : 'shadow-xs'"
+      :disabled="isLoading || !src || isPlayDisabled"
+      :title="isPlaying ? (allowPause ? 'Pause' : 'Playing') : 'Play'"
       @click="togglePlay"
     >
-      <Icon v-if="isLoading" name="loading-03" class="text-xs animate-spin" />
-      <Icon v-else-if="isPlaying" name="pause" class="text-xs" />
-      <Icon v-else name="play" class="text-xs translate-x-0.5" />
+      <Icon v-if="isLoading" name="loading-03" class="text-sm animate-spin" />
+      <Icon v-else-if="isPlaying" :name="allowPause ? 'pause' : 'volume-high'" class="text-sm" />
+      <Icon v-else name="play" class="text-sm translate-x-[1px]" />
     </button>
 
-    <!-- Progress Scrubber Track & Timestamps -->
-    <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+    <!-- Scrubber & Time -->
+    <div v-if="showSeeker" class="flex-1 min-w-0 flex flex-col gap-1">
       <div
         ref="scrubberRef"
-        class="relative py-0.5 cursor-pointer flex items-center group touch-none"
-        @mousedown="startSeek"
-        @touchstart="startTouchSeek"
+        class="relative h-4 flex items-center group touch-none"
+        :class="seekable ? 'cursor-pointer' : 'cursor-default'"
+        @mousedown="seekable && startSeek($event)"
+        @touchstart="seekable && startTouchSeek($event)"
+        @mousemove="seekable && onScrubberHover($event)"
+        @mouseleave="hoverPercent = null"
       >
-        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-theme-input relative overflow-hidden">
+        <!-- Hover Time Pill -->
+        <div
+          v-if="seekable && hoverPercent !== null && duration > 0"
+          class="absolute -top-6 -translate-x-1/2 px-1.5 py-0.5 rounded bg-slate-900 dark:bg-slate-800 text-white text-[10px] font-mono pointer-events-none shadow-md z-20"
+          :style="{ left: `${hoverPercent}%` }"
+        >
+          {{ formatTime((hoverPercent / 100) * duration) }}
+        </div>
+
+        <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-theme-input relative overflow-hidden">
           <div
-            class="h-full bg-indigo-600 dark:bg-indigo-400 rounded-full transition-[width] duration-75 ease-linear"
-            :style="{ width: `${progressPercent}%` }"
+            v-if="seekable && hoverPercent !== null"
+            class="absolute inset-y-0 left-0 bg-emerald-500/20 rounded-full pointer-events-none"
+            :style="{ width: `${hoverPercent}%` }"
+          />
+          <div
+            class="relative h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+            :style="{ width: progressPercent > 0 ? (seekable ? `calc((100% - 12px) * ${progressPercent / 100} + 6px)` : `${progressPercent}%`) : '0px' }"
           />
         </div>
         <div
-          class="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white dark:bg-slate-100 border border-indigo-600 dark:border-indigo-400 shadow-xs pointer-events-none transition-transform duration-100"
-          :class="isSeeking ? 'scale-125' : 'group-hover:scale-125'"
-          :style="{ left: `calc(${progressPercent}% * (100% - 10px) / 100)` }"
+          v-if="seekable"
+          class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white border-2 border-emerald-500 shadow-sm pointer-events-none transition-transform duration-150"
+          :class="isSeeking ? 'scale-125' : 'scale-0 group-hover:scale-100'"
+          :style="{ left: `calc((100% - 12px) * ${progressPercent / 100})` }"
         />
       </div>
 
-      <div class="flex items-center text-[10px] font-mono text-slate-400 dark:text-slate-500 leading-none select-none">
-        <span>{{ formatTime(currentTime) }} / {{ formattedDuration }}</span>
+      <div class="flex items-center justify-between text-[10px] font-mono tabular-nums text-slate-400 dark:text-slate-500 leading-none">
+        <span class="text-slate-600 dark:text-slate-300 font-medium">{{ formatTime(currentTime) }}</span>
+        <span>{{ formattedDuration }}</span>
       </div>
     </div>
+    <div v-else class="flex-1 min-w-0 flex items-center justify-between text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+      <span>{{ isPlaying ? 'Playing audio...' : (isLimitReached ? 'Playback completed' : 'Ready to play') }}</span>
+      <span>{{ formatTime(currentTime) }} / {{ formattedDuration }}</span>
+    </div>
 
-    <!-- Quick Controls: Grouped Speed & Audio with Separation Border -->
-    <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card shadow-2xs divide-x divide-slate-200 dark:divide-theme-border shrink-0 overflow-hidden">
+    <!-- Speed & Mute Controls -->
+    <div v-if="showSpeed || showVolume || maxPlays > 0" class="inline-flex items-center gap-1 shrink-0">
+      <span
+        v-if="maxPlays > 0"
+        class="px-2 py-0.5 rounded-md text-[10px] font-semibold"
+        :class="isLimitReached
+          ? 'bg-rose-500/10 text-rose-500'
+          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'"
+      >
+        {{ remainingPlays }}/{{ maxPlays }}
+      </span>
       <button
+        v-if="showSpeed"
         type="button"
-        class="px-2 py-1 text-[10px] font-mono font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer select-none"
+        class="h-7 px-2 rounded-lg text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-theme-app hover:bg-slate-200/80 dark:hover:bg-theme-hover transition-colors cursor-pointer"
         title="Playback Speed"
         @click="cyclePlaybackRate"
       >
@@ -71,25 +106,34 @@
       </button>
 
       <button
+        v-if="showVolume"
         type="button"
-        class="w-7 h-6 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer"
+        class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer"
         :title="isMuted ? 'Unmute' : 'Mute'"
         @click="toggleMute"
       >
-        <Icon :name="isMuted ? 'volume-off' : 'volume-high'" class="text-xs" />
+        <Icon :name="isMuted ? 'volume-off' : 'volume-high'" class="text-sm" />
       </button>
     </div>
   </div>
 
-  <!-- 2. Standard / Full Audio Player View -->
+  <!-- 2. Standard / Full Premium Audio Player Card -->
   <div
     v-else
-    class="bg-white dark:bg-theme-card border border-slate-200 dark:border-theme-border rounded-xl select-none transition-all shadow-2xs"
-    :class="compact ? 'p-3 flex flex-col gap-2' : 'p-4 flex flex-col gap-3'"
+    tabindex="0"
+    @keydown="handleKeydown"
+    class="relative overflow-hidden bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border rounded-2xl select-none transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-500/30 flex flex-col"
+    :class="compact ? 'p-3.5 gap-2.5' : 'p-4 gap-3'"
   >
-    <!-- Hidden native audio element -->
+    <!-- Subtle ambient emerald glow when playing -->
+    <div
+      class="pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl transition-opacity duration-500"
+      :class="isPlaying ? 'opacity-100' : 'opacity-0'"
+    />
+
     <audio
       ref="audioRef"
+      class="hidden"
       :src="src"
       preload="metadata"
       @loadedmetadata="onLoadedMetadata"
@@ -103,125 +147,179 @@
       @error="onError"
     />
 
-    <!-- Header Section (Only if title, icon or close button is needed) -->
-    <div v-if="title || showClose" class="flex items-center justify-between gap-2 min-w-0">
-      <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <span
-          class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-slate-200/80 dark:border-theme-border bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400"
+    <!-- Header: Animated Equalizer Badge + Track Info + Close -->
+    <div v-if="title || showClose" class="relative flex items-center justify-between gap-3 min-w-0">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300"
+          :class="isPlaying
+            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25'
+            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'"
         >
-          <Icon :name="isPlaying ? 'play' : 'volume-high'" class="text-sm" :class="{ 'animate-pulse': isPlaying }" />
-        </span>
+          <!-- Animated 3-bar Equalizer when playing -->
+          <div v-if="isPlaying" class="flex items-end gap-[2.5px] h-3.5">
+            <span class="w-[2.5px] bg-white rounded-full eq-bar-1" />
+            <span class="w-[2.5px] bg-white rounded-full eq-bar-2" />
+            <span class="w-[2.5px] bg-white rounded-full eq-bar-3" />
+          </div>
+          <Icon v-else name="music-note-03" class="text-lg" />
+        </div>
         <div class="flex flex-col min-w-0 flex-1">
-          <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate" :title="title">
+          <span class="text-sm font-bold text-slate-900 dark:text-white truncate leading-tight" :title="title">
             {{ title }}
           </span>
-          <span v-if="subtitle" class="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+          <span v-if="subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
             {{ subtitle }}
           </span>
         </div>
       </div>
 
-      <!-- Close Action -->
-      <UiButton
-        v-if="showClose"
-        variant="ghost"
-        size="icon"
-        icon="cancel-01"
-        class="!h-7 !w-7 rounded-lg text-slate-400 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-200 text-xs shrink-0"
-        title="Close Player"
-        @click="$emit('close')"
-      />
+      <div class="flex items-center gap-2 shrink-0">
+        <span
+          v-if="maxPlays > 0"
+          class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+          :class="isLimitReached
+            ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'"
+        >
+          {{ isLimitReached ? 'Limit reached' : `${remainingPlays} of ${maxPlays} left` }}
+        </span>
+        <button
+          v-if="showClose"
+          type="button"
+          class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer shrink-0"
+          title="Close"
+          @click="emit('close')"
+        >
+          <Icon name="cancel-01" class="text-sm" />
+        </button>
+      </div>
     </div>
 
-    <!-- Scrubber Progress Bar & Time -->
-    <div class="flex flex-col gap-0.5 w-full">
-      <!-- Interactive Scrubber Track -->
+    <!-- Scrubber Track with Hover Preview Tooltip (optional via showSeeker) -->
+    <div v-if="showSeeker" class="relative space-y-1.5">
       <div
         ref="scrubberRef"
-        class="relative py-1 cursor-pointer flex items-center group touch-none"
-        @mousedown="startSeek"
-        @touchstart="startTouchSeek"
+        class="relative h-4 flex items-center group touch-none"
+        :class="seekable ? 'cursor-pointer' : 'cursor-default'"
+        @mousedown="seekable && startSeek($event)"
+        @touchstart="seekable && startTouchSeek($event)"
+        @mousemove="seekable && onScrubberHover($event)"
+        @mouseleave="hoverPercent = null"
       >
-        <!-- Background Track -->
-        <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-theme-input relative overflow-hidden">
-          <!-- Filled Progress -->
+        <div
+          v-if="seekable && hoverPercent !== null && duration > 0"
+          class="absolute -top-6 -translate-x-1/2 px-1.5 py-0.5 rounded bg-slate-900 dark:bg-slate-800 text-white text-[10px] font-mono pointer-events-none shadow-md z-20"
+          :style="{ left: `${hoverPercent}%` }"
+        >
+          {{ formatTime((hoverPercent / 100) * duration) }}
+        </div>
+
+        <div
+          class="w-full h-1.5 transition-all duration-150 rounded-full bg-slate-200/80 dark:bg-theme-input relative overflow-hidden"
+          :class="seekable ? 'group-hover:h-2' : ''"
+        >
           <div
-            class="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-[width] duration-75 ease-linear"
-            :style="{ width: `${progressPercent}%` }"
+            v-if="seekable && hoverPercent !== null"
+            class="absolute inset-y-0 left-0 bg-emerald-500/20 rounded-full pointer-events-none"
+            :style="{ width: `${hoverPercent}%` }"
+          />
+          <div
+            class="relative h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+            :style="{ width: progressPercent > 0 ? (seekable ? `calc((100% - 14px) * ${progressPercent / 100} + 7px)` : `${progressPercent}%`) : '0px' }"
           />
         </div>
 
-        <!-- Thumb Handle (Enlarges on hover/drag) -->
         <div
-          class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white dark:bg-slate-100 border-2 border-emerald-500 shadow-xs pointer-events-none transition-transform duration-100"
-          :class="isSeeking ? 'scale-125 ring-2 ring-emerald-500/20' : 'group-hover:scale-125'"
-          :style="{ left: `calc(${progressPercent}% * (100% - 12px) / 100)` }"
+          v-if="seekable"
+          class="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-emerald-500 shadow-sm pointer-events-none transition-transform duration-150"
+          :class="isSeeking ? 'scale-125' : 'scale-90 group-hover:scale-110'"
+          :style="{ left: `calc((100% - 14px) * ${progressPercent / 100})` }"
         />
       </div>
 
-      <!-- Timestamps -->
-      <div class="flex items-center text-[10px] font-mono text-slate-400 dark:text-slate-500 leading-none select-none">
-        <span>{{ formatTime(currentTime) }} / {{ formattedDuration }}</span>
+      <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400 dark:text-slate-500 leading-none">
+        <span class="text-slate-700 dark:text-slate-300 font-semibold">{{ formatTime(currentTime) }}</span>
+        <span>{{ formattedDuration }}</span>
       </div>
     </div>
 
-    <!-- Player Controls Row -->
-    <div class="flex items-center justify-between gap-2 pt-0.5">
-      <!-- Left Controls: Skip Backward, Play/Pause, Skip Forward -->
-      <div class="flex items-center gap-1.5">
-        <!-- Skip Back 5s -->
-        <UiButton
-          variant="ghost"
-          size="icon"
-          icon="backward-01"
-          class="!h-7 !w-7 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 text-xs"
-          title="Rewind 5 seconds"
-          @click="skip(-5)"
-        />
-
-        <!-- Play / Pause Main Button -->
+    <!-- Bottom Controls Bar -->
+    <div class="relative flex items-center justify-between gap-2 pt-0.5">
+      <!-- Left: Speed Pill (or time when seeker is hidden) -->
+      <div class="flex items-center min-w-[44px]">
         <button
+          v-if="showSpeed"
           type="button"
-          class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white flex items-center justify-center shadow-xs transition-transform active:scale-95 cursor-pointer disabled:opacity-50"
-          :disabled="isLoading || !src"
-          :title="isPlaying ? 'Pause' : 'Play'"
-          @click="togglePlay"
-        >
-          <Icon v-if="isLoading" name="loading-03" class="text-sm animate-spin" />
-          <Icon v-else-if="isPlaying" name="pause" class="text-sm" />
-          <Icon v-else name="play" class="text-sm translate-x-0.5" />
-        </button>
-
-        <!-- Skip Forward 5s -->
-        <UiButton
-          variant="ghost"
-          size="icon"
-          icon="forward-01"
-          class="!h-7 !w-7 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 text-xs"
-          title="Forward 5 seconds"
-          @click="skip(5)"
-        />
-      </div>
-
-      <!-- Right Controls: Speed Selector & Mute Toggle Grouped Pill -->
-      <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-theme-border bg-slate-50 dark:bg-theme-app divide-x divide-slate-200 dark:divide-theme-border overflow-hidden">
-        <button
-          type="button"
-          class="px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer select-none whitespace-nowrap"
+          class="h-7 px-2.5 rounded-lg text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-theme-app hover:bg-slate-200/80 dark:hover:bg-theme-hover border border-slate-200/60 dark:border-theme-border transition-colors cursor-pointer"
           title="Playback speed"
           @click="cyclePlaybackRate"
         >
-          Speed {{ playbackRate }}x
+          {{ playbackRate }}x
+        </button>
+        <span v-else-if="!showSeeker" class="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+          {{ formatTime(currentTime) }} / {{ formattedDuration }}
+        </span>
+      </div>
+
+      <!-- Center: Transport Controls (-5s, Play/Pause, +5s) -->
+      <div class="flex items-center gap-2">
+        <button
+          v-if="seekable"
+          type="button"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-theme-hover transition-all active:scale-90 cursor-pointer"
+          title="Rewind 5s"
+          @click="skip(-5)"
+        >
+          <Icon name="backward-01" class="text-sm" />
         </button>
 
         <button
           type="button"
-          class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer"
-          :title="isMuted ? 'Unmute' : 'Mute'"
-          @click="toggleMute"
+          class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          :class="isPlaying ? 'shadow-lg shadow-emerald-500/30 ring-4 ring-emerald-500/15' : 'shadow-sm'"
+          :disabled="isLoading || !src || isPlayDisabled"
+          :title="isPlaying ? (allowPause ? 'Pause' : 'Playing') : 'Play'"
+          @click="togglePlay"
         >
-          <Icon :name="isMuted ? 'volume-off' : 'volume-high'" class="text-xs" />
+          <Icon v-if="isLoading" name="loading-03" class="text-base animate-spin" />
+          <Icon v-else-if="isPlaying" :name="allowPause ? 'pause' : 'volume-high'" class="text-base" />
+          <Icon v-else name="play" class="text-base translate-x-[1px]" />
         </button>
+
+        <button
+          v-if="seekable"
+          type="button"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-theme-hover transition-all active:scale-90 cursor-pointer"
+          title="Forward 5s"
+          @click="skip(5)"
+        >
+          <Icon name="forward-01" class="text-sm" />
+        </button>
+      </div>
+
+      <!-- Right: Volume Mute + Inline Slider -->
+      <div class="flex items-center gap-1.5 min-w-[44px] justify-end">
+        <template v-if="showVolume">
+          <button
+            type="button"
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer"
+            :title="isMuted ? 'Unmute' : 'Mute'"
+            @click="toggleMute"
+          >
+            <Icon :name="isMuted || volume === 0 ? 'volume-off' : 'volume-high'" class="text-sm" />
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            :value="isMuted ? 0 : volume"
+            @input="onVolumeInput"
+            class="hidden sm:block w-14 h-1 accent-emerald-500 cursor-pointer rounded-full"
+            aria-label="Volume"
+          />
+        </template>
       </div>
     </div>
   </div>
@@ -240,6 +338,18 @@ const props = withDefaults(
     minimal?: boolean
     showClose?: boolean
     stopOtherOnPlay?: boolean
+    /** Show or hide the scrubber bar entirely (e.g. strict listen-only exam mode) */
+    showSeeker?: boolean
+    /** Allow clicking/dragging scrubber and ±5s skip buttons */
+    seekable?: boolean
+    /** Allow pausing once playback has started */
+    allowPause?: boolean
+    /** Maximum number of full plays allowed (0 = unlimited, e.g. 1 for single-listen exam) */
+    maxPlays?: number
+    /** Show playback speed selector */
+    showSpeed?: boolean
+    /** Show mute/volume controls */
+    showVolume?: boolean
   }>(),
   {
     title: '',
@@ -248,7 +358,13 @@ const props = withDefaults(
     compact: false,
     minimal: false,
     showClose: false,
-    stopOtherOnPlay: true
+    stopOtherOnPlay: true,
+    showSeeker: true,
+    seekable: true,
+    allowPause: true,
+    maxPlays: 0,
+    showSpeed: true,
+    showVolume: true
   }
 )
 
@@ -257,6 +373,7 @@ const emit = defineEmits<{
   (e: 'pause'): void
   (e: 'ended'): void
   (e: 'close'): void
+  (e: 'limit-reached'): void
 }>()
 
 const instanceId = `audio_player_${Math.random().toString(36).substring(2, 9)}_${Date.now()}`
@@ -269,8 +386,45 @@ const isLoading = ref(false)
 const currentTime = ref(0)
 const duration = ref(0)
 const isMuted = ref(false)
+const volume = ref(1)
 const playbackRate = ref(1)
 const isSeeking = ref(false)
+const hoverPercent = ref<number | null>(null)
+const playCount = ref(0)
+
+const isLimitReached = computed(() => props.maxPlays > 0 && playCount.value >= props.maxPlays)
+const remainingPlays = computed(() => (props.maxPlays > 0 ? Math.max(0, props.maxPlays - playCount.value) : 0))
+const isPlayDisabled = computed(() => (isPlaying.value && !props.allowPause) || (!isPlaying.value && isLimitReached.value))
+
+const onScrubberHover = (e: MouseEvent) => {
+  if (!props.seekable || !scrubberRef.value) return
+  const rect = scrubberRef.value.getBoundingClientRect()
+  const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100))
+  hoverPercent.value = pct
+}
+
+const onVolumeInput = (e: Event) => {
+  const val = Number((e.target as HTMLInputElement).value)
+  volume.value = val
+  if (audioRef.value) {
+    audioRef.value.volume = val
+    audioRef.value.muted = val === 0
+    isMuted.value = val === 0
+  }
+}
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.code === 'Space') {
+    e.preventDefault()
+    if (!isPlayDisabled.value) togglePlay()
+  } else if (e.code === 'ArrowLeft' && props.seekable) {
+    e.preventDefault()
+    skip(-5)
+  } else if (e.code === 'ArrowRight' && props.seekable) {
+    e.preventDefault()
+    skip(5)
+  }
+}
 
 const progressPercent = computed(() => {
   if (!duration.value || duration.value <= 0 || !isFinite(duration.value)) return 0
@@ -324,10 +478,12 @@ const onOtherAudioPlay = (e: Event) => {
 }
 
 const togglePlay = () => {
-  if (!audioRef.value) return
+  if (!audioRef.value || isPlayDisabled.value) return
   if (isPlaying.value) {
+    if (!props.allowPause) return
     audioRef.value.pause()
   } else {
+    if (isLimitReached.value) return
     notifyOtherAudios()
     audioRef.value.play().catch(() => {})
   }
@@ -479,8 +635,16 @@ const onEnded = () => {
   }
   isPlaying.value = false
   currentTime.value = 0
+  playCount.value += 1
+  if (isLimitReached.value) {
+    emit('limit-reached')
+  }
   emit('ended')
 }
+
+watch(() => props.src, () => {
+  playCount.value = 0
+})
 
 const onError = () => {
   isLoading.value = false
@@ -523,5 +687,21 @@ onUnmounted(() => {
   window.removeEventListener('touchend', onTouchEnd)
 })
 </script>
+
+<style scoped>
+@keyframes eq-bounce {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.eq-bar-1 {
+  animation: eq-bounce 0.7s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eq-bounce 0.55s ease-in-out 0.15s infinite;
+}
+.eq-bar-3 {
+  animation: eq-bounce 0.8s ease-in-out 0.3s infinite;
+}
+</style>
 
 <style scoped></style>

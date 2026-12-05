@@ -35,14 +35,31 @@
         </svg>
       </button>
 
-      <!-- Calendar popover – teleported to body so it escapes overflow/z-index of any parent -->
+      <!-- Calendar popover / Mobile Bottom Sheet – teleported to body -->
       <Teleport to="body">
-        <Transition enter-active-class="transition ease-out duration-100" enter-from-class="opacity-0 scale-95"
-          enter-to-class="opacity-100 scale-100" leave-active-class="transition ease-in duration-75"
-          leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+        <!-- Mobile Bottom Sheet Backdrop -->
+        <Transition enter-active-class="transition-opacity duration-200 ease-out" enter-from-class="opacity-0"
+          enter-to-class="opacity-100" leave-active-class="transition-opacity duration-150 ease-in"
+          leave-from-class="opacity-100" leave-to-class="opacity-0">
+          <div v-if="open && isMobileSheet" @click="closeDropdown"
+            class="fixed inset-0 z-[10040] bg-slate-950/50 backdrop-blur-[2px]" />
+        </Transition>
+
+        <Transition
+          :enter-active-class="isMobileSheet ? 'transition ease-out duration-250' : 'transition ease-out duration-100'"
+          :enter-from-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'"
+          :enter-to-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
+          :leave-active-class="isMobileSheet ? 'transition ease-in duration-200' : 'transition ease-in duration-75'"
+          :leave-from-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
+          :leave-to-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'">
           <div v-if="open" ref="popoverRef" @touchstart="handleTouchStart" @touchend="handleTouchEnd"
-            class="fixed z-[10050] rounded-xl border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card shadow-lg p-2.5"
-            :style="popoverStyle">
+            class="fixed z-[10050] border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card"
+            :class="isMobileSheet
+              ? 'inset-x-3 bottom-3 mx-auto max-w-md rounded-2xl shadow-2xl p-4 pb-5'
+              : 'rounded-xl shadow-lg p-2.5'"
+            :style="isMobileSheet ? undefined : popoverStyle">
+            <!-- Mobile Sheet Handle -->
+            <div v-if="isMobileSheet" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
             <!-- Navigation -->
             <div class="flex items-center justify-between mb-2">
               <button v-if="!showYearSelector" type="button"
@@ -120,11 +137,11 @@
               </div>
 
               <!-- Day grid -->
-              <div class="grid grid-cols-7" @mouseleave="hoverDate = null">
+              <div class="grid grid-cols-7" :class="isMobileSheet ? 'gap-y-1' : ''" @mouseleave="hoverDate = null">
                 <button v-for="cell in calendarCells" :key="cell.iso" type="button" :disabled="cell.disabled"
                   @click="handleDayClick(cell)" @mouseenter="handleDayHover(cell)"
-                  class="relative flex h-7 w-full items-center justify-center rounded text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-30"
-                  :class="dayClasses(cell)">
+                  class="relative flex w-full items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+                  :class="[isMobileSheet ? 'h-10 text-sm rounded-lg' : 'h-7 text-[13px]', dayClasses(cell)]">
                   {{ cell.date.getDate() }}
                 </button>
               </div>
@@ -162,7 +179,7 @@
             </div>
 
             <!-- Footer -->
-            <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'" class="flex gap-2 mt-2 pt-1.5 border-t border-slate-100 dark:border-theme-border">
+            <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'" class="flex gap-2 mt-2 pt-1">
               <button v-if="props.showToday" type="button" @click="handleTodayClick"
                 class="flex-1 py-1.5 text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-theme-hover rounded-lg transition-colors cursor-pointer">
                 Today
@@ -195,7 +212,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import UiTooltip from '~/components/ui/Tooltip.vue'
+import UiTooltip from '../ui/Tooltip.vue'
 
 defineOptions({
   inheritAttrs: false
@@ -235,6 +252,8 @@ interface Props {
    */
   disabledDays?: (number | string)[] | ((date: Date, iso: string) => boolean)
   disabledDaysOfWeek?: number[]
+  /** Render as a floating bottom sheet with margin on mobile viewports (< 768px) */
+  mobileSheet?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -257,7 +276,8 @@ const props = withDefaults(defineProps<Props>(), {
   showTime: false,
   showToday: false,
   disabledDays: () => [],
-  disabledDaysOfWeek: () => []
+  disabledDaysOfWeek: () => [],
+  mobileSheet: true
 })
 const emit = defineEmits<{
   (e: 'change', value: string | string[] | DateRangeValue | null): void
@@ -288,9 +308,14 @@ const hoverDate = ref<string | null>(null)
 
 // ---------- popover positioning ----------
 const popoverStyle = ref<Record<string, string>>({})
+const isMobileViewport = ref(false)
+const isMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
 
 const updatePopoverPosition = () => {
-  if (!triggerRef.value) return
+  if (typeof window !== 'undefined') {
+    isMobileViewport.value = window.innerWidth < 768
+  }
+  if (!triggerRef.value || isMobileSheet.value) return
   const rect = triggerRef.value.getBoundingClientRect()
   const popoverWidth = effectiveMode.value === 'month' ? 240 : 256
   const popoverHeight = props.showTime ? 330 : (effectiveMode.value === 'month' ? 210 : 290)

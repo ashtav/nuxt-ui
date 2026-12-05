@@ -17,21 +17,24 @@
       ]"
       @click="focusInput"
     >
-      <!-- Rendered Chips -->
-      <span
+      <!-- Rendered Chips (matched to FormCombobox) -->
+      <div
         v-for="(chip, index) in modelValue"
         :key="index"
-        class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/45 text-xs font-semibold"
+        class="inline-flex items-center gap-1 bg-slate-100 dark:bg-theme-card text-slate-800 dark:text-slate-200 pl-2 pr-1 py-0.5 rounded-md text-xs font-medium leading-none border border-theme-border max-w-full"
       >
-        <span>{{ chip }}</span>
+        <span class="truncate max-w-[180px] leading-tight">{{ chip }}</span>
         <button
           type="button"
           @click.stop="removeChip(index)"
-          class="hover:text-rose-500 transition-colors p-0.5 rounded-full hover:bg-emerald-100/50 dark:hover:bg-emerald-900/50 cursor-pointer"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors focus:outline-none inline-flex items-center justify-center shrink-0 cursor-pointer"
         >
-          <Icon name="cancel-01" size="xs" />
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 block">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
         </button>
-      </span>
+      </div>
 
       <!-- Text Input -->
       <input
