@@ -78,37 +78,6 @@
       </div>
     </section>
 
-    <!-- Utilities & Formatters Quick Overview -->
-    <section class="space-y-6">
-      <div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <Icon name="code-circle" class="text-emerald-500" />
-          <span>Built-in Formatters &amp; Utilities</span>
-        </h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Available globally across all components and pages via Nuxt auto-imports.</p>
-      </div>
-
-      <div class="p-5 rounded-xl border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-          <div>
-            <span class="text-xs text-slate-400 block">formatIDR(1250000)</span>
-            <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ formatIDR(1250000) }}</span>
-          </div>
-          <div>
-            <span class="text-xs text-slate-400 block">thousandFormat(2500000)</span>
-            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ thousandFormat(2500000) }}</span>
-          </div>
-          <div>
-            <span class="text-xs text-slate-400 block">getInitials('Ashta Developer')</span>
-            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ getInitials('Ashta Developer') }}</span>
-          </div>
-          <div>
-            <span class="text-xs text-slate-400 block">ucwords('hello world nuxt')</span>
-            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ ucwords('hello world nuxt') }}</span>
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 

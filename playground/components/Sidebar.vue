@@ -336,6 +336,12 @@ const menuGroups: MenuGroup[] = [
       { label: 'Icon (Hugeicons)', icon: 'star', path: '/core/icon' },
       { label: 'Formatters', icon: 'code-circle', path: '/core/formatters' }
     ]
+  },
+  {
+    label: 'Templates',
+    menus: [
+      { label: 'Blank Canvas', icon: 'layers-01', path: '/templates/blank' }
+    ]
   }
 ]
 </script>
