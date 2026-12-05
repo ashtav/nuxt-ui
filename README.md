@@ -1,130 +1,60 @@
-# Nuxt UI Layer
+# Nuxt UI Layer (`@ashtav/nuxt-ui`)
 
-Custom, universal Nuxt 3 / Nuxt 4 UI Layer yang menyediakan kumpulan komponen **Form**, **UI**, **Icons (Hugeicons)**, **Theme Tokens**, dan **Composables** siap pakai untuk berbagai project.
+A pragmatic, production-ready **Nuxt 3 / Nuxt 4 UI Layer** built with Vue 3 (`<script setup lang="ts">`) and Tailwind CSS. Designed for real-world dashboards, admin panels, and SaaS applications — zero bloated boilerplate, full dark mode support, and auto-imported components & utilities.
 
 ---
 
-## 🚀 Cara Penggunaan
+## Highlights & Features
 
-Layer ini dapat dikonsumsi oleh project Nuxt mana pun dengan 2 cara mudah:
+### Form Components (`Form*`)
+- **Text & Search**: `FormInput` (currency, phone, code formatters, character counter, validation), `FormSearch` (debounced, Enter-only mode, loading spinner), `FormTextarea`, `FormRichTextarea`
+- **Selection & Pickers**: `FormSelect` (teleported combobox, local/remote search, `allowCustom`), `FormPhoneInput` (240+ country dial codes, E.164), `FormDatePicker` (single, range, multiple, month, time wheel), `FormDateRange`, `FormTimePicker`, `FormColorPicker`
+- **Controls & Media**: `FormCheckbox`, `FormSwitch`, `FormRadio`, `FormSlider`, `FormRating`, `FormPinInput`, `FormFile`, `FormAudio`
 
-### Opsi 1: Local Development (Path Relatif)
+### UI Components (`Ui*`)
+- **Overlays & Feedback**: `UiModal` (floating drawer, nested modal stack, `#stack` sub-view, focus trap, backdrop shake), `UiConfirmDialog`, `UiLoadingOverlay`, `UiToaster`, `UiAlert`, `UiTooltip`, `UiDropdownMenu` (keyboard navigation, teleport, badges, headings)
+- **Navigation & Display**: `UiButton` (`elevated`, `shine`, `outline`), `UiButtonGroup` (segmented, split buttons, vertical/block), `UiTabs` (animated sliding pill/underline, auto-overflow `More`), `UiAccordion`, `UiBreadcrumb`, `UiBadge`, `UiAvatar`, `UiCard`, `UiProgress` (steps, milestone, striped, indeterminate), `UiSkeleton`, `UiEmptyState`, `UiCounter`
+- **Media & Interactive**: `UiAudioPlayer` (exam/restricted mode, equalizer, hover scrubber), `UiImageCropperModal`, `UiCarousel` (live 1:1 drag-to-move, rubber-band resistance, autoplay, multi-card `per-view`)
 
-Jika project berada di satu komputer atau struktur folder sejajar:
+### Pure-SVG Charts (Zero Chart Library Dependencies)
+- `UiAreaChart`, `UiBarChart` (vertical & horizontal), `UiLineChart`, `UiPieChart` (Pie & Donut), `UiSparklineChart`, `UiRadarChart`
+
+### Layout & Blocks
+- `UiPageContainer` (mobile rubber-band Pull & Release to Refresh)
+- `UiPageHeader` (teleported action dropdowns)
+- `UiSearchFilterPanel` & `UiActiveFilters`
+- `UiCalendar` (Month / Week / Day views, collapsible mini-calendar sidebar, category filters, live search, settings popover)
+
+### Core & Utilities
+- **`<Table>`**: CSS Grid proportional (`minmax(0, Xfr)`) & wide spreadsheet layouts, frozen/sticky left & right columns, **hold right-click drag-to-scroll**, row right-click context menus (`:row-actions`), **expandable sub-rows** (`#expand`), **drag-to-resize columns** (`resizable`), responsive breakpoint columns (`hideOn`), mobile card reflow (`responsive` + `#responsive`), skeleton shimmer, and pagination.
+- **`<Icon>`**: Self-hosted **HugeIcons Stroke Rounded** (4,481 icons, zero external CDN dependency) with `size` presets and horizontal `flip`.
+- **`utils/format.ts` & `utils/utils.ts`**: Auto-imported universal formatters (`formatIDR`, `thousandFormat`, `parseCurrency`, `formatDate`, `formatDateTime`, `formatDurationFromTimes`, `ucfirst`, `ucwords`, `renderTextWithLinks`, `getInitials`, `copyToClipboard`, `debounce`, etc.).
+
+---
+
+## Usage as a Nuxt Layer
+
+Extend this repository in your `nuxt.config.ts`:
 
 ```ts
-// nuxt.config.ts di project Anda
 export default defineNuxtConfig({
-  extends: [
-    '../nuxt-ui' // atau path absolut: 'D:/Development/Labs/nuxt-ui'
-  ]
+  extends: ['github:ashtav/nuxt-ui']
 })
 ```
 
----
-
-### Opsi 2: Private Git Repository (Rekomendasi untuk Multi-Project)
-
-1. Push folder `nuxt-ui` ini ke repository Git privat Anda (misal `github.com/username/nuxt-ui`).
-2. Buat tag versi:
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-3. Di project yang ingin menggunakan, pasang via `package.json`:
-   ```json
-   "dependencies": {
-     "nuxt-ui": "git+https://github.com/username/nuxt-ui.git#v1.0.0"
-   }
-   ```
-   Lalu jalankan `npm install` atau `yarn install`.
-4. Tambahkan di `nuxt.config.ts`:
-   ```ts
-   export default defineNuxtConfig({
-     extends: ['nuxt-ui']
-   })
-   ```
+All `Form*`, `Ui*`, `<Table>`, `<Icon>`, and `utils/*` helpers are automatically registered via Nuxt auto-imports.
 
 ---
 
-## 📦 Komponen yang Tersedia
+## Local Playground
 
-Semua komponen langsung aktif via **Nuxt Auto-Import** tanpa perlu import manual!
+```bash
+# Install dependencies
+yarn install
 
-### 1. Form Components (`Form*`)
-- `<FormInput>` - Input teks dengan prefix/suffix slots, loading spinner, dynamic padding, character counter, error states, dll.
-- `<FormSearch>` - Input pencarian dengan tombol clear otomatis dan dynamic event handler.
-- `<FormSelect>` - Dropdown select yang rapi dengan custom styling dan support options slot.
-- `<FormTextarea>` & `<FormRichTextarea>` - Textarea standar dan rich text editor.
-- `<FormPhoneInput>` - Input nomor telepon internasional dengan flag selector (`libphonenumber-js`).
-- `<FormDatePicker>` & `<FormDateRange>` - Pemilih tanggal dan rentang tanggal kalender.
-- `<FormDayScrollPicker>` - Pemilih hari/tanggal dengan horizontal scroll.
-- `<FormCheckbox>`, `<FormCheckboxPill>`, `<FormCheckboxSingle>`
-- `<FormRadio>`, `<FormRadioPill>`
-- `<FormSwitch>`, `<FormSlider>`, `<FormNumber>`, `<FormPassword>`, `<FormFile>`, `<FormAudio>`
-- `<FormChipInput>`, `<FormChips>`, `<FormCombobox>`, `<FormExportOptions>`
+# Run interactive component showcase
+yarn dev
 
-### 2. Interface Components (`Ui*`)
-- `<UiModal>` - Modal dialog & slide-over drawer dengan arsitektur Cupertino depth layer (`#stack`), backdrop blur, transisi independen, dan header actions.
-- `<UiButton>` - Tombol serbaguna dengan built-in loading spinner, tooltip wrapper, prefix/suffix icons, dan multi-variant (`primary`, `secondary`, `danger`, `ghost`).
-- `<UiTooltip>` - Tooltip berbasis Floating UI dengan auto-flip & positioning cerdas.
-- `<UiDropdownMenu>` - Menu dropdown responsif dengan keyboard navigation (`useKeys`).
-- `<UiConfirmDialog>` & `<UiLoadingOverlay>` - Modal konfirmasi dan loading global yang dikendalikan via composable `ui.confirm(...)` dan `ui.loading(...)`.
-- `<UiActiveFilters>` & `<UiSearchFilterPanel>` - Filter badge aktif dan panel filter dashboard.
-- `<UiPageContainer>` & `<UiPageHeader>` - Kontainer halaman dan header dashboard standar.
-- `<UiAvatar>`, `<UiToaster>`, `<UiStackView>`, `<UiResponsiveTabs>`, `<UiTopLoadingBar>`
-- `<UiChartAreaChart>` & `<UiChartBarChart>` - Grafik area dan bar chart responsif (Unovis).
-
-### 3. Core & Utility Components
-- `<Icon>` - Komponen ikon berbasis Hugeicons (`hgi hgi-stroke`) dengan kamus alias cerdas.
-- `<Label>` - Komponen label standar berpasangan teks + ikon.
-
----
-
-## 🎨 Theme Tokens & Tailwind CSS
-
-Layer ini otomatis mendaftarkan token tema CSS Variables untuk mode Terang (*Light*) dan Gelap (*Dark*):
-
-| Tailwind Class | Variabel CSS | Deskripsi |
-| :--- | :--- | :--- |
-| `bg-theme-app` | `--bg-app` | Latar belakang halaman aplikasi |
-| `bg-theme-card` | `--bg-card` | Latar belakang Card, Sidebar, Modal |
-| `bg-theme-hover` | `--bg-hover` | Efek hover item atau baris tabel |
-| `bg-theme-input` | `--bg-input` | Latar belakang input form |
-| `border-theme-border` | `--border-default` | Garis batas standar container & divider |
-| `border-theme-input` | `--border-input` | Garis batas input form |
-| `bg-theme-range-bg` | `--date-range-bg` | Latar penyorot kalender date range |
-
-Anda juga dapat mengimpor preset Tailwind secara manual jika diperlukan:
-```js
-// tailwind.config.js
-import uiPreset from 'nuxt-ui/tailwind.preset.js'
-
-export default {
-  presets: [uiPreset],
-  // ...
-}
+# Production build check
+yarn build
 ```
-
----
-
-## 🛠️ Composables & Utilities Bawaan
-
-Layer ini juga otomatis menyediakan fungsi-fungsi helper yang sering digunakan:
-
-- **`ui` / `useUi()`**:
-  ```ts
-  const confirmed = await ui.confirm({
-    title: 'Hapus Data?',
-    message: 'Data yang dihapus tidak dapat dipulihkan.'
-  })
-  if (confirmed) {
-    ui.loading('Menyimpan perubahan...')
-    // lakukan proses
-    ui.closeLoading()
-  }
-  ```
-- **`useKeys()`**: Keyboard shortcut listener dengan modifier `ctrl`, `alt`, `shift`.
-- **`useTheme()`**: Manajemen tema dark/light mode dengan auto-detect sistem dan localStorage.
-- **Formatters**: `formatIDR()`, `thousandFormat()`, `formatDate()`, `ucfirst()`, `ucwords()`, `debounce()`, `getInitials()`, `getAvatarColor()`.
-
