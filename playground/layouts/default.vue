@@ -176,7 +176,10 @@ const pageTitles: Record<string, string> = {
   '/ui/accordion': 'UiAccordion Showcase',
   '/ui/breadcrumb': 'UiBreadcrumb Showcase',
   '/ui/card': 'UiCard Showcase',
-  '/ui/image-cropper': 'UiImageCropperModal Showcase'
+  '/ui/image-cropper': 'UiImageCropperModal Showcase',
+  '/core/table': 'Table Showcase',
+  '/core/icon': 'Icon (Hugeicons) Showcase',
+  '/core/formatters': 'Formatters Showcase'
 }
 
 const currentPageTitle = computed(() => {

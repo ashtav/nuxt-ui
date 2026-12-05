@@ -432,6 +432,24 @@ const showcaseCards = [
     icon: 'crop',
     title: 'UiImageCropperModal',
     description: 'Image cropper modal with circle/rectangle stencils, rotate, flip, 6 live photo filters, and JPEG compression.'
+  },
+  {
+    to: '/core/table',
+    icon: 'layout-table-02',
+    title: 'Table',
+    description: 'Enterprise data table with CSS Grid tracks, sorting, frozen columns, skeleton loading, mobile reflow, and pagination.'
+  },
+  {
+    to: '/core/icon',
+    icon: 'star',
+    title: 'Icon (Hugeicons)',
+    description: 'Searchable Hugeicons gallery with click-to-copy <Icon name="..." /> snippets.'
+  },
+  {
+    to: '/core/formatters',
+    icon: 'code-circle',
+    title: 'Formatters',
+    description: 'Auto-imported formatting utilities: formatIDR, ucwords, ucfirst, renderTextWithLinks, and more.'
   }
 ]
 

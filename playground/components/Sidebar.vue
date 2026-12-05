@@ -45,8 +45,8 @@
         </button>
       </div>
 
-      <!-- ─── Search & Filter (hidden when minimized) ──────────── -->
-      <div v-if="!isMinimized" class="px-3 pt-3 pb-2 border-b border-theme-border space-y-2">
+      <!-- ─── Search (hidden when minimized) ──────────── -->
+      <div v-if="!isMinimized" class="px-3 pt-3 pb-2.5 border-b border-theme-border">
         <FormSearch
           ref="searchInputRef"
           v-model="searchQuery"
@@ -55,23 +55,6 @@
           @keydown.enter="navigateToFirstMatch"
           @keydown.esc="searchQuery = ''"
         />
-
-        <div class="flex items-center justify-between px-0.5">
-          <span class="text-[10px] text-slate-400">
-            {{ activeCount }} active
-          </span>
-          <button
-            type="button"
-            @click="hideComingSoon = !hideComingSoon"
-            class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors cursor-pointer"
-            :class="hideComingSoon
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-              : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-theme-hover'"
-          >
-            <Icon :name="hideComingSoon ? 'tick-02' : 'filter'" class="text-[11px]" />
-            <span>Active only</span>
-          </button>
-        </div>
       </div>
 
       <!-- ─── Navigation ────────────────────────────────────────── -->
@@ -303,6 +286,7 @@ const menuGroups: MenuGroup[] = [
     menus: [
       { label: 'UiModal', icon: 'browser', path: '/ui/modal' },
       { label: 'UiButton', icon: 'cursor-01', path: '/ui/button' },
+      { label: 'UiButtonGroup', icon: 'layout-grid', path: '/ui/button-group' },
       { label: 'UiTooltip', icon: 'bubble-chat-notification', path: '/ui/tooltip' },
       { label: 'UiDropdownMenu', icon: 'menu-02', path: '/ui/dropdown-menu' },
       { label: 'UiConfirmDialog', icon: 'alert-02', path: '/ui/confirm-dialog' },
@@ -320,6 +304,7 @@ const menuGroups: MenuGroup[] = [
       { label: 'UiAccordion', icon: 'menu-collapse', path: '/ui/accordion' },
       { label: 'UiBreadcrumb', icon: 'arrow-right-01', path: '/ui/breadcrumb' },
       { label: 'UiCard', icon: 'credit-card', path: '/ui/card' },
+      { label: 'UiCarousel', icon: 'image-02', path: '/ui/carousel' },
       { label: 'UiImageCropperModal', icon: 'crop', path: '/ui/image-cropper' }
     ]
   },
@@ -340,16 +325,16 @@ const menuGroups: MenuGroup[] = [
       { label: 'UiPageContainer', icon: 'layout-03', path: '/ui/page-container' },
       { label: 'UiPageHeader', icon: 'layout-01', path: '/ui/page-header' },
       { label: 'UiSearchFilterPanel', icon: 'filter-edit', path: '/ui/search-filter-panel' },
-      { label: 'UiActiveFilters', icon: 'filter', path: '/ui/active-filters' }
+      { label: 'UiActiveFilters', icon: 'filter', path: '/ui/active-filters' },
+      { label: 'UiCalendar', icon: 'calendar-03', path: '/ui/calendar' }
     ]
   },
   {
     label: 'Core & Utilities',
     menus: [
-      { label: 'Table', icon: 'layout-table-02', path: '#' },
-      { label: 'Icon (Hugeicons)', icon: 'star', path: '#' },
-      { label: 'Label', icon: 'text', path: '#' },
-      { label: 'Formatters', icon: 'code-circle', path: '#' }
+      { label: 'Table', icon: 'layout-table-02', path: '/core/table' },
+      { label: 'Icon (Hugeicons)', icon: 'star', path: '/core/icon' },
+      { label: 'Formatters', icon: 'code-circle', path: '/core/formatters' }
     ]
   }
 ]

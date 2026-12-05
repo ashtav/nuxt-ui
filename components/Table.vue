@@ -18,6 +18,10 @@
                 :class="{ 'dtable__inner--scrollable': !props.fixed || isAnyColumnFrozen }" :style="gridStyle">
                 <!-- Header row (kept in DOM for a11y; visually hidden on mobile, cards use data-label instead) -->
                 <div class="dtable__row dtable__row--head border-b border-theme-border" role="row" aria-rowindex="1">
+                    <!-- Expand Column Header -->
+                    <div v-if="isExpandable" role="columnheader"
+                        class="dtable__cell dtable__cell--expand border-theme-border md:border-r flex items-center justify-center select-none"
+                        :style="expandStickyStyle" />
                     <!-- Checkbox Column Header -->
                     <div v-if="isSelectable" role="columnheader"
                         class="dtable__cell dtable__cell--selection border-theme-border md:border-r flex items-center justify-center cursor-pointer select-none"
@@ -74,13 +78,21 @@
                                 :name="props.sortBy === col.key ? (props.sortDirection === 'asc' ? 'sort-by-up-02' : 'sort-by-down-02') : 'sort-by-up-02'"
                                 class="dtable__sort-icon" :class="{ 'dtable__sort-icon--active': props.sortBy === col.key }" />
                         </div>
+                        <!-- Column Resize Handle -->
+                        <div v-if="props.resizable"
+                            class="dtable__resize-handle"
+                            :class="{ 'dtable__resize-handle--active': resizingColKey === String(col.key) }"
+                            title="Drag to resize • Double-click to reset"
+                            @mousedown.stop.prevent="startColumnResize($event, col)"
+                            @dblclick.stop="resetColumnWidth(col)"
+                            @click.stop />
                     </div>
                 </div>
 
                 <!-- Loading skeleton -->
                 <template v-if="props.loading">
                     <div v-for="n in props.skeletonRows" :key="`sk-${n}`"
-                        class="dtable__row dtable__row--skeleton border-b border-theme-border" role="row">
+                        class="dtable__row dtable__row--skeleton border-b border-theme-border last:border-b-0" role="row">
                         <!-- Universal Responsive Mobile Card Skeleton -->
                         <div v-if="props.responsive" class="dtable__responsive-slot w-full">
                             <slot name="skeleton" :index="n">
@@ -118,6 +130,14 @@
                                     </div>
                                 </div>
                             </slot>
+                        </div>
+
+                        <!-- Expand Column Skeleton (Desktop only when responsive) -->
+                        <div v-if="isExpandable" role="cell"
+                            class="dtable__cell dtable__cell--expand border-theme-border md:border-r flex items-center justify-center"
+                            :class="{ 'dtable__cell--desktop-only': props.responsive }"
+                            :style="expandStickyStyle">
+                            <span class="w-4 h-4 rounded bg-slate-200 dark:bg-slate-700/70 animate-pulse block shrink-0" />
                         </div>
 
                         <!-- Checkbox Column Skeleton (Desktop only when responsive) -->
@@ -170,7 +190,8 @@
                         :name="props.animated ? 'dtable-row' : undefined"
                         class="dtable__rows-container"
                     >
-                        <div v-for="(item, index) in props.data" :key="props.rowKey ? String(item[props.rowKey]) : index"
+                        <template v-for="(item, index) in props.data" :key="props.rowKey ? String(item[props.rowKey]) : index">
+                        <div
                             class="dtable__row border-b border-theme-border last:border-b-0 hover:bg-slate-100/70 dark:hover:bg-theme-card transition-colors"
                             :class="[
                                 { '!bg-slate-100/80 dark:!bg-theme-card': contextMenuItem === item || isSelected(item), 'cursor-pointer': hasRowClickListener },
@@ -182,8 +203,24 @@
                             <!-- 1. Custom Responsive Mobile Card Slot -->
                             <div v-if="$slots.responsive" class="dtable__responsive-slot w-full">
                                 <slot name="responsive" :item="item" :index="index" :actions="props.rowActions ? props.rowActions(item) : []"
-                                    :isSelected="isSelected(item)" :toggleSelect="() => toggleSelectRow(item)">
+                                    :isSelected="isSelected(item)" :toggleSelect="() => toggleSelectRow(item)"
+                                    :isExpanded="isRowExpanded(item, index)" :toggleExpand="() => toggleExpandRow(item, index)">
                                 </slot>
+                            </div>
+
+                            <!-- Expand Column Data Cell -->
+                            <div v-if="isExpandable" role="cell" data-no-row-click
+                                class="dtable__cell dtable__cell--expand border-theme-border md:border-r flex items-center justify-center select-none"
+                                :class="{ 'dtable__cell--desktop-only': !!$slots.responsive }"
+                                :style="expandStickyStyle"
+                                @click.stop="toggleExpandRow(item, index)">
+                                <button type="button"
+                                    class="w-6 h-6 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-theme-hover transition-all cursor-pointer"
+                                    :aria-expanded="isRowExpanded(item, index)"
+                                    title="Toggle details">
+                                    <Icon name="arrow-right-01" class="text-xs transition-transform duration-200"
+                                        :class="{ 'rotate-90 text-emerald-500': isRowExpanded(item, index) }" />
+                                </button>
                             </div>
 
                             <!-- Checkbox Column Data Cell -->
@@ -230,6 +267,19 @@
                                 </slot>
                             </div>
                         </div>
+                        <!-- Expanded Sub-Row Content (Smooth CSS Grid Transition) -->
+                        <div v-if="isExpandable"
+                            class="dtable__expand-wrapper"
+                            :class="isRowExpanded(item, index) ? 'dtable__expand-wrapper--open md:border-b border-theme-border last:border-b-0' : ''"
+                            role="row"
+                            :aria-hidden="!isRowExpanded(item, index)">
+                            <div class="dtable__expand-inner">
+                                <div class="bg-slate-50/70 dark:bg-theme-app/50 px-4 py-3.5">
+                                    <slot name="expand" :item="item" :index="index" :collapse="() => toggleExpandRow(item, index)" />
+                                </div>
+                            </div>
+                        </div>
+                        </template>
                     </component>
                 </template>
             </div><!-- end dtable__inner -->
@@ -324,7 +374,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends Record<string, any>">
-import { computed, getCurrentInstance, ref, onMounted, onBeforeUnmount, watch, nextTick, TransitionGroup, type Ref, type CSSProperties } from 'vue'
+import { computed, getCurrentInstance, ref, onMounted, onBeforeUnmount, watch, nextTick, useSlots, TransitionGroup, type Ref, type CSSProperties } from 'vue'
 import dayjs from 'dayjs'
 import { toast } from 'vue-sonner'
 
@@ -423,6 +473,10 @@ const props = withDefaults(
         wrapHeader?: boolean
         /** Whether rows should animate with smooth gliding FLIP transitions when sorted or reordered */
         animated?: boolean
+        /** Enables expandable sub-rows (also auto-enabled when #expand slot is provided) */
+        expandable?: boolean
+        /** Enables drag-to-resize on column headers */
+        resizable?: boolean
     }>(),
     {
         loading: false,
@@ -444,7 +498,9 @@ const props = withDefaults(
         dragScroll: false,
         skeletonThumbnail: false,
         wrapHeader: false,
-        animated: false
+        animated: false,
+        expandable: false,
+        resizable: false
     }
 )
 
@@ -572,10 +628,86 @@ const onTableContextMenu = (e: MouseEvent) => {
     }
 }
 
+const slots = useSlots()
+const isExpandable = computed(() => Boolean(props.expandable || slots.expand))
+const expandedKeys = ref<Set<string | number>>(new Set())
+
+const getRowExpandKey = (item: T, index: number): string | number => {
+    const key = getItemKey(item)
+    return key !== null ? key : index
+}
+
+const isRowExpanded = (item: T, index: number): boolean => {
+    return expandedKeys.value.has(getRowExpandKey(item, index))
+}
+
+const toggleExpandRow = (item: T, index: number) => {
+    const key = getRowExpandKey(item, index)
+    const next = new Set(expandedKeys.value)
+    if (next.has(key)) {
+        next.delete(key)
+    } else {
+        next.add(key)
+    }
+    expandedKeys.value = next
+}
+
+// Column Resize State
+const resizedWidths = ref<Record<string, number>>({})
+const resizingColKey = ref<string | null>(null)
+let resizeStartX = 0
+let resizeStartWidth = 0
+
+const onColumnResizeMove = (ev: MouseEvent) => {
+    if (!resizingColKey.value) return
+    const nextWidth = Math.max(64, Math.round(resizeStartWidth + (ev.clientX - resizeStartX)))
+    resizedWidths.value = { ...resizedWidths.value, [resizingColKey.value]: nextWidth }
+    if (isAnyColumnFrozen.value) updateColumnWidths()
+}
+
+const onColumnResizeEnd = () => {
+    if (!resizingColKey.value) return
+    resizingColKey.value = null
+    if (import.meta.client) {
+        window.removeEventListener('mousemove', onColumnResizeMove)
+        window.removeEventListener('mouseup', onColumnResizeEnd)
+        document.body.style.cursor = ''
+        document.body.style.userSelect = ''
+    }
+    if (isAnyColumnFrozen.value) nextTick(() => updateColumnWidths())
+}
+
+const startColumnResize = (e: MouseEvent, col: Column<T>) => {
+    const key = String(col.key)
+    const headCell = (e.currentTarget as HTMLElement)?.parentElement
+    if (!headCell) return
+    resizingColKey.value = key
+    resizeStartX = e.clientX
+    resizeStartWidth = headCell.offsetWidth
+    if (import.meta.client) {
+        document.body.style.cursor = 'col-resize'
+        document.body.style.userSelect = 'none'
+        window.addEventListener('mousemove', onColumnResizeMove)
+        window.addEventListener('mouseup', onColumnResizeEnd)
+    }
+}
+
+const resetColumnWidth = (col: Column<T>) => {
+    const key = String(col.key)
+    if (key in resizedWidths.value) {
+        const next = { ...resizedWidths.value }
+        delete next[key]
+        resizedWidths.value = next
+        if (isAnyColumnFrozen.value) nextTick(() => updateColumnWidths())
+    }
+}
+
 onBeforeUnmount(() => {
     if (import.meta.client) {
         window.removeEventListener('mousemove', onTableMouseMove)
         window.removeEventListener('mouseup', onTableMouseUp)
+        window.removeEventListener('mousemove', onColumnResizeMove)
+        window.removeEventListener('mouseup', onColumnResizeEnd)
     }
 })
 
@@ -799,6 +931,8 @@ const getHeaderLabel = (col: Column<T>) => {
 const DEFAULT_COL_MIN_WIDTH = 150
 
 const getColWidth = (c: Column<T>) => {
+    const resized = resizedWidths.value[String(c.key)]
+    if (resized) return `${resized}px`
     if (c.width) return c.width
     if (c.fitHeader) {
         const charCount = c.label ? c.label.length : 0
@@ -832,8 +966,11 @@ const gridStyle = computed(() => {
             .filter(c => isVisibleAt(c, bp))
             .map(getColWidth)
             .join(' ')
-        if (isSelectable.value) {
-            return `48px ${cols}`
+        const prefixes: string[] = []
+        if (isExpandable.value) prefixes.push('40px')
+        if (isSelectable.value) prefixes.push('48px')
+        if (prefixes.length > 0) {
+            return `${prefixes.join(' ')} ${cols}`
         }
         return cols || '1fr'
     }
@@ -877,11 +1014,21 @@ const toggleFreezeColumn = (key: string) => {
 
 const isAnyColumnFrozen = computed(() => frozenColumns.value.length > 0)
 
-const checkboxStickyStyle = computed((): CSSProperties => {
+const expandStickyStyle = computed((): CSSProperties => {
     if (!isAnyColumnFrozen.value) return {}
     return {
         position: 'sticky',
         left: 0,
+        zIndex: 3,
+        backgroundColor: 'var(--dt-sticky-head-bg, var(--bg-card))'
+    }
+})
+
+const checkboxStickyStyle = computed((): CSSProperties => {
+    if (!isAnyColumnFrozen.value) return {}
+    return {
+        position: 'sticky',
+        left: isExpandable.value ? '40px' : 0,
         zIndex: 3,
         backgroundColor: 'var(--dt-sticky-head-bg, var(--bg-card))'
     }
@@ -960,6 +1107,9 @@ const getFrozenStyle = (col: Column<any>): CSSProperties => {
 
  else {
         let leftOffset = 0
+        if (isExpandable.value) {
+            leftOffset += 40
+        }
         if (isSelectable.value) {
             leftOffset += 48
         }
@@ -1752,5 +1902,56 @@ $dt-breakpoint: 768px;
 .dtable-row-leave-to {
     opacity: 0;
     transform: translateY(-8px);
+}
+
+// Expandable Sub-Row Smooth Transition
+.dtable__expand-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+
+    &--open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+}
+
+.dtable__expand-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+// Column Resize Handle
+.dtable__cell--head {
+    position: relative;
+}
+
+.dtable__resize-handle {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 5;
+    touch-action: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 20%;
+        bottom: 20%;
+        left: 2px;
+        width: 2px;
+        border-radius: 9999px;
+        background-color: transparent;
+        transition: background-color 0.15s ease;
+    }
+
+    &:hover::after,
+    &--active::after {
+        background-color: #10b981;
+    }
 }
 </style>

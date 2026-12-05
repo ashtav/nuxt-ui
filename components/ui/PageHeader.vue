@@ -26,7 +26,7 @@
           <template v-if="action.show !== false">
             <!-- Dropdown Menu Action (if children exist) -->
             <UiDropdownMenu v-if="action.children && action.children.length > 0" :options="action.children"
-              align="right" width="w-48" v-slot="{ open }">
+              align="right" width="w-48" teleport v-slot="{ open }">
               <button type="button" :disabled="action.disabled || action.loading" :class="[
                 'h-9 rounded-lg transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2',
                 getPaddingClasses(action),
