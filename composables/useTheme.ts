@@ -1,7 +1,27 @@
 import { ref } from 'vue'
 
+export interface ThemeColorPreset {
+  key: string
+  label: string
+  primary: string
+  hover: string
+  soft: string
+}
+
+export const THEME_COLOR_PRESETS: ThemeColorPreset[] = [
+  { key: 'emerald', label: 'Emerald', primary: '#10b981', hover: '#059669', soft: 'rgba(16, 185, 129, 0.12)' },
+  { key: 'teal', label: 'Teal', primary: '#14b8a6', hover: '#0d9488', soft: 'rgba(20, 184, 166, 0.12)' },
+  { key: 'blue', label: 'Blue', primary: '#3b82f6', hover: '#2563eb', soft: 'rgba(59, 130, 246, 0.12)' },
+  { key: 'indigo', label: 'Indigo', primary: '#6366f1', hover: '#4f46e5', soft: 'rgba(99, 102, 241, 0.12)' },
+  { key: 'violet', label: 'Violet', primary: '#8b5cf6', hover: '#7c3aed', soft: 'rgba(139, 92, 246, 0.12)' },
+  { key: 'rose', label: 'Rose', primary: '#f43f5e', hover: '#e11d48', soft: 'rgba(244, 63, 94, 0.12)' },
+  { key: 'amber', label: 'Amber', primary: '#f59e0b', hover: '#d97706', soft: 'rgba(245, 158, 11, 0.12)' },
+  { key: 'slate', label: 'Slate', primary: '#334155', hover: '#1e293b', soft: 'rgba(51, 65, 85, 0.12)' }
+]
+
 const isDark = ref(false)
 const radius = ref('0.55rem')
+const primaryColor = ref('emerald')
 
 export function useTheme() {
   const getConfigDefaults = () => {
@@ -11,6 +31,31 @@ export function useTheme() {
     } catch {
       return { radius: '0.55rem', defaultTheme: 'system' }
     }
+  }
+
+  const applyPrimaryCssVars = (keyOrColor: string) => {
+    if (!import.meta.client) return
+    const html = document.documentElement
+    const preset = THEME_COLOR_PRESETS.find(p => p.key === keyOrColor)
+    if (preset) {
+      html.style.setProperty('--primary', preset.primary)
+      html.style.setProperty('--primary-hover', preset.hover)
+      html.style.setProperty('--primary-soft', preset.soft)
+      return
+    }
+    // Support custom hex / CSS color values (e.g. '#ff5500')
+    if (keyOrColor && (keyOrColor.startsWith('#') || keyOrColor.startsWith('rgb') || keyOrColor.startsWith('hsl'))) {
+      html.style.setProperty('--primary', keyOrColor)
+      html.style.setProperty('--primary-hover', `color-mix(in srgb, ${keyOrColor} 85%, black)`)
+      html.style.setProperty('--primary-soft', `color-mix(in srgb, ${keyOrColor} 12%, transparent)`)
+    }
+  }
+
+  const setPrimaryColor = (key: string) => {
+    primaryColor.value = key
+    if (!import.meta.client) return
+    applyPrimaryCssVars(key)
+    localStorage.setItem('theme-primary', key)
   }
 
   const setTheme = (dark: boolean, saveBackend = false) => {
@@ -28,7 +73,7 @@ export function useTheme() {
     if (saveBackend) {
       try {
         const nuxtApp = useNuxtApp?.()
-        nuxtApp?.hooks?.callHook('theme:change', dark)
+        ;(nuxtApp?.hooks as any)?.callHook('theme:change', dark)
       } catch (err) {}
     }
   }
@@ -68,14 +113,21 @@ export function useTheme() {
     const activeRadius = localStorage.getItem('theme-radius') || defaults.radius || '0.55rem'
     radius.value = activeRadius
     html.style.setProperty('--radius', activeRadius)
+
+    const savedPrimary = localStorage.getItem('theme-primary') || (defaults as any).primaryColor || 'emerald'
+    primaryColor.value = savedPrimary
+    applyPrimaryCssVars(savedPrimary)
   }
 
   return {
     isDark,
     radius,
+    primaryColor,
+    colorPresets: THEME_COLOR_PRESETS,
     toggleTheme,
     setTheme,
     setRadius,
+    setPrimaryColor,
     initTheme
   }
 }

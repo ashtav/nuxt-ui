@@ -65,8 +65,14 @@
             tooltip="Toggle Light / Dark Mode" tooltip-position="bottom">
             {{ isDark ? 'Light' : 'Dark' }}
           </UiButton>
+
+          <UiButton variant="ghost" size="sm" icon="settings-02" class="!px-2" @click="isThemeSettingsOpen = true"
+            tooltip="Theme Settings" tooltip-position="bottom" />
         </div>
       </header>
+
+      <!-- Theme Customizer Right Drawer -->
+      <ThemeSettingsDrawer v-model:open="isThemeSettingsOpen" />
 
       <!-- Main Body Content Area -->
       <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -84,6 +90,7 @@ const { isDark, radius, toggleTheme, setRadius } = useTheme()
 const { isMinimized } = useSidebar()
 
 const isSidebarOpen = ref(false)
+const isThemeSettingsOpen = ref(false)
 
 const triggerSearch = () => {
   if (import.meta.client) {
