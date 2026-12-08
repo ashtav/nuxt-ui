@@ -1,9 +1,7 @@
 <template>
   <UiPageContainer>
-    <div class="max-w-5xl mx-auto pb-16">
-      <!-- Main Profile Surface -->
-      <div class="rounded-2xl border border-theme-border bg-white dark:bg-theme-card p-6 sm:p-10 shadow-2xs">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
+    <div class="max-w-5xl py-2 pb-16">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
           <!-- LEFT COLUMN: Portrait Photo + Work + Skills -->
           <div class="md:col-span-4 space-y-8">
             <!-- Square Portrait Photo -->
@@ -199,7 +197,6 @@
             </div>
           </div>
         </div>
-      </div>
     </div>
 
     <!-- Avatar Cropper Modal -->
