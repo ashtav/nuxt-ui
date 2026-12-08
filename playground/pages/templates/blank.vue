@@ -9,6 +9,6 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ title: 'Blank Canvas' })
+definePageMeta({ title: 'Blank Canvas', layout: 'template' })
 </script>
 
