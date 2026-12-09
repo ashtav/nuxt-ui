@@ -210,15 +210,15 @@ const tabOptions = [
 
 const profile = ref({
   avatar: '',
-  fullName: 'Budi Santoso',
+  fullName: 'John Doe',
   location: 'Denpasar, Bali',
   role: 'Product Designer',
   ratingLabel: '8,6',
   phone: '+62 812 3456 7890',
   addressLine1: 'Jl. Sunset Road No. 88',
   addressLine2: 'Kuta, Bali 80361 • Indonesia',
-  email: 'hello@budisantoso.id',
-  site: 'www.budisantoso.id',
+  email: 'hello@johndoe.com',
+  site: 'www.johndoe.com',
   birthday: 'June 5, 1994',
   gender: 'Male',
   work: [
@@ -270,6 +270,7 @@ const onAvatarFileChange = (e: Event) => {
 
 const onAvatarCropped = (compressedBase64: string) => {
   profile.value.avatar = compressedBase64
+  cropperOpen.value = false
   toast.success('Profile photo updated')
 }
 </script>

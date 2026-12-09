@@ -107,6 +107,7 @@ const radiusPresets = [
 
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
+  '/docs': 'Documentation',
   '/form/input': 'FormInput Showcase',
   '/form/search': 'FormSearch Showcase',
   '/form/select': 'FormSelect Showcase',

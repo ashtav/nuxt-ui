@@ -251,7 +251,8 @@ const menuGroups: MenuGroup[] = [
   {
     label: 'Overview',
     menus: [
-      { label: 'Dashboard', icon: 'dashboard-square-01', path: '/' }
+      { label: 'Dashboard', icon: 'dashboard-square-01', path: '/' },
+      { label: 'Documentation', icon: 'book-open-01', path: '/docs' }
     ]
   },
   {
