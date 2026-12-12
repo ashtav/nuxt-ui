@@ -203,6 +203,8 @@ const props = withDefaults(
     showLegend?: boolean
     yPrefix?: string
     ySuffix?: string
+    /** Optional manual upper bound for the Y-axis */
+    yMax?: number
     emptyText?: string
     /** Animate bars on mount. Defaults to true. */
     animate?: boolean
@@ -267,17 +269,22 @@ const chartWidth = computed(() => Math.max(width.value - padding.value.left - pa
 const chartHeight = computed(() => Math.max(height.value - padding.value.top - padding.value.bottom, 50))
 
 const maxVal = computed(() => {
+  if (props.yMax !== undefined && props.yMax > 0) return props.yMax
+
   let highest = 0
   props.data.forEach(item => {
-    props.categories.forEach(cat => {
+    visibleCategories.value.forEach(cat => {
       const v = Number(item[cat] || 0)
       if (v > highest) highest = v
     })
   })
-  if (highest === 0) highest = 1000000
-  // Round up to nice number
+  if (highest <= 0) return 100
+
+  // Smooth, clean upper-bound rounding so bars fill the chart proportionally
   const magnitude = Math.pow(10, Math.floor(Math.log10(highest)))
-  return Math.ceil(highest / magnitude) * magnitude
+  const ratio = highest / magnitude
+  const step = ratio <= 2 ? magnitude * 0.2 : ratio <= 5 ? magnitude * 0.4 : magnitude
+  return Math.ceil(highest / step) * step
 })
 
 const yScale = (val: number) => {
@@ -295,10 +302,11 @@ const yGridLines = computed(() => {
 })
 
 const formatYLabel = (val: number) => {
-  if (val >= 1_000_000_000) return (val / 1_000_000_000).toFixed(1) + 'B'
-  if (val >= 1_000_000) return (val / 1_000_000).toFixed(0) + 'M'
-  if (val >= 1_000) return (val / 1_000).toFixed(0) + 'k'
-  return val.toString()
+  const fmt = (n: number) => Number(n.toFixed(1)).toString()
+  if (val >= 1_000_000_000) return fmt(val / 1_000_000_000) + 'B'
+  if (val >= 1_000_000) return fmt(val / 1_000_000) + 'M'
+  if (val >= 1_000) return fmt(val / 1_000) + 'k'
+  return Math.round(val).toString()
 }
 
 // Group & Bar layout calculations

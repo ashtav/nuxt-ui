@@ -148,6 +148,8 @@ const props = withDefaults(defineProps<{
   showLegend?: boolean
   yPrefix?: string
   ySuffix?: string
+  /** Optional manual upper bound for the Y-axis */
+  yMax?: number
   rotateXLabels?: boolean
   emptyText?: string
   /** Animate line reveal on mount. Defaults to true. */
@@ -202,14 +204,22 @@ const padding = computed(() => ({
 const getColor = (idx: number) => props.colors[idx] || defaultColors[idx % defaultColors.length]
 
 const maxVal = computed(() => {
-  let max = 0
+  if (props.yMax !== undefined && props.yMax > 0) return props.yMax
+
+  let highest = 0
   for (const row of props.data) {
-    for (const cat of props.categories) {
+    for (const cat of visibleCategories.value) {
       const v = Number(row[cat] || 0)
-      if (v > max) max = v
+      if (v > highest) highest = v
     }
   }
-  return max > 0 ? Math.ceil(max * 1.1) : 100
+  if (highest <= 0) return 100
+
+  // Smooth, clean upper-bound rounding so lines fill the chart proportionally
+  const magnitude = Math.pow(10, Math.floor(Math.log10(highest)))
+  const ratio = highest / magnitude
+  const step = ratio <= 2 ? magnitude * 0.2 : ratio <= 5 ? magnitude * 0.4 : magnitude
+  return Math.ceil(highest / step) * step
 })
 
 const yGridLines = computed(() => {
