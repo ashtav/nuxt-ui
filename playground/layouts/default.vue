@@ -59,7 +59,7 @@
             {{ isDark ? 'Light' : 'Dark' }}
           </UiButton>
 
-          <UiButton variant="ghost" size="sm" icon="settings-02" class="!px-2" @click="isThemeSettingsOpen = true"
+          <UiButton variant="ghost" size="sm" icon="settings-02" class="!px-2" aria-label="Open theme settings" @click="isThemeSettingsOpen = true"
             tooltip="Theme Settings" tooltip-position="bottom" />
         </div>
       </header>

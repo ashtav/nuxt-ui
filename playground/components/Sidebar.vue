@@ -53,7 +53,7 @@
         <div v-for="(group, gIdx) in menuGroups" :key="gIdx">
           <!-- Group label -->
           <p
-            class="sidebar-group-text mb-1.5 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 select-none whitespace-nowrap"
+            class="sidebar-group-text mb-1.5 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 select-none whitespace-nowrap"
           >
             {{ group.label }}
           </p>

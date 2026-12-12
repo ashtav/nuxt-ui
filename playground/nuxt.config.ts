@@ -7,6 +7,19 @@ export default defineNuxtConfig({
   extends: ['..'],
   compatibilityDate: '2025-07-15',
   ssr: false,
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en' },
+      title: 'Nuxt UI — Component Library & Design System',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        {
+          name: 'description',
+          content: 'Production-ready Nuxt 3/4 UI Layer built with Vue 3 and Tailwind CSS: forms, modals, enterprise data table, pure-SVG charts, calendar, and theming.'
+        }
+      ]
+    }
+  },
   devtools: { enabled: false },
   devServer: {
     host: '0.0.0.0',
