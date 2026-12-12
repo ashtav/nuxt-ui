@@ -29,6 +29,7 @@
           <div class="flex flex-wrap gap-4">
             <FormSwitch v-model="rotateXLabels" label="Rotate X Labels (-45°)" size="sm" />
             <FormSwitch v-model="horizontal" label="Horizontal Mode" size="sm" />
+            <FormSwitch v-model="striped" label="Striped Effect" size="sm" />
           </div>
           <UiBarChart
             :data="financeData"
@@ -39,6 +40,7 @@
             y-prefix="Rp "
             :rotate-x-labels="rotateXLabels"
             :horizontal="horizontal"
+            :striped="striped"
             @select="e => toast.info(`${e.item.month} (${e.category}): Rp ${e.value.toLocaleString('id-ID')}`)"
           />
         </div>
@@ -65,6 +67,7 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">index / categories</td><td class="px-4 py-3 font-mono text-slate-500">string / string[]</td><td class="px-4 py-3">X-axis label key and series keys to compare side-by-side.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">colors / categoryLabels</td><td class="px-4 py-3 font-mono text-slate-500">string[] / Record&lt;string, string&gt;</td><td class="px-4 py-3">Bar colors and human-readable tooltip/legend labels per series.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">horizontal</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Renders bars horizontally instead of vertically.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">striped / animate</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false / true)</td><td class="px-4 py-3">Adds animated diagonal stripes on bars and controls mount entrance animation.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">rotateXLabels</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Rotates X-axis labels by -45° for long category names.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">yPrefix / ySuffix</td><td class="px-4 py-3 font-mono text-slate-500">string</td><td class="px-4 py-3">Prefix/suffix appended to Y-axis ticks and tooltip values (e.g. <code class="font-mono">'Rp '</code>, <code class="font-mono">'%'</code>).</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">height / emptyText</td><td class="px-4 py-3 font-mono text-slate-500">number / string</td><td class="px-4 py-3">Chart SVG height in pixels and fallback message when <code class="font-mono">data</code> is empty.</td></tr>
@@ -84,6 +87,7 @@ definePageMeta({ title: 'BarChart Showcase' })
 
 const rotateXLabels = ref(false)
 const horizontal = ref(false)
+const striped = ref(false)
 
 const financeData = [
   { month: 'Jan', revenue: 32000000, expenses: 19500000 },

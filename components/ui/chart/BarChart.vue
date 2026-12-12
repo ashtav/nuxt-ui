@@ -36,6 +36,7 @@
           >
             <div
               class="h-full rounded-r-md transition-all duration-300"
+              :class="{ 'bar-grow-x': animate, 'bar-striped-bg': striped }"
               :style="{
                 width: `${Math.min(100, Math.max(2, (Number(item[cat] || 0) / (maxVal || 1)) * 100))}%`,
                 backgroundColor: getCategoryColor(cat)
@@ -57,7 +58,19 @@
         <div v-if="!data || data.length === 0" class="w-full h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
           {{ emptyText }}
         </div>
-        <svg v-else class="w-full h-full overflow-visible">
+        <svg v-else class="w-full h-full overflow-visible" :class="{ 'bar-chart-animate': animate }">
+        <!-- Optional Diagonal Stripe Overlay Pattern -->
+        <defs v-if="striped">
+          <pattern
+            :id="`bar-stripe-${uid}`"
+            width="12"
+            height="12"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <rect width="6" height="12" fill="rgba(255,255,255,0.22)" />
+          </pattern>
+        </defs>
         <!-- Horizontal Grid Lines -->
         <line
           v-for="yVal in yGridLines"
@@ -92,6 +105,13 @@
                 hoveredIndex !== null && hoveredIndex !== groupIdx ? 'opacity-35' : 'opacity-100'
               ]"
               @click="emit('select', { item, index: groupIdx, category: cat, value: Number(item[cat] || 0) })"
+            />
+            <path
+              v-if="striped"
+              :d="barPath(groupIdx, catIdx, item[cat] || 0)"
+              :fill="`url(#bar-stripe-${uid})`"
+              class="pointer-events-none transition-opacity duration-200"
+              :class="hoveredIndex !== null && hoveredIndex !== groupIdx ? 'opacity-35' : 'opacity-100'"
             />
           </g>
         </g>
@@ -168,7 +188,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, useId } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -184,6 +204,10 @@ const props = withDefaults(
     yPrefix?: string
     ySuffix?: string
     emptyText?: string
+    /** Animate bars on mount. Defaults to true. */
+    animate?: boolean
+    /** Overlay animated diagonal stripes on bars. Defaults to false. */
+    striped?: boolean
   }>(),
   {
     colors: () => ['#3b82f6', '#f43f5e', '#10b981'],
@@ -194,9 +218,13 @@ const props = withDefaults(
     showLegend: true,
     yPrefix: '',
     ySuffix: '',
-    emptyText: 'No data available'
+    emptyText: 'No data available',
+    animate: true,
+    striped: false
   }
 )
+
+const uid = useId()
 
 const emit = defineEmits<{
   (e: 'select', payload: { item: any; index: number; category: string; value: number }): void
@@ -389,3 +417,47 @@ onUnmounted(() => {
   }
 })
 </script>
+
+<style scoped>
+.bar-chart-animate path {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-grow-y 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bar-grow-x {
+  transform-origin: left;
+  animation: bar-grow-x 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bar-striped-bg {
+  background-image: linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.22) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.22) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 16px 16px;
+}
+
+@keyframes bar-grow-y {
+  from { transform: scaleY(0); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes bar-grow-x {
+  from { transform: scaleX(0); opacity: 0.4; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-chart-animate path,
+  .bar-grow-x {
+    animation: none;
+  }
+}
+</style>

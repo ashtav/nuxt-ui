@@ -20,7 +20,7 @@
         <div v-if="!data || data.length === 0" class="w-full h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
           {{ emptyText }}
         </div>
-        <svg v-else-if="width > 0" class="w-full h-full overflow-visible cursor-pointer">
+        <svg v-else-if="width > 0" class="w-full h-full overflow-visible cursor-pointer" :class="{ 'chart-reveal': animate }">
           <!-- Horizontal Grid Lines -->
           <line
             v-for="yVal in yGridLines"
@@ -150,6 +150,8 @@ const props = withDefaults(defineProps<{
   ySuffix?: string
   rotateXLabels?: boolean
   emptyText?: string
+  /** Animate line reveal on mount. Defaults to true. */
+  animate?: boolean
 }>(), {
   colors: () => ['#10b981', '#3b82f6', '#f59e0b', '#f43f5e', '#8b5cf6'],
   categoryLabels: () => ({}),
@@ -159,7 +161,8 @@ const props = withDefaults(defineProps<{
   yPrefix: '',
   ySuffix: '',
   rotateXLabels: false,
-  emptyText: 'No data available'
+  emptyText: 'No data available',
+  animate: true
 })
 
 const emit = defineEmits<{
@@ -290,4 +293,19 @@ onMounted(() => {
 })
 onUnmounted(() => ro?.disconnect())
 </script>
+
+<style scoped>
+.chart-reveal {
+  animation: chart-clip-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chart-clip-in {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.3; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-reveal { animation: none; }
+}
+</style>
 

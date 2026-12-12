@@ -5,7 +5,7 @@
   <div v-else class="w-full flex flex-col sm:flex-row items-center justify-center gap-6 select-none">
     <!-- SVG Pie / Donut -->
     <div class="relative shrink-0" :style="{ width: `${size}px`, height: `${size}px` }">
-      <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" class="overflow-visible">
+      <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" class="overflow-visible" :class="{ 'pie-animate': animate }">
         <g :transform="`translate(${size / 2}, ${size / 2})`">
           <path
             v-for="(slice, idx) in slices"
@@ -87,6 +87,8 @@ const props = withDefaults(defineProps<{
   valuePrefix?: string
   valueSuffix?: string
   emptyText?: string
+  /** Animate pie/donut entrance on mount. Defaults to true. */
+  animate?: boolean
 }>(), {
   donut: false,
   size: 200,
@@ -95,7 +97,8 @@ const props = withDefaults(defineProps<{
   showLegend: true,
   valuePrefix: '',
   valueSuffix: '',
-  emptyText: 'No data available'
+  emptyText: 'No data available',
+  animate: true
 })
 
 const emit = defineEmits<{
@@ -157,4 +160,20 @@ const slices = computed(() => {
 
 const hoveredSlice = computed(() => (hoveredIndex.value !== null ? slices.value[hoveredIndex.value] ?? null : null))
 </script>
+
+<style scoped>
+.pie-animate {
+  transform-origin: center;
+  animation: pie-pop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pie-pop-in {
+  from { transform: scale(0.84) rotate(-14deg); opacity: 0; }
+  to { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pie-animate { animation: none; }
+}
+</style>
 

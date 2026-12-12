@@ -3,6 +3,7 @@
     <svg
       v-if="points.length > 1"
       class="w-full h-full overflow-visible"
+      :class="{ 'chart-reveal': animate }"
       :viewBox="`0 0 ${viewWidth} ${height}`"
       preserveAspectRatio="none"
     >
@@ -54,13 +55,16 @@ const props = withDefaults(defineProps<{
   smooth?: boolean
   fill?: boolean
   showEndDot?: boolean
+  /** Animate sparkline reveal on mount. Defaults to true. */
+  animate?: boolean
 }>(), {
   height: 36,
   color: '',
   strokeWidth: 2,
   smooth: true,
   fill: true,
-  showEndDot: true
+  showEndDot: true,
+  animate: true
 })
 
 const uid = useId()
@@ -114,4 +118,19 @@ const areaPath = computed(() => {
   return `${linePath.value} L ${pts[pts.length - 1]!.x} ${props.height} L ${pts[0]!.x} ${props.height} Z`
 })
 </script>
+
+<style scoped>
+.chart-reveal {
+  animation: chart-clip-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chart-clip-in {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.3; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-reveal { animation: none; }
+}
+</style>
 

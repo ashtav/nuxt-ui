@@ -53,21 +53,70 @@
         </div>
       </button>
 
-      <!-- Teleported Dropdown panel -->
+      <!-- Teleported Dropdown / Mobile Bottom Sheet panel -->
       <Teleport to="body">
-        <Transition enter-active-class="transition ease-out duration-100" enter-from-class="opacity-0 -translate-y-1"
-          enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-75"
-          leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-1">
-          <div v-if="open" ref="panelRef" :style="dropdownStyle"
-            class="overflow-hidden rounded-lg border shadow-xl flex flex-col box-border"
-            :class="isLight
-              ? 'border-slate-200 bg-white text-slate-800 ui-dropdown-theme-light'
-              : 'border-slate-200 dark:border-theme-input bg-theme-card text-slate-900 dark:text-white'">
+        <!-- Mobile Backdrop -->
+        <Transition
+          enter-active-class="transition-opacity duration-200 ease-out"
+          enter-from-class="opacity-0"
+          enter-to-class="opacity-100"
+          leave-active-class="transition-opacity duration-150 ease-in"
+          leave-from-class="opacity-100"
+          leave-to-class="opacity-0"
+        >
+          <div
+            v-if="open && useMobileSheet"
+            class="fixed inset-0 bg-slate-950/60 dark:bg-black/75"
+            :style="{ zIndex: Number(props.zIndex) - 10 }"
+            @click="closeDropdown"
+            @wheel.prevent
+            @touchmove.prevent
+          />
+        </Transition>
+
+        <Transition
+          :enter-active-class="useMobileSheet ? 'transition-transform duration-300 ease-out' : 'transition ease-out duration-100'"
+          :enter-from-class="useMobileSheet ? 'translate-y-full' : 'opacity-0 -translate-y-1'"
+          :enter-to-class="useMobileSheet ? 'translate-y-0' : 'opacity-100 translate-y-0'"
+          :leave-active-class="useMobileSheet ? 'transition-transform duration-200 ease-in' : 'transition ease-in duration-75'"
+          :leave-from-class="useMobileSheet ? 'translate-y-0' : 'opacity-100 translate-y-0'"
+          :leave-to-class="useMobileSheet ? 'translate-y-full' : 'opacity-0 -translate-y-1'"
+        >
+          <div v-if="open" ref="panelRef" :style="useMobileSheet ? mobileSheetStyle : dropdownStyle"
+            class="overflow-hidden border flex flex-col box-border"
+            :class="[
+              useMobileSheet
+                ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl'
+                : 'rounded-lg shadow-xl',
+              isLight
+                ? 'border-slate-200 bg-white text-slate-800 ui-dropdown-theme-light'
+                : 'border-slate-200 dark:border-theme-input bg-theme-card text-slate-900 dark:text-white'
+            ]">
+
+            <!-- Mobile Bottom Sheet Header -->
+            <div v-if="useMobileSheet" class="flex items-center justify-between gap-2 px-4 py-3 border-b border-theme-border shrink-0">
+              <span class="text-sm font-bold text-slate-900 dark:text-white truncate">
+                {{ label || placeholder || 'Select Option' }}
+              </span>
+              <button
+                type="button"
+                aria-label="Close options"
+                class="w-8 h-8 rounded-full bg-slate-100 dark:bg-theme-input flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                @click="closeDropdown"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
             <!-- Search input -->
             <div v-if="searchable"
-              class="flex items-center gap-2 border-b px-3 shrink-0"
-              :class="isLight ? 'border-slate-200' : 'border-theme-border dark:border-theme-input'">
+              class="flex items-center gap-2 border-b shrink-0"
+              :class="[
+                useMobileSheet ? 'px-4' : 'px-3',
+                isLight ? 'border-slate-200' : 'border-theme-border dark:border-theme-input'
+              ]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="h-4 w-4 shrink-0 text-slate-400" :class="!isLight && 'dark:text-slate-500'">
@@ -78,9 +127,20 @@
                 @input="handleSearchInput" @keydown="handleSearchKeydown"
                 class="flex w-full bg-transparent placeholder-slate-400 focus:outline-none"
                 :class="[
-                  props.size === 'sm' ? 'h-8 py-1.5 text-xs' : 'h-9 py-2 text-sm',
+                  useMobileSheet ? 'h-11 py-2.5 text-sm' : (props.size === 'sm' ? 'h-8 py-1.5 text-xs' : 'h-9 py-2 text-sm'),
                   isLight ? 'text-slate-900' : 'text-slate-900 dark:text-white dark:placeholder-slate-500'
                 ]" />
+
+              <!-- Clear query button (mobile convenience) -->
+              <button
+                v-if="useMobileSheet && query && !loading"
+                type="button"
+                aria-label="Clear search"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1 rounded-full transition-colors shrink-0 cursor-pointer"
+                @click="query = ''; handleSearchInput()"
+              >
+                <Icon name="cancel-01" class="text-xs" />
+              </button>
 
               <!-- Loading spinner (server-side mode) -->
               <svg v-if="loading" class="animate-spin h-4 w-4 shrink-0 text-emerald-500"
@@ -91,21 +151,24 @@
             </div>
 
             <!-- Options list -->
-            <ul ref="listRef" role="listbox" class="relative overflow-y-auto overflow-x-hidden p-1 flex-1 min-h-0">
+            <ul ref="listRef" role="listbox" class="relative overflow-y-auto overflow-x-hidden flex-1 min-h-0 overscroll-contain"
+              :class="useMobileSheet ? 'p-2 space-y-0.5' : 'p-1'">
               <li v-if="!loading && displayedOptions.length === 0 && !allowCustom"
-                class="px-3 py-2 text-sm text-slate-500 text-center" :class="!isLight && 'dark:text-slate-400'">
+                class="px-3 py-4 text-sm text-slate-500 text-center" :class="!isLight && 'dark:text-slate-400'">
                 {{ emptyText }}
               </li>
               <li v-for="(option, index) in displayedOptions" :key="`${option.value}-${option.label}`" role="option"
                 :aria-selected="option.value === modelValue" @click="selectOption(option)"
-                @mouseenter="!option.disabled && (activeIndex = index)"
-                class="flex items-center gap-2 rounded-md select-none min-w-0" :class="[
-                  optionSizeClasses,
+                @mouseenter="!useMobileSheet && !option.disabled && (activeIndex = index)"
+                class="flex items-center gap-2 rounded-lg select-none min-w-0 transition-colors" :class="[
+                  useMobileSheet ? 'px-3 py-2.5 text-sm' : optionSizeClasses,
                   isLight ? 'text-slate-800' : 'text-slate-900 dark:text-white',
                   option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
-                  !option.disabled && index === activeIndex
-                    ? (isLight ? 'bg-slate-100 text-slate-900' : 'bg-slate-100 dark:bg-theme-hover')
-                    : ''
+                  useMobileSheet
+                    ? (option.value === modelValue ? 'bg-theme-primary/10 font-medium' : 'active:bg-slate-100 dark:active:bg-theme-hover')
+                    : (!option.disabled && index === activeIndex
+                      ? (isLight ? 'bg-slate-100 text-slate-900' : 'bg-slate-100 dark:bg-theme-hover')
+                      : '')
                 ]">
 
                 <!-- Check icon -->
@@ -199,6 +262,8 @@ interface Props {
   size?: 'sm' | 'md' | 'normal'
   theme?: 'auto' | 'light' | 'dark'
   zIndex?: string | number
+  /** Render as a floating bottom sheet on mobile viewports (< 768px). Defaults to true. */
+  mobileSheet?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -220,10 +285,33 @@ const props = withDefaults(defineProps<Props>(), {
   allowCustom: false,
   size: 'md',
   theme: 'auto',
-  zIndex: '10050'
+  zIndex: '10050',
+  mobileSheet: true
 })
 
 const isLight = computed(() => props.theme === 'light')
+
+// Responsive mobile bottom sheet state
+const isMobileViewport = ref(false)
+const updateMobileViewport = () => {
+  if (import.meta.client) {
+    isMobileViewport.value = window.innerWidth < 768
+  }
+}
+const useMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
+const mobileSheetStyle = computed<CSSProperties>(() => ({
+  bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
+  zIndex: props.zIndex
+}))
+
+onMounted(() => {
+  updateMobileViewport()
+  if (import.meta.client) window.addEventListener('resize', updateMobileViewport)
+})
+
+onBeforeUnmount(() => {
+  if (import.meta.client) window.removeEventListener('resize', updateMobileViewport)
+})
 
 const emit = defineEmits<{
   (e: 'change', option: ComboboxOption | null): void

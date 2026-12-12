@@ -8,7 +8,7 @@
       </div>
 
       <!-- SVG Area Chart -->
-      <svg class="w-full h-full overflow-visible cursor-pointer" v-else-if="points.length > 0">
+      <svg class="w-full h-full overflow-visible cursor-pointer" :class="{ 'chart-reveal': animate }" v-else-if="points.length > 0">
         <!-- Grid Lines -->
         <line v-for="yVal in yGridLines" :key="yVal" :x1="padding.left" :y1="yScale(yVal)" :x2="width - padding.right"
           :y2="yScale(yVal)" class="stroke-slate-100 dark:stroke-theme-border" stroke-dasharray="4 4" />
@@ -99,6 +99,8 @@ interface Props {
   categoryLabel?: string
   valueFormatter?: (val: any, dataItem?: any) => string
   tooltipTitleFormatter?: (dataItem: any) => string
+  /** Animate chart entrance on mount. Defaults to true. */
+  animate?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -109,7 +111,8 @@ const props = withDefaults(defineProps<Props>(), {
   yMin: 0,
   ySteps: 4,
   yPrefix: 'Rp ',
-  emptyText: 'No data available'
+  emptyText: 'No data available',
+  animate: true
 })
 
 const emit = defineEmits<{
@@ -416,6 +419,26 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.chart-reveal {
+  animation: chart-clip-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes chart-clip-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-reveal {
+    animation: none;
+  }
+}
 @keyframes tooltip-zoom-in {
   from {
     opacity: 0;

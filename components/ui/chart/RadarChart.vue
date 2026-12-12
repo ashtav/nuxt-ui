@@ -13,7 +13,7 @@
     </div>
 
     <div v-else class="relative" :style="{ width: `${size}px`, height: `${size}px` }">
-      <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" class="overflow-visible">
+      <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" class="overflow-visible" :class="{ 'radar-animate': animate }">
         <g :transform="`translate(${center}, ${center})`">
           <!-- Concentric Grid Polygons -->
           <polygon
@@ -102,12 +102,15 @@ const props = withDefaults(defineProps<{
   levels?: number
   showLegend?: boolean
   emptyText?: string
+  /** Animate radar polygon entrance on mount. Defaults to true. */
+  animate?: boolean
 }>(), {
   max: 100,
   size: 260,
   levels: 4,
   showLegend: true,
-  emptyText: 'At least 3 axes required'
+  emptyText: 'At least 3 axes required',
+  animate: true
 })
 
 const emit = defineEmits<{
@@ -143,4 +146,21 @@ const getSeriesPolygon = (values: number[]) => {
   }).join(' ')
 }
 </script>
+
+<style scoped>
+.radar-animate polygon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-bloom 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes radar-bloom {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-animate polygon { animation: none; }
+}
+</style>
 
