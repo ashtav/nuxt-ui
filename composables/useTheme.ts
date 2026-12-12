@@ -9,7 +9,7 @@ export interface ThemeColorPreset {
 }
 
 export const THEME_COLOR_PRESETS: ThemeColorPreset[] = [
-  { key: 'emerald', label: 'Emerald', primary: '#10b981', hover: '#059669', soft: 'rgba(16, 185, 129, 0.12)' },
+  { key: 'emerald', label: 'Emerald', primary: '#047857', hover: '#065f46', soft: 'rgba(16, 185, 129, 0.12)' },
   { key: 'teal', label: 'Teal', primary: '#14b8a6', hover: '#0d9488', soft: 'rgba(20, 184, 166, 0.12)' },
   { key: 'blue', label: 'Blue', primary: '#3b82f6', hover: '#2563eb', soft: 'rgba(59, 130, 246, 0.12)' },
   { key: 'indigo', label: 'Indigo', primary: '#6366f1', hover: '#4f46e5', soft: 'rgba(99, 102, 241, 0.12)' },

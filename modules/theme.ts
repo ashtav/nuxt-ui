@@ -16,13 +16,13 @@ export interface NuxtUiOptions {
 
   /**
    * Primary brand color (--primary).
-   * @default '#10b981'
+   * @default '#047857'
    */
   primary?: string
 
   /**
    * Primary hover color in light mode (--primary-hover).
-   * @default '#059669'
+   * @default '#065f46'
    */
   primaryHover?: string
 
@@ -66,8 +66,8 @@ export default defineNuxtModule<NuxtUiOptions>({
   defaults: {
     radius: '0.55rem',
     defaultTheme: 'system',
-    primary: '#10b981',
-    primaryHover: '#059669',
+    primary: '#047857',
+    primaryHover: '#065f46',
     primarySoft: '#ecfdf5',
     light: {},
     dark: {}
@@ -77,8 +77,8 @@ export default defineNuxtModule<NuxtUiOptions>({
     nuxt.options.runtimeConfig.public.nuxtUi = {
       radius: options.radius || '0.55rem',
       defaultTheme: options.defaultTheme || 'system',
-      primary: options.primary || '#10b981',
-      primaryHover: options.primaryHover || '#059669',
+      primary: options.primary || '#047857',
+      primaryHover: options.primaryHover || '#065f46',
       primarySoft: options.primarySoft || '#ecfdf5',
       light: options.light || {},
       dark: options.dark || {}

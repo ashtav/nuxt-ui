@@ -60,8 +60,8 @@
           <tbody class="divide-y divide-slate-200 dark:divide-theme-border text-slate-700 dark:text-slate-300">
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">radius</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'0.55rem'</td><td class="px-4 py-2.5">Master <code class="font-mono">--radius</code> token. Automatically scales <code class="font-mono">rounded-sm/md/lg/xl/2xl/3xl</code>.</td></tr>
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">defaultTheme</td><td class="px-4 py-2.5 font-mono text-slate-500">'light' | 'dark' | 'system'</td><td class="px-4 py-2.5 font-mono">'system'</td><td class="px-4 py-2.5">Initial color mode when no preference is stored in <code class="font-mono">localStorage</code>.</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primary</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#10b981'</td><td class="px-4 py-2.5">Primary brand accent color (<code class="font-mono">--primary</code>).</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primaryHover</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#059669'</td><td class="px-4 py-2.5">Hover state for primary buttons &amp; links (<code class="font-mono">--primary-hover</code>).</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primary</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#047857'</td><td class="px-4 py-2.5">Primary brand accent color (<code class="font-mono">--primary</code>).</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primaryHover</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#065f46'</td><td class="px-4 py-2.5">Hover state for primary buttons &amp; links (<code class="font-mono">--primary-hover</code>).</td></tr>
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primarySoft</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#ecfdf5'</td><td class="px-4 py-2.5">Soft tinted background for active pills &amp; badges (<code class="font-mono">--primary-soft</code>).</td></tr>
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">light / dark</td><td class="px-4 py-2.5 font-mono text-slate-500">Record&lt;string, string&gt;</td><td class="px-4 py-2.5 font-mono">{}</td><td class="px-4 py-2.5">Override any CSS variable for <code class="font-mono">:root</code> (light) or <code class="font-mono">html.dark</code> (dark).</td></tr>
           </tbody>
@@ -149,8 +149,8 @@ export default defineNuxtConfig({
   nuxtUi: {
     defaultTheme: 'system', // 'light' | 'dark' | 'system'
     radius: '0.55rem',      // Scales rounded-sm..3xl globally
-    primary: '#10b981',     // Main brand color (--primary)
-    primaryHover: '#059669',
+    primary: '#047857',     // Main brand color (--primary)
+    primaryHover: '#065f46',
     primarySoft: '#ecfdf5',
 
     // Override Light Mode surface & border tokens (:root)

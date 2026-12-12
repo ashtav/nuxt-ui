@@ -37,8 +37,8 @@
   --text-subtle: #94a3b8; // Placeholder & icons (slate-400)
 
   // Primary (Main Theme Color - Emerald)
-  --primary: #10b981; // Main action button & focus ring (emerald-500)
-  --primary-hover: #059669; // Button hover & links (emerald-600)
+  --primary: #047857; // Main action button & focus ring (emerald-700, AA contrast with white text)
+  --primary-hover: #065f46; // Button hover & links (emerald-800)
   --primary-soft: #ecfdf5; // Active menu background (emerald-50)
   --date-range-bg: #d1fae5; // Calendar date range background (emerald-100)
   --date-range-text: #065f46; // Calendar date range text (emerald-800)
@@ -84,8 +84,8 @@ html.dark {
   --text-subtle: #64748b; // Placeholder & icons (slate-500)
 
   // Primary (Main Theme Color - Emerald Dark)
-  --primary: #10b981; // Main button & active controls dark (emerald-500)
-  --primary-hover: #34d399; // Hover & active text dark (emerald-400)
+  --primary: #047857; // Main button & active controls dark (emerald-700, AA contrast with white text)
+  --primary-hover: #059669; // Hover & active text dark (emerald-600)
   --primary-soft: rgba(16, 185, 129, 0.18); // Active menu dark
   --date-range-bg: rgba(16, 185, 129, 0.22);
   --date-range-text: #6ee7b7;
