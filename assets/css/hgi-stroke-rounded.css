@@ -2,8 +2,8 @@
 
 @font-face {
     font-family: "hugeicons-stroke-rounded";
-    src: url("/fonts/hgi-stroke-rounded.woff2") format("woff2"),
-        url("/fonts/hgi-stroke-rounded.woff") format("woff");
+    src: url("../../public/fonts/hgi-stroke-rounded.woff2") format("woff2"),
+        url("../../public/fonts/hgi-stroke-rounded.woff") format("woff");
     font-display: block;
 }
 
