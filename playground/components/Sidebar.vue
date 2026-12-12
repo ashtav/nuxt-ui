@@ -45,28 +45,12 @@
         </button>
       </div>
 
-      <!-- ─── Search (hidden when minimized) ──────────── -->
-      <div v-if="!isMinimized" class="px-3 pt-3 pb-2.5 border-b border-theme-border">
-        <FormSearch
-          ref="searchInputRef"
-          v-model="searchQuery"
-          :debounce="0"
-          placeholder="Search components..."
-          @keydown.enter="navigateToFirstMatch"
-          @keydown.esc="searchQuery = ''"
-        />
-      </div>
-
       <!-- ─── Navigation ────────────────────────────────────────── -->
       <nav
         ref="navContainerRef"
         class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-5 scrollbar-thin pb-24"
       >
-        <div v-if="filteredMenuGroups.length === 0" class="px-2 py-8 text-center text-xs text-slate-400">
-          No components match "{{ searchQuery }}"
-        </div>
-
-        <div v-for="(group, gIdx) in filteredMenuGroups" :key="gIdx">
+        <div v-for="(group, gIdx) in menuGroups" :key="gIdx">
           <!-- Group label -->
           <p
             class="sidebar-group-text mb-1.5 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 select-none whitespace-nowrap"
@@ -334,6 +318,8 @@ const menuGroups: MenuGroup[] = [
     label: 'Core & Utilities',
     menus: [
       { label: 'Table', icon: 'layout-table-02', path: '/core/table' },
+      { label: 'Confetti', icon: 'sparkles', path: '/core/confetti' },
+      { label: 'Sortable', icon: 'drag-drop-vertical', path: '/core/sortable' },
       { label: 'Icon (Hugeicons)', icon: 'star', path: '/core/icon' },
       { label: 'Formatters', icon: 'code-circle', path: '/core/formatters' }
     ]

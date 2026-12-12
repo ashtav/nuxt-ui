@@ -59,6 +59,7 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">data</td><td class="px-4 py-3 font-mono text-slate-500">{ label, value, color? }[]</td><td class="px-4 py-3 font-mono text-slate-500">required</td><td class="px-4 py-3">Slices to render with optional custom hex colors.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">donut / donutThickness</td><td class="px-4 py-3 font-mono text-slate-500">boolean / number</td><td class="px-4 py-3 font-mono text-slate-500">false / 34</td><td class="px-4 py-3">Switches to Donut ring mode and sets ring thickness in px.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">size / centerLabel / showLegend</td><td class="px-4 py-3 font-mono text-slate-500">number / string / boolean</td><td class="px-4 py-3 font-mono text-slate-500">200 / 'Total' / true</td><td class="px-4 py-3">Chart diameter, donut center label, and legend visibility.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">emptyText / @select</td><td class="px-4 py-3 font-mono text-slate-500">string / event ({ item, index })</td><td class="px-4 py-3 font-mono text-slate-500">-</td><td class="px-4 py-3">Empty state message and click event emitted when selecting a slice.</td></tr>
           </tbody>
         </table>
       </div>

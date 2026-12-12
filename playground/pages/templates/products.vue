@@ -18,7 +18,7 @@
           </div>
           <div class="flex items-baseline gap-2 mt-1">
             <span class="text-2xl font-bold text-slate-900 dark:text-white leading-none">{{ stockUtilizationPct
-              }}%</span>
+            }}%</span>
             <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">7% ↑</span>
           </div>
         </div>
@@ -150,9 +150,9 @@
             <div
               class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-theme-border text-xs">
               <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ formatIDR(item.price)
-              }}</span>
+                }}</span>
               <span class="text-slate-500">Stock: <strong class="text-slate-800 dark:text-slate-200">{{ item.stock
-              }}</strong>/{{ item.max_stock }}</span>
+                  }}</strong>/{{ item.max_stock }}</span>
             </div>
           </div>
         </template>
@@ -224,7 +224,7 @@
         <template #cell-price="{ item }">
           <div class="flex flex-col gap-0.5 min-w-0">
             <span class="text-xs font-mono font-semibold text-slate-900 dark:text-white">{{ formatIDR(item.price)
-            }}</span>
+              }}</span>
             <span class="text-[11px] text-slate-400 truncate">{{ item.warehouse }}</span>
           </div>
         </template>
@@ -752,7 +752,7 @@ const headerActions = computed<HeaderAction[]>(() => [
 
 const filterModalOpen = ref(false)
 const searchMenuActions = computed<DropdownItem[]>(() => [
-  { label: 'Refresh', icon: 'refresh', onClick: () => handleRefresh() },
+  { label: 'Refresh', icon: 'refresh', onClick: () => handleRefresh(), shortcut: ['Alt', 'R'] },
   { label: 'Filter Catalog', icon: 'filter-horizontal', onClick: () => { filterModalOpen.value = true } }
 ])
 

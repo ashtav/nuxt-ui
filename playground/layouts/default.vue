@@ -5,11 +5,12 @@
     <Sidebar :isOpen="isSidebarOpen" @close="isSidebarOpen = false" />
 
     <!-- Main Content Wrapper (shifts when sidebar is expanded/minimized) -->
-    <div class="flex flex-col min-h-screen transition-all duration-300"
+    <div class="flex flex-col min-h-screen pt-16 transition-all duration-300"
       :class="isMinimized ? 'md:pl-[4.7rem]' : 'md:pl-64'">
-      <!-- Top Navbar -->
+      <!-- Top Navbar (Fixed so it stays visible when UiModal locks body scroll) -->
       <header
-        class="sticky top-0 z-30 h-16 border-b border-slate-200 dark:border-theme-border bg-white/80 dark:bg-theme-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between transition-colors duration-200">
+        class="fixed top-0 right-0 left-0 z-30 h-16 border-b border-slate-200 dark:border-theme-border bg-white/80 dark:bg-theme-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between transition-all duration-300"
+        :class="isMinimized ? 'md:left-[4.7rem]' : 'md:left-64'">
         <div class="flex items-center gap-3">
           <!-- Mobile Menu Toggle Button -->
           <button @click="isSidebarOpen = true"
@@ -32,27 +33,19 @@
 
         <!-- Right Action Controls -->
         <div class="flex items-center gap-2.5">
-          <!-- Quick Search Trigger -->
-          <button type="button" @click="triggerSearch"
-            class="hidden md:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-theme-input hover:bg-slate-200 dark:hover:bg-theme-hover border border-slate-200/80 dark:border-theme-border transition-colors cursor-pointer">
-            <Icon name="search-01" class="text-xs" />
-            <span>Search...</span>
+          <!-- Quick Search Trigger (Portal-style div, opens CommandSearchModal) -->
+          <div role="button" tabindex="0" @click="isSearchModalOpen = true"
+            @keydown.enter.space.prevent="isSearchModalOpen = true"
+            class="flex items-center justify-center md:justify-between w-9 h-9 md:w-48 lg:w-60 px-0 md:px-2.5 rounded-lg text-slate-500 dark:text-slate-400 bg-transparent md:bg-slate-50 dark:md:bg-theme-input border border-transparent md:border-slate-200 dark:md:border-theme-border hover:bg-slate-100 dark:hover:bg-theme-hover md:hover:border-slate-300 dark:md:hover:border-slate-600 transition-colors duration-150 cursor-pointer select-none shrink-0"
+            title="Search pages & components (Ctrl + K / Alt + S)" aria-label="Search pages and components">
+            <div class="flex items-center gap-2 min-w-0">
+              <Icon name="search-01" class="text-slate-500 dark:text-slate-400 shrink-0" size="md" />
+              <span class="hidden md:inline text-xs truncate">Search...</span>
+            </div>
             <kbd
-              class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-theme-card border border-slate-200 dark:border-theme-border rounded text-slate-400">
+              class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 dark:text-slate-400 bg-white dark:bg-theme-card border border-slate-200 dark:border-theme-border rounded shadow-2xs leading-none shrink-0">
               Ctrl K
             </kbd>
-          </button>
-
-          <!-- Centralized Master Radius Switcher -->
-          <div
-            class="hidden sm:flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-theme-input border border-slate-200/80 dark:border-theme-border text-[11px]">
-            <span class="px-1.5 text-slate-400 font-semibold">Radius:</span>
-            <button v-for="r in radiusPresets" :key="r.value" type="button" @click="setRadius(r.value)"
-              class="px-2 py-0.5 rounded-md font-medium transition-colors cursor-pointer" :class="radius === r.value
-                ? 'bg-emerald-600 text-white shadow-2xs'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-theme-hover'">
-              {{ r.label }}
-            </button>
           </div>
 
           <a href="https://github.com/ashtav/nuxt-ui" target="_blank" rel="noopener noreferrer"
@@ -74,6 +67,9 @@
       <!-- Theme Customizer Right Drawer -->
       <ThemeSettingsDrawer v-model:open="isThemeSettingsOpen" />
 
+      <!-- Quick Command Search Modal -->
+      <CommandSearchModal v-model:open="isSearchModalOpen" />
+
       <!-- Main Body Content Area -->
       <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <slot />
@@ -91,6 +87,7 @@ const { isMinimized } = useSidebar()
 
 const isSidebarOpen = ref(false)
 const isThemeSettingsOpen = ref(false)
+const isSearchModalOpen = ref(false)
 
 const triggerSearch = () => {
   if (import.meta.client) {

@@ -63,7 +63,12 @@
           <tbody class="divide-y divide-slate-200 dark:divide-theme-border text-slate-700 dark:text-slate-300">
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">data</td><td class="px-4 py-3 font-mono text-slate-500">Record&lt;string, any&gt;[]</td><td class="px-4 py-3">Array of grouped bar data items.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">index / categories</td><td class="px-4 py-3 font-mono text-slate-500">string / string[]</td><td class="px-4 py-3">X-axis label key and series keys to compare side-by-side.</td></tr>
-            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">colors / categoryLabels</td><td class="px-4 py-3 font-mono text-slate-500">string[] / Record&lt;string, string&gt;</td><td class="px-4 py-3">Bar colors and human-readable tooltip labels per series.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">colors / categoryLabels</td><td class="px-4 py-3 font-mono text-slate-500">string[] / Record&lt;string, string&gt;</td><td class="px-4 py-3">Bar colors and human-readable tooltip/legend labels per series.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">horizontal</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Renders bars horizontally instead of vertically.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">rotateXLabels</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Rotates X-axis labels by -45° for long category names.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">yPrefix / ySuffix</td><td class="px-4 py-3 font-mono text-slate-500">string</td><td class="px-4 py-3">Prefix/suffix appended to Y-axis ticks and tooltip values (e.g. <code class="font-mono">'Rp '</code>, <code class="font-mono">'%'</code>).</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">height / emptyText</td><td class="px-4 py-3 font-mono text-slate-500">number / string</td><td class="px-4 py-3">Chart SVG height in pixels and fallback message when <code class="font-mono">data</code> is empty.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">@select</td><td class="px-4 py-3 font-mono text-slate-500">event ({ item, index })</td><td class="px-4 py-3">Emitted when clicking a bar group.</td></tr>
           </tbody>
         </table>
       </div>
@@ -89,6 +94,16 @@ const financeData = [
   { month: 'Jun', revenue: 58000000, expenses: 28000000 }
 ]
 
-const exampleCode = `<UiBarChart\n  :data="financeData"\n  index="month"\n  :categories="['revenue', 'expenses']"\n  :colors="['#10b981', '#f43f5e']"\n  :category-labels="{ revenue: 'Revenue', expenses: 'Expenses' }"\n/>`
+const exampleCode = `<UiBarChart
+  :data="financeData"
+  index="month"
+  :categories="['revenue', 'expenses']"
+  :colors="['#10b981', '#f43f5e']"
+  :category-labels="{ revenue: 'Revenue', expenses: 'Expenses' }"
+  :horizontal="horizontal"
+  :rotate-x-labels="rotateXLabels"
+  y-prefix="Rp "
+  @select="({ item }) => console.log(item)"
+/>`
 </script>
 

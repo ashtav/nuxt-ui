@@ -31,11 +31,11 @@
           <div
             v-for="cat in visibleCategories"
             :key="cat"
-            class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-theme-input overflow-hidden cursor-pointer"
+            class="w-full h-2.5 rounded-r-md bg-slate-100 dark:bg-theme-input overflow-hidden cursor-pointer"
             @click="emit('select', { item, index: idx, category: cat, value: Number(item[cat] || 0) })"
           >
             <div
-              class="h-full rounded-full transition-all duration-300"
+              class="h-full rounded-r-md transition-all duration-300"
               :style="{
                 width: `${Math.min(100, Math.max(2, (Number(item[cat] || 0) / (maxVal || 1)) * 100))}%`,
                 backgroundColor: getCategoryColor(cat)

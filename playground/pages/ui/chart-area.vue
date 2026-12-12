@@ -61,6 +61,8 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">index / categories</td><td class="px-4 py-3 font-mono text-slate-500">string / string[]</td><td class="px-4 py-3">X-axis key name and plotted series keys.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">colors</td><td class="px-4 py-3 font-mono text-slate-500">string[]</td><td class="px-4 py-3">Hex colors for stroke, gradient fill, and halo dots.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">yPrefix / ySuffix / xFormatter</td><td class="px-4 py-3 font-mono text-slate-500">string / Function</td><td class="px-4 py-3">Custom axis and tooltip label formatting.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">rotateXLabels / emptyText</td><td class="px-4 py-3 font-mono text-slate-500">boolean / string</td><td class="px-4 py-3">Rotates X-axis labels by -45° and sets fallback text when <code class="font-mono">data</code> is empty.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">@select</td><td class="px-4 py-3 font-mono text-slate-500">event ({ item, index })</td><td class="px-4 py-3">Emitted when clicking a data point on the chart.</td></tr>
           </tbody>
         </table>
       </div>
