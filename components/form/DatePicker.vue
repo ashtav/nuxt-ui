@@ -984,8 +984,27 @@ const handleClickOutside = (event: MouseEvent) => {
     hoverDate.value = null
   }
 }
-onMounted(() => document.addEventListener('mousedown', handleClickOutside))
-onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutside))
+const handleScrollUpdate = (event: Event) => {
+  if (!open.value || isMobileSheet.value) return
+  // Ignore scrolling inside the popover itself (e.g. year selector list)
+  if (popoverRef.value && event.target instanceof Node && popoverRef.value.contains(event.target)) return
+  updatePopoverPosition()
+}
+
+const handleResizeUpdate = () => {
+  if (open.value) updatePopoverPosition()
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', handleClickOutside)
+  window.addEventListener('scroll', handleScrollUpdate, true)
+  window.addEventListener('resize', handleResizeUpdate)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', handleClickOutside)
+  window.removeEventListener('scroll', handleScrollUpdate, true)
+  window.removeEventListener('resize', handleResizeUpdate)
+})
 
 // Reset the view month if the mode changes at runtime
 watch(

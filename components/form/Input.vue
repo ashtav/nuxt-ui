@@ -165,6 +165,8 @@ interface Props {
   loading?: boolean
   loadingText?: string
   autocomplete?: boolean
+  /** Allow leading negative sign (-) for 'currency' and 'numeric' formatters. Defaults to false. */
+  allowNegative?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -183,7 +185,8 @@ const props = withDefaults(defineProps<Props>(), {
   suffixes: () => [],
   loading: false,
   loadingText: 'Prosessing...',
-  autocomplete: false
+  autocomplete: false,
+  allowNegative: false
 })
 
 const modelValue = defineModel<string | number | null>({ default: '' })
@@ -342,6 +345,7 @@ const inputMode = computed(() => {
 const handleThousandsShortcut = () => {
   const input = inputRef.value
   const currentVal = input ? input.value : String(modelValue.value || '')
+  const isNegative = props.allowNegative && currentVal.trimStart().startsWith('-')
   const rawDigits = currentVal.replace(/\D/g, '')
 
   if (!rawDigits || /^0+$/.test(rawDigits)) {
@@ -349,7 +353,7 @@ const handleThousandsShortcut = () => {
   }
 
   const cleanDigits = rawDigits.replace(/^0+/, '')
-  const newRaw = cleanDigits + '000'
+  const newRaw = (isNegative ? '-' : '') + cleanDigits + '000'
   const formatted = applyFormat(newRaw)
 
   if (effectiveMaxLength.value) {
@@ -404,8 +408,9 @@ const handleKeyPress = (event: KeyboardEvent) => {
       event.preventDefault()
     }
   } else if (isNumericOrCurrency.value) {
-    // Only allow digits (0-9)
-    if (!/^\d$/.test(char)) {
+    // Allow digits (0-9) and optional leading minus (-) when allowNegative is enabled
+    const pattern = props.allowNegative ? /^[\d-]$/ : /^\d$/
+    if (!pattern.test(char)) {
       event.preventDefault()
     }
   } else if (activeFormatters.value.includes('phone')) {
@@ -445,8 +450,10 @@ const applyFormat = (val: string): string => {
       return ''
     })
   } else if (fmts.includes('numeric') || fmts.includes('currency')) {
-    // For numeric or currency, we first strip any non-digit character
-    result = result.replace(/\D/g, '')
+    // Preserve optional leading '-' when allowNegative is enabled, strip all other non-digits
+    const isNegative = props.allowNegative && result.trimStart().startsWith('-')
+    const digits = result.replace(/\D/g, '')
+    result = isNegative ? `-${digits}` : digits
   }
 
   // For phone numbers, strip non-phone characters
@@ -481,8 +488,11 @@ const applyFormat = (val: string): string => {
     } else if (formatter === 'upper' || formatter === 'uppercase' || formatter === 'code') {
       result = result.toUpperCase()
     } else if (formatter === 'currency') {
-      // Format with dot thousand separator (Indonesian standard)
-      result = result.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      // Format with dot thousand separator (Indonesian standard), preserving optional leading '-'
+      const isNegative = props.allowNegative && result.startsWith('-')
+      const body = isNegative ? result.slice(1) : result
+      const formattedBody = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      result = isNegative ? `-${formattedBody}` : formattedBody
     }
   }
 
@@ -520,17 +530,22 @@ const handleInput = (event: Event) => {
     input.value = formattedValue
     if (selectionStart !== null) {
       if (isNumericOrCurrency.value) {
-        // Track the cursor position by counting digits before the cursor
+        // Track the cursor position by counting digits (and leading minus) before the cursor
         const beforeCursor = originalValue.slice(0, selectionStart)
         const digitsBeforeCursor = beforeCursor.replace(/\D/g, '').length
+        const hasLeadingMinusBeforeCursor = props.allowNegative && beforeCursor.trimStart().startsWith('-')
 
         let newSelectionStart = 0
-        let digitsFound = 0
-        while (newSelectionStart < formattedValue.length && digitsFound < digitsBeforeCursor) {
-          if (/\d/.test(formattedValue.charAt(newSelectionStart))) {
-            digitsFound++
+        if (digitsBeforeCursor === 0) {
+          newSelectionStart = (hasLeadingMinusBeforeCursor && formattedValue.startsWith('-')) ? 1 : 0
+        } else {
+          let digitsFound = 0
+          while (newSelectionStart < formattedValue.length && digitsFound < digitsBeforeCursor) {
+            if (/\d/.test(formattedValue.charAt(newSelectionStart))) {
+              digitsFound++
+            }
+            newSelectionStart++
           }
-          newSelectionStart++
         }
 
         input.setSelectionRange(newSelectionStart, newSelectionStart)
