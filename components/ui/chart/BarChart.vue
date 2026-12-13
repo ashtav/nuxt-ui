@@ -35,12 +35,9 @@
             @click="emit('select', { item, index: idx, category: cat, value: Number(item[cat] || 0) })"
           >
             <div
-              class="h-full rounded-r-md transition-all duration-300"
-              :class="{ 'bar-grow-x': animate, 'bar-striped-bg': striped }"
-              :style="{
-                width: `${Math.min(100, Math.max(2, (Number(item[cat] || 0) / (maxVal || 1)) * 100))}%`,
-                backgroundColor: getCategoryColor(cat)
-              }"
+              class="h-full rounded-r-md transition-all duration-300 box-border"
+              :class="{ 'bar-grow-x': animate, 'bar-striped-bg': striped && !outline }"
+              :style="getHorizontalBarStyle(item, cat)"
             />
           </div>
         </div>
@@ -62,6 +59,7 @@
         <!-- Optional Diagonal Stripe Overlay Pattern -->
         <defs v-if="striped">
           <pattern
+            v-if="!outline"
             :id="`bar-stripe-${uid}`"
             width="12"
             height="12"
@@ -70,6 +68,19 @@
           >
             <rect width="6" height="12" fill="rgba(255,255,255,0.22)" />
           </pattern>
+          <template v-else>
+            <pattern
+              v-for="cat in visibleCategories"
+              :key="`pat-${cat}`"
+              :id="`bar-stripe-${uid}-${cat}`"
+              width="10"
+              height="10"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="4" height="10" :fill="getCategoryColor(cat)" fill-opacity="0.24" />
+            </pattern>
+          </template>
         </defs>
         <!-- Horizontal Grid Lines -->
         <line
@@ -83,15 +94,11 @@
           stroke-dasharray="4 4"
         />
 
-        <!-- Active Column Highlight Band -->
-        <rect
+        <!-- Active Column Highlight Band (r r 0 0: rounded top, flat baseline) -->
+        <path
           v-if="hoveredIndex !== null && groupWidth > 0"
-          :x="groupX(hoveredIndex) - 4"
-          :y="padding.top"
-          :width="groupWidth + 8"
-          :height="chartHeight"
+          :d="hoverBandPath"
           class="fill-slate-200/50 dark:fill-theme-hover transition-colors pointer-events-none"
-          rx="6"
         />
 
         <!-- Grouped Bars -->
@@ -100,6 +107,9 @@
             <path
               :d="barPath(groupIdx, catIdx, item[cat] || 0)"
               :fill="getCategoryColor(cat)"
+              :fill-opacity="outline ? 0.12 : 1"
+              :stroke="outline ? getCategoryColor(cat) : 'none'"
+              :stroke-width="outline ? 1.5 : 0"
               class="transition-all duration-200 cursor-pointer"
               :class="[
                 hoveredIndex !== null && hoveredIndex !== groupIdx ? 'opacity-35' : 'opacity-100'
@@ -109,7 +119,7 @@
             <path
               v-if="striped"
               :d="barPath(groupIdx, catIdx, item[cat] || 0)"
-              :fill="`url(#bar-stripe-${uid})`"
+              :fill="outline ? `url(#bar-stripe-${uid}-${cat})` : `url(#bar-stripe-${uid})`"
               class="pointer-events-none transition-opacity duration-200"
               :class="hoveredIndex !== null && hoveredIndex !== groupIdx ? 'opacity-35' : 'opacity-100'"
             />
@@ -205,11 +215,17 @@ const props = withDefaults(
     ySuffix?: string
     /** Optional manual upper bound for the Y-axis */
     yMax?: number
+    /** Optional maximum width (in px) for each individual bar */
+    barWidth?: number
+    /** Alias for barWidth */
+    maxBarWidth?: number
     emptyText?: string
     /** Animate bars on mount. Defaults to true. */
     animate?: boolean
-    /** Overlay animated diagonal stripes on bars. Defaults to false. */
+    /** Overlay diagonal stripes on bars. Defaults to false. */
     striped?: boolean
+    /** Render bars with soft tinted fill and crisp colored outline. Can be combined with striped. Defaults to false. */
+    outline?: boolean
   }>(),
   {
     colors: () => ['#3b82f6', '#f43f5e', '#10b981'],
@@ -222,7 +238,8 @@ const props = withDefaults(
     ySuffix: '',
     emptyText: 'No data available',
     animate: true,
-    striped: false
+    striped: false,
+    outline: false
   }
 )
 
@@ -246,6 +263,30 @@ const toggleCategory = (cat: string) => {
 const getCategoryColor = (cat: string) => {
   const idx = props.categories.indexOf(cat)
   return props.colors[idx] || defaultColors[idx % defaultColors.length]
+}
+
+const getHorizontalBarStyle = (item: any, cat: string) => {
+  const color = getCategoryColor(cat)
+  const widthPct = `${Math.min(100, Math.max(2, (Number(item[cat] || 0) / (maxVal.value || 1)) * 100))}%`
+  if (!props.outline) {
+    return { width: widthPct, backgroundColor: color }
+  }
+  const baseBg = `color-mix(in srgb, ${color} 14%, transparent)`
+  if (!props.striped) {
+    return {
+      width: widthPct,
+      backgroundColor: baseBg,
+      border: `1.5px solid ${color}`
+    }
+  }
+  const stripeColor = `color-mix(in srgb, ${color} 26%, transparent)`
+  return {
+    width: widthPct,
+    backgroundColor: baseBg,
+    border: `1.5px solid ${color}`,
+    backgroundImage: `linear-gradient(-45deg, ${stripeColor} 25%, transparent 25%, transparent 50%, ${stripeColor} 50%, ${stripeColor} 75%, transparent 75%, transparent)`,
+    backgroundSize: '12px 12px'
+  }
 }
 
 const defaultColors = ['#3b82f6', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6']
@@ -310,18 +351,23 @@ const formatYLabel = (val: number) => {
 }
 
 // Group & Bar layout calculations
-const groupWidth = computed(() => {
-  if (!props.data.length) return 0
-  const available = chartWidth.value / props.data.length
-  return Math.min(available * 0.72, 60)
-})
-
 const barGap = 3
 const barWidth = computed(() => {
-  const count = props.categories.length
+  if (!props.data.length) return 0
+  const count = visibleCategories.value.length
   if (count === 0) return 0
+  const available = chartWidth.value / props.data.length
+  const maxGroupW = Math.min(available * 0.72, 60)
   const totalGap = (count - 1) * barGap
-  return Math.max((groupWidth.value - totalGap) / count, 4)
+  const autoWidth = Math.max((maxGroupW - totalGap) / count, 4)
+  const cap = props.barWidth ?? props.maxBarWidth
+  return cap && cap > 0 ? Math.min(autoWidth, cap) : autoWidth
+})
+
+const groupWidth = computed(() => {
+  const count = visibleCategories.value.length
+  if (!props.data.length || count === 0) return 0
+  return count * barWidth.value + (count - 1) * barGap
 })
 
 const groupX = (groupIdx: number) => {
@@ -352,6 +398,16 @@ const barPath = (groupIdx: number, catIdx: number, val: number) => {
   const r = Math.min(6, w / 2, h)
   return `M ${x} ${y + r} Q ${x} ${y} ${x + r} ${y} L ${x + w - r} ${y} Q ${x + w} ${y} ${x + w} ${y + r} L ${x + w} ${y + h} L ${x} ${y + h} Z`
 }
+
+const hoverBandPath = computed(() => {
+  if (hoveredIndex.value === null || groupWidth.value <= 0) return ''
+  const x = groupX(hoveredIndex.value) - 4
+  const y = padding.value.top
+  const w = groupWidth.value + 8
+  const h = chartHeight.value
+  const r = Math.min(6, w / 2, h)
+  return `M ${x} ${y + r} Q ${x} ${y} ${x + r} ${y} L ${x + w - r} ${y} Q ${x + w} ${y} ${x + w} ${y + r} L ${x + w} ${y + h} L ${x} ${y + h} Z`
+})
 
 const hoveredData = computed(() => {
   if (hoveredIndex.value === null) return null
