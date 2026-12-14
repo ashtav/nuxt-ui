@@ -17,7 +17,7 @@
       <!-- Standard Trigger Button -->
       <button v-else :id="triggerId" ref="triggerRef" type="button" :disabled="disabled" :aria-readonly="readonly || undefined"
         :tabindex="readonly ? -1 : undefined" @click="toggleOpen"
-        class="flex h-9 w-full items-center justify-between rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+        class="flex h-11 sm:h-9 w-full items-center justify-between rounded-lg border px-3 py-2 text-base sm:text-sm text-slate-900 dark:text-white transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         :class="[
           readonly ? 'cursor-default select-none focus:ring-0 focus:border-theme-input' : '',
           error
@@ -29,7 +29,7 @@
         </span>
         <svg v-if="!readonly" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-          class="ml-2 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500">
+          class="ml-2 h-[18px] w-[18px] sm:h-4 sm:w-4 shrink-0 text-slate-400 dark:text-slate-500">
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <path d="M16 2v4M8 2v4M3 10h18" />
         </svg>
@@ -41,8 +41,8 @@
         <Transition enter-active-class="transition-opacity duration-200 ease-out" enter-from-class="opacity-0"
           enter-to-class="opacity-100" leave-active-class="transition-opacity duration-150 ease-in"
           leave-from-class="opacity-100" leave-to-class="opacity-0">
-          <div v-if="open && isMobileSheet" @click="closeDropdown"
-            class="fixed inset-0 z-[10040] bg-slate-950/50 backdrop-blur-[2px]" />
+          <div v-if="open && isMobileSheet" @click="closeDropdown" @wheel.prevent @touchmove.prevent
+            class="fixed inset-0 z-[10040] bg-slate-950/60 dark:bg-black/75" />
         </Transition>
 
         <Transition
@@ -95,55 +95,63 @@
               <div v-else class="w-6 h-6"></div>
             </div>
 
-            <!-- Year Selector Grid (Tight Grid Border) -->
-            <div v-if="showYearSelector" ref="yearContainerRef"
-              class="grid grid-cols-4 gap-px bg-slate-200 dark:bg-theme-border rounded-lg border border-slate-200 dark:border-theme-border overflow-hidden max-h-[190px] overflow-y-auto scrollbar-thin">
-              <button v-for="year in yearsList" :key="year" type="button" @click="selectYear(year)"
-                class="py-2 text-center text-xs transition-colors font-medium"
-                :class="year === viewYear ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'">
-                {{ year }}
-              </button>
-            </div>
+            <!-- Unified Calendar Body (Smooth height transition for month switches & Year/Month selector) -->
+            <div
+              class="overflow-hidden transition-[height] duration-200 ease-out"
+              :style="calendarBodyHeight !== null ? { height: `${calendarBodyHeight}px` } : undefined"
+            >
+              <div ref="calendarBodyInnerRef">
+                <!-- Year Selector Grid (Tight Grid Border) -->
+                <div v-if="showYearSelector" ref="yearContainerRef"
+                  class="relative grid grid-cols-4 gap-px bg-slate-200 dark:bg-theme-border rounded-lg border border-slate-200 dark:border-theme-border overflow-hidden max-h-[190px] overflow-y-auto scrollbar-thin">
+                  <button v-for="year in yearsList" :key="year" type="button" :data-active-year="year === viewYear ? 'true' : undefined" @click="selectYear(year)"
+                    class="py-2 text-center text-xs transition-colors font-medium"
+                    :class="year === viewYear ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'">
+                    {{ year }}
+                  </button>
+                </div>
 
-            <!-- Month Selector Grid (mode === 'month') with 1px Grid Border Matrix -->
-            <div v-else-if="effectiveMode === 'month'"
-              class="grid grid-cols-3 gap-px bg-slate-200 dark:bg-theme-border rounded-lg border border-slate-200 dark:border-theme-border overflow-hidden">
-              <button v-for="(mName, idx) in monthNames" :key="mName" type="button" :disabled="isMonthDisabled(idx)"
-                @click="handleMonthClick(idx)"
-                class="py-2.5 text-center text-xs transition-colors font-medium flex flex-col items-center justify-center relative disabled:cursor-not-allowed"
-                :class="[
-                  isMonthSelected(idx)
-                    ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white z-10 shadow-xs'
-                    : isMonthDisabled(idx)
-                      ? 'bg-slate-50 dark:bg-theme-app/50 text-slate-300 dark:text-slate-600'
-                      : isCurrentMonth(idx)
-                        ? 'bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-emerald-100/60 dark:hover:bg-emerald-950/50'
-                        : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
-                ]">
-                <span>{{ mName }}</span>
-                <span v-if="isCurrentMonth(idx) && !isMonthSelected(idx)"
-                  class="absolute bottom-1 w-1 h-1 rounded-full bg-emerald-500"></span>
-              </button>
-            </div>
+                <!-- Month Selector Grid (mode === 'month') with 1px Grid Border Matrix -->
+                <div v-else-if="effectiveMode === 'month'"
+                  class="grid grid-cols-3 gap-px bg-slate-200 dark:bg-theme-border rounded-lg border border-slate-200 dark:border-theme-border overflow-hidden">
+                  <button v-for="(mName, idx) in monthNames" :key="mName" type="button" :disabled="isMonthDisabled(idx)"
+                    @click="handleMonthClick(idx)"
+                    class="py-2.5 text-center text-xs transition-colors font-medium flex flex-col items-center justify-center relative disabled:cursor-not-allowed"
+                    :class="[
+                      isMonthSelected(idx)
+                        ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white z-10 shadow-xs'
+                        : isMonthDisabled(idx)
+                          ? 'bg-slate-50 dark:bg-theme-app/50 text-slate-300 dark:text-slate-600'
+                          : isCurrentMonth(idx)
+                            ? 'bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-emerald-100/60 dark:hover:bg-emerald-950/50'
+                            : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
+                    ]">
+                    <span>{{ mName }}</span>
+                    <span v-if="isCurrentMonth(idx) && !isMonthSelected(idx)"
+                      class="absolute bottom-1 w-1 h-1 rounded-full bg-emerald-500"></span>
+                  </button>
+                </div>
 
-            <!-- Normal Calendar Grid -->
-            <div v-else>
-              <!-- Weekday header -->
-              <div class="grid grid-cols-7 mb-0.5">
-                <span v-for="day in weekdayLabels" :key="day"
-                  class="flex h-7 items-center justify-center text-[12px] font-medium text-slate-400 dark:text-slate-500">
-                  {{ day }}
-                </span>
-              </div>
+                <!-- Normal Calendar Grid -->
+                <div v-else>
+                  <!-- Weekday header -->
+                  <div class="grid grid-cols-7 mb-0.5">
+                    <span v-for="day in weekdayLabels" :key="day"
+                      class="flex h-7 items-center justify-center text-[12px] font-medium text-slate-400 dark:text-slate-500">
+                      {{ day }}
+                    </span>
+                  </div>
 
-              <!-- Day grid -->
-              <div class="grid grid-cols-7" :class="isMobileSheet ? 'gap-y-1' : ''" @mouseleave="hoverDate = null">
-                <button v-for="cell in calendarCells" :key="cell.iso" type="button" :disabled="cell.disabled"
-                  @click="handleDayClick(cell)" @mouseenter="handleDayHover(cell)"
-                  class="relative flex w-full items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-30"
-                  :class="[isMobileSheet ? 'h-10 text-sm rounded-lg' : 'h-7 text-[13px]', dayClasses(cell)]">
-                  {{ cell.date.getDate() }}
-                </button>
+                  <!-- Day grid -->
+                  <div class="grid grid-cols-7" :class="isMobileSheet ? 'gap-y-1' : ''" @mouseleave="hoverDate = null">
+                    <button v-for="cell in calendarCells" :key="cell.iso" type="button" :disabled="cell.disabled"
+                      @click="handleDayClick(cell)" @mouseenter="handleDayHover(cell)"
+                      class="relative flex w-full items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+                      :class="[isMobileSheet ? 'h-10 text-sm rounded-lg' : 'h-7 text-[13px]', dayClasses(cell)]">
+                      {{ cell.date.getDate() }}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -181,15 +189,18 @@
             <!-- Footer -->
             <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'" class="flex gap-2 mt-2 pt-1">
               <button v-if="props.showToday" type="button" @click="handleTodayClick"
-                class="flex-1 py-1.5 text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-theme-hover rounded-lg transition-colors cursor-pointer">
+                :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
+                class="flex-1 text-center font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-theme-hover rounded-lg transition-colors cursor-pointer">
                 Today
               </button>
               <button v-if="props.clearable" type="button" @click="clearSelection"
-                class="flex-1 py-1.5 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover border border-theme-border rounded-lg transition-colors cursor-pointer">
+                :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
+                class="flex-1 text-center font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover border border-theme-border rounded-lg transition-colors cursor-pointer">
                 Clear
               </button>
               <button v-if="props.confirm || props.mode === 'multiple'" type="button" @click="closeDropdown"
-                class="flex-1 py-1.5 text-center text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors cursor-pointer">
+                :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
+                class="flex-1 text-center font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors cursor-pointer">
                 Apply
               </button>
             </div>
@@ -636,12 +647,58 @@ const selectYear = (year: number) => {
 watch(showYearSelector, async (val) => {
   if (val) {
     await nextTick()
-    const activeEl = yearContainerRef.value?.querySelector('.bg-emerald-500')
-    if (activeEl) {
-      activeEl.scrollIntoView({ block: 'center', behavior: 'instant' as any })
+    const container = yearContainerRef.value
+    const activeEl = container?.querySelector('[data-active-year="true"]') as HTMLElement | null
+    if (container && activeEl) {
+      container.scrollTop = activeEl.offsetTop - container.clientHeight / 2 + activeEl.offsetHeight / 2
     }
   }
 })
+
+const calendarBodyInnerRef = ref<HTMLElement | null>(null)
+const calendarBodyHeight = ref<number | null>(null)
+
+const syncCalendarBodyHeight = async () => {
+  await nextTick()
+  if (calendarBodyInnerRef.value) {
+    calendarBodyHeight.value = calendarBodyInnerRef.value.offsetHeight
+  }
+}
+
+let prevHtmlOverflow: string | null = null
+let prevBodyOverflow: string | null = null
+
+const lockMobileScroll = () => {
+  if (!import.meta.client || prevHtmlOverflow !== null) return
+  prevHtmlOverflow = document.documentElement.style.overflow
+  prevBodyOverflow = document.body.style.overflow
+  document.documentElement.style.overflow = 'hidden'
+  document.body.style.overflow = 'hidden'
+}
+
+const unlockMobileScroll = () => {
+  if (!import.meta.client || prevHtmlOverflow === null) return
+  document.documentElement.style.overflow = prevHtmlOverflow
+  document.body.style.overflow = prevBodyOverflow ?? ''
+  prevHtmlOverflow = null
+  prevBodyOverflow = null
+}
+
+watch(
+  () => [open.value, viewMonth.value, viewYear.value, showYearSelector.value, effectiveMode.value, isMobileSheet.value],
+  ([isOpen, , , , , mobileSheet]) => {
+    if (isOpen && mobileSheet) {
+      lockMobileScroll()
+    } else {
+      unlockMobileScroll()
+    }
+    if (isOpen) {
+      syncCalendarBodyHeight()
+    } else {
+      calendarBodyHeight.value = null
+    }
+  }
+)
 
 const goToPrevMonth = () => {
   if (isPrevDisabled.value) return
@@ -754,22 +811,31 @@ const dayClasses = (cell: CalendarCell) => {
     const startD = start ? parseISO(start) : null
     const endD = activeEnd ? parseISO(activeEnd) : null
 
-    if (startD && isSameDay(d, startD)) isRangeStart = true
-    if (endD && isSameDay(d, endD)) isRangeEnd = true
-
     if (startD && endD) {
       const actualStart = isBefore(startD, endD) ? startD : endD
       const actualEnd = isBefore(startD, endD) ? endD : startD
-      if (isAfter(d, actualStart) && isBefore(d, actualEnd)) {
+      const sameDay = isSameDay(actualStart, actualEnd)
+      isRangeStart = isSameDay(d, actualStart) && !sameDay
+      isRangeEnd = isSameDay(d, actualEnd) && !sameDay
+      if (sameDay && isSameDay(d, actualStart)) {
+        isSelected = true
+      } else if (isAfter(d, actualStart) && isBefore(d, actualEnd)) {
         isInRange = true
       }
+    } else if (startD && isSameDay(d, startD)) {
+      isSelected = true
     }
   }
 
   if (isSelected || isRangeStart || isRangeEnd) {
-    classes.push('!bg-emerald-600 !text-white dark:!bg-emerald-500 dark:!text-white font-semibold shadow-xs ring-1 ring-emerald-400/50 dark:ring-emerald-400/60')
+    classes.push('!bg-emerald-600 !text-white dark:!bg-emerald-500 dark:!text-white font-semibold shadow-xs')
+    if (isRangeStart) {
+      classes.push(isMobileSheet.value ? '!rounded-l-lg !rounded-r-none' : '!rounded-l !rounded-r-none')
+    } else if (isRangeEnd) {
+      classes.push(isMobileSheet.value ? '!rounded-r-lg !rounded-l-none' : '!rounded-r !rounded-l-none')
+    }
   } else if (isInRange) {
-    classes.push('bg-emerald-500/20 text-emerald-950 dark:bg-emerald-500/25 dark:text-emerald-200 rounded-none font-semibold')
+    classes.push('bg-emerald-500/20 text-emerald-950 dark:bg-emerald-500/25 dark:text-emerald-200 !rounded-none font-semibold')
   } else if (!cell.disabled) {
     classes.push('hover:bg-slate-100 dark:hover:bg-theme-hover')
   }
@@ -1001,6 +1067,7 @@ onMounted(() => {
   window.addEventListener('resize', handleResizeUpdate)
 })
 onBeforeUnmount(() => {
+  unlockMobileScroll()
   document.removeEventListener('mousedown', handleClickOutside)
   window.removeEventListener('scroll', handleScrollUpdate, true)
   window.removeEventListener('resize', handleResizeUpdate)

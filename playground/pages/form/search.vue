@@ -6,7 +6,7 @@
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           FormSearch
         </h1>
-        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-mono">
+        <span class="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-mono">
           &lt;FormSearch /&gt;
         </span>
       </div>

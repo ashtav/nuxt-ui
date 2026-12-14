@@ -9,30 +9,30 @@
       :class="isMinimized ? 'md:pl-[4.7rem]' : 'md:pl-64'">
       <!-- Top Navbar (Fixed so it stays visible when UiModal locks body scroll) -->
       <header
-        class="fixed top-0 right-0 left-0 z-30 h-16 border-b border-slate-200 dark:border-theme-border bg-white/80 dark:bg-theme-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between transition-all duration-300"
+        class="fixed top-0 right-0 left-0 z-30 h-16 border-b border-slate-200 dark:border-theme-border bg-white/80 dark:bg-theme-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300"
         :class="isMinimized ? 'md:left-[4.7rem]' : 'md:left-64'">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
           <!-- Mobile Menu Toggle Button -->
           <button @click="isSidebarOpen = true"
-            class="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-theme-hover cursor-pointer"
+            class="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-theme-hover cursor-pointer shrink-0"
             aria-label="Open Sidebar">
             <Icon name="menu-02" class="text-xl" />
           </button>
 
           <!-- Current Breadcrumb -->
-          <div class="flex items-center gap-2 text-sm font-medium">
-            <NuxtLink to="/" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
+          <div class="flex items-center gap-2 text-sm font-medium min-w-0 flex-1">
+            <NuxtLink to="/" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0">
               Templates
             </NuxtLink>
-            <span class="text-slate-300 dark:text-slate-600">/</span>
-            <span class="text-slate-800 dark:text-white">
+            <span class="text-slate-300 dark:text-slate-600 shrink-0">/</span>
+            <span class="text-slate-800 dark:text-white truncate">
               {{ pageTitle }}
             </span>
           </div>
         </div>
 
         <!-- Right Action Controls -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 shrink-0">
           <!-- Quick Search Trigger (Portal-style div, opens CommandSearchModal) -->
           <div role="button" tabindex="0" @click="isSearchModalOpen = true"
             @keydown.enter.space.prevent="isSearchModalOpen = true"
@@ -48,13 +48,33 @@
             </kbd>
           </div>
 
-          <UiButton variant="ghost" size="sm" :icon="isDark ? 'sun-01' : 'moon-02'" @click="toggleTheme"
-            tooltip="Toggle Light / Dark Mode" tooltip-position="bottom">
-            {{ isDark ? 'Light' : 'Dark' }}
-          </UiButton>
+          <div class="hidden md:flex items-center gap-1.5">
+            <UiButton variant="ghost" size="sm" :icon="isDark ? 'sun-01' : 'moon-02'" @click="toggleTheme"
+              tooltip="Toggle Light / Dark Mode" tooltip-position="bottom">
+              {{ isDark ? 'Light' : 'Dark' }}
+            </UiButton>
 
-          <UiButton variant="ghost" size="sm" icon="settings-02" class="!px-2" aria-label="Open theme settings" @click="isThemeSettingsOpen = true"
-            tooltip="Theme Settings" tooltip-position="bottom" />
+            <UiButton variant="ghost" size="sm" icon="settings-02" class="!px-2" aria-label="Open theme settings" @click="isThemeSettingsOpen = true"
+              tooltip="Theme Settings" tooltip-position="bottom" />
+          </div>
+
+          <!-- Divider -->
+          <div class="hidden sm:block h-5 w-px bg-theme-border mx-0.5" />
+
+          <!-- Profile Dropdown -->
+          <UiDropdownMenu :options="profileMenuOptions" align="right" width="w-56" teleport>
+            <button
+              type="button"
+              aria-label="Open profile menu"
+              class="flex items-center gap-2 p-1 lg:pr-2 rounded-full hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer select-none"
+            >
+              <UiAvatar name="John Doe" size="sm" status="online" />
+              <span class="hidden lg:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[100px] truncate">
+                John Doe
+              </span>
+              <Icon name="arrow-down-01" class="hidden lg:inline text-xs text-slate-400" />
+            </button>
+          </UiDropdownMenu>
         </div>
       </header>
 
@@ -74,6 +94,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { toast } from 'vue-sonner'
 
 const route = useRoute()
 const { isDark, radius, toggleTheme, setRadius } = useTheme()
@@ -82,6 +103,23 @@ const { isMinimized } = useSidebar()
 const isSidebarOpen = ref(false)
 const isThemeSettingsOpen = ref(false)
 const isSearchModalOpen = ref(false)
+const router = useRouter()
+
+const profileMenuOptions = computed(() => [
+  { heading: 'John Doe • hello@johndoe.com' },
+  { label: 'Profile', icon: 'user', onClick: () => router.push('/templates/profile') },
+  { label: 'Theme Settings', icon: 'settings-02', onClick: () => { isThemeSettingsOpen.value = true } },
+  {},
+  { label: 'Documentation & Guide', icon: 'book-open-01', onClick: () => router.push('/docs') },
+  { label: 'Quick Search', icon: 'search-01', badge: 'Ctrl K', onClick: () => { isSearchModalOpen.value = true } },
+  { label: 'About', icon: 'information-circle', onClick: () => toast.info('Nuxt UI Layer — Built with Vue 3 & Tailwind CSS') },
+  {},
+  { label: 'Privacy Policy', icon: 'shield-01', onClick: () => toast.info('Opening Privacy Policy...') },
+  { label: 'Terms of Service', icon: 'file-02', onClick: () => toast.info('Opening Terms of Service...') },
+  { label: 'Version', icon: 'tag-01', badge: 'v1.4.0', disabled: true },
+  {},
+  { label: 'Log Out', icon: 'logout-01', danger: true, onClick: () => { toast.success('Signed out (demo)'); router.push('/') } }
+])
 
 const triggerSearch = () => {
   if (import.meta.client) {

@@ -329,6 +329,7 @@ const menuGroups: MenuGroup[] = [
     menus: [
       { label: 'Product Management', icon: 'package', path: '/templates/products' },
       { label: 'User Profile', icon: 'user', path: '/templates/profile' },
+      { label: 'Settings', icon: 'settings-02', path: '/templates/settings' },
       { label: 'Blank Canvas', icon: 'layers-01', path: '/templates/blank' }
     ]
   }

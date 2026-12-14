@@ -15,7 +15,7 @@
         @input="handleInput" @keydown="handleKeyDown" @keypress="handleKeyPress" @blur="handleBlur"
         :disabled="props.disabled || loading || ($attrs.disabled !== undefined && $attrs.disabled !== false)"
         :readonly="readonly || ($attrs.readonly !== undefined && $attrs.readonly !== false)"
-        class="flex h-9 w-full rounded-lg border py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 truncate"
+        class="flex h-11 sm:h-9 w-full rounded-lg border py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 truncate"
         :style="dynamicPaddingRight ? { paddingRight: dynamicPaddingRight } : undefined"
         :class="[
           readonly ? 'cursor-default select-none focus:ring-0 focus:border-theme-input' : '',
@@ -80,6 +80,7 @@
 
 <script setup lang="ts">
 import { computed, ref, nextTick, useId, onMounted, onBeforeUnmount, useAttrs, useSlots, watch } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 // Avoid inheriting attributes on the outer wrapper div
 defineOptions({
@@ -103,13 +104,6 @@ const updateSuffixesWidth = () => {
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
-  const hasAutofocus = attrs.autofocus === '' || attrs.autofocus === true || attrs.autoFocus === '' || attrs.autoFocus === true
-  if (hasAutofocus) {
-    setTimeout(() => {
-      inputRef.value?.focus()
-    }, 150)
-  }
-
   nextTick(() => {
     updateSuffixesWidth()
     if (typeof ResizeObserver !== 'undefined' && suffixesRef.value) {
@@ -167,6 +161,7 @@ interface Props {
   autocomplete?: boolean
   /** Allow leading negative sign (-) for 'currency' and 'numeric' formatters. Defaults to false. */
   allowNegative?: boolean
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -186,13 +181,16 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   loadingText: 'Prosessing...',
   autocomplete: false,
-  allowNegative: false
+  allowNegative: false,
+  autofocus: false
 })
 
 const modelValue = defineModel<string | number | null>({ default: '' })
 
 const inputRef = ref<HTMLInputElement | null>(null)
 const inputId = useId()
+
+useFormAutofocus(inputRef, () => Boolean(props.autofocus))
 
 // Normalise formatters into an array of strict formatter types
 const activeFormatters = computed<FormatterType[]>(() => {

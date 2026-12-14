@@ -217,6 +217,7 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
 import { computed, nextTick, ref, useAttrs, useId, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 defineOptions({
   inheritAttrs: false
@@ -264,6 +265,10 @@ interface Props {
   zIndex?: string | number
   /** Render as a floating bottom sheet on mobile viewports (< 768px). Defaults to true. */
   mobileSheet?: boolean
+  /** Autofocus the trigger button on mount. Defaults to false. */
+  autofocus?: boolean
+  /** Autofocus the search input when dropdown/sheet opens. Defaults to true. */
+  searchAutofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -286,7 +291,9 @@ const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   theme: 'auto',
   zIndex: '10050',
-  mobileSheet: true
+  mobileSheet: true,
+  autofocus: false,
+  searchAutofocus: true
 })
 
 const isLight = computed(() => props.theme === 'light')
@@ -298,19 +305,45 @@ const updateMobileViewport = () => {
     isMobileViewport.value = window.innerWidth < 768
   }
 }
+const keyboardOffset = ref(0)
+const visualViewportHeight = ref(0)
+
+const updateVisualViewport = () => {
+  if (typeof window === 'undefined' || !window.visualViewport) {
+    keyboardOffset.value = 0
+    visualViewportHeight.value = 0
+    return
+  }
+  const vv = window.visualViewport
+  keyboardOffset.value = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)))
+  visualViewportHeight.value = Math.round(vv.height)
+}
+
 const useMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
 const mobileSheetStyle = computed<CSSProperties>(() => ({
-  bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
+  bottom: `calc(0.75rem + env(safe-area-inset-bottom, 0px) + ${keyboardOffset.value}px)`,
+  maxHeight: keyboardOffset.value > 0 && visualViewportHeight.value > 0
+    ? `${Math.max(220, visualViewportHeight.value - 24)}px`
+    : undefined,
   zIndex: props.zIndex
 }))
 
 onMounted(() => {
   updateMobileViewport()
-  if (import.meta.client) window.addEventListener('resize', updateMobileViewport)
+  updateVisualViewport()
+  if (import.meta.client) {
+    window.addEventListener('resize', updateMobileViewport)
+    window.visualViewport?.addEventListener('resize', updateVisualViewport)
+    window.visualViewport?.addEventListener('scroll', updateVisualViewport)
+  }
 })
 
 onBeforeUnmount(() => {
-  if (import.meta.client) window.removeEventListener('resize', updateMobileViewport)
+  if (import.meta.client) {
+    window.removeEventListener('resize', updateMobileViewport)
+    window.visualViewport?.removeEventListener('resize', updateVisualViewport)
+    window.visualViewport?.removeEventListener('scroll', updateVisualViewport)
+  }
 })
 
 const emit = defineEmits<{
@@ -334,11 +367,11 @@ const attrs = useAttrs()
 const isServerSide = computed(() => props.serverSide)
 
 const triggerSizeClasses = computed(() => {
-  return props.size === 'sm' ? 'h-8 px-2.5 py-1 text-xs' : 'h-9 px-3 py-2 text-sm'
+  return props.size === 'sm' ? 'h-8 px-2.5 py-1 text-xs' : 'h-11 sm:h-9 px-3 py-2 text-base sm:text-sm'
 })
 
 const arrowSizeClasses = computed(() => {
-  return props.size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'
+  return props.size === 'sm' ? 'h-4 w-4 sm:h-3.5 sm:w-3.5' : 'h-[18px] w-[18px] sm:h-4 sm:w-4'
 })
 
 const optionSizeClasses = computed(() => {
@@ -358,6 +391,7 @@ const showClearButton = computed(() => {
 const triggerId = useId()
 const rootRef = ref<HTMLDivElement | null>(null)
 const triggerRef = ref<HTMLButtonElement | null>(null)
+useFormAutofocus(triggerRef, () => props.autofocus)
 const searchRef = ref<HTMLInputElement | null>(null)
 const panelRef = ref<HTMLDivElement | null>(null)
 const listRef = ref<HTMLUListElement | null>(null)
@@ -478,6 +512,15 @@ const toggleOpen = () => {
 
 const openDropdown = () => {
   if (props.disabled || props.readonly) return
+  updateMobileViewport()
+  updateVisualViewport()
+  if (useMobileSheet.value && (!props.searchable || !props.searchAutofocus) && typeof document !== 'undefined') {
+    const activeEl = document.activeElement as HTMLElement | null
+    if (activeEl && activeEl !== triggerRef.value && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName)) {
+      activeEl.blur()
+      setTimeout(updateVisualViewport, 50)
+    }
+  }
   open.value = true
   if (isServerSide.value && query.value) {
     emit('search', '')
@@ -490,7 +533,7 @@ const openDropdown = () => {
   updateDropdownPosition()
   nextTick(() => {
     updateDropdownPosition()
-    if (props.searchable) {
+    if (props.searchable && props.searchAutofocus) {
       searchRef.value?.focus({ preventScroll: true })
     }
     scrollToSelected(true)

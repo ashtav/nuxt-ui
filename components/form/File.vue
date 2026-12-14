@@ -66,7 +66,7 @@
 
       <!-- Readonly TextInput showing filename -->
       <input :id="inputId" type="text" readonly :value="selectedFileName" :placeholder="placeholder"
-        class="truncate flex h-9 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white bg-slate-50/30 dark:bg-theme-input/30 placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        class="truncate flex h-11 sm:h-9 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white bg-slate-50/30 dark:bg-theme-input/30 placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         :class="[
           displayError
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'

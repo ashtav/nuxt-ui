@@ -17,7 +17,7 @@
       <input :id="inputId" ref="inputRef" v-bind="$attrs" type="text" :value="displayValue" :placeholder="placeholder"
         :required="required" :readonly="isLocalFileOrRecording" @input="handleInput" @blur="handleBlur"
         :disabled="loading || isRecording || ($attrs.disabled !== undefined && $attrs.disabled !== false)"
-        class="truncate flex h-9 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+        class="truncate flex h-11 sm:h-9 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         :class="[
           displayError
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'

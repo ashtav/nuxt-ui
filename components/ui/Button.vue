@@ -195,10 +195,10 @@ const sizeClasses = computed(() => {
     case 'lg':
       return 'h-11 px-5 text-base'
     case 'icon':
-      return 'h-9 w-9 p-0'
+      return 'h-11 w-11 sm:h-9 sm:w-9 p-0'
     case 'md':
     default:
-      return 'h-9 px-4 text-sm'
+      return 'h-11 sm:h-9 px-4 text-sm'
   }
 })
 

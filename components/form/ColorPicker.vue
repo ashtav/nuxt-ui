@@ -7,7 +7,7 @@
 
     <!-- Hex Input + Native Color Swatch -->
     <div
-      class="flex h-9 w-full items-center gap-2 rounded-lg border px-2 transition-all focus-within:ring-2"
+      class="flex h-11 sm:h-9 w-full items-center gap-2 rounded-lg border px-2 transition-all focus-within:ring-2"
       :class="[
         disabled && 'opacity-50 cursor-not-allowed',
         error

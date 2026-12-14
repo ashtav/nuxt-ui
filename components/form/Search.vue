@@ -25,7 +25,7 @@
       <!-- Input Tag -->
       <input :id="inputId" ref="inputRef" v-bind="$attrs" type="text" v-model="modelValue" :required="required"
         :disabled="disabled" @keydown.enter="handleEnter"
-        class="flex h-9 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+        class="flex h-11 sm:h-9 w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         :class="[
           error
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
@@ -55,7 +55,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, useId, onMounted, useAttrs } from 'vue'
+import { ref, watch, useId, useAttrs } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 defineOptions({
   inheritAttrs: false
@@ -74,6 +75,7 @@ interface Props {
   searchOnEnter?: boolean
   loading?: boolean
   borderClass?: string
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -86,7 +88,8 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   searchOnEnter: false,
   loading: false,
-  borderClass: ''
+  borderClass: '',
+  autofocus: false
 })
 
 const emit = defineEmits<{
@@ -97,14 +100,7 @@ const modelValue = defineModel<string>({ default: '' })
 const inputRef = ref<HTMLInputElement | null>(null)
 const inputId = useId()
 
-onMounted(() => {
-  const hasAutofocus = attrs.autofocus === '' || attrs.autofocus === true || attrs.autoFocus === '' || attrs.autoFocus === true
-  if (hasAutofocus) {
-    setTimeout(() => {
-      inputRef.value?.focus()
-    }, 150)
-  }
-})
+useFormAutofocus(inputRef, () => props.autofocus)
 
 let timeoutId: any = null
 

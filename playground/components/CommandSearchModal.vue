@@ -3,6 +3,7 @@
     :open="open"
     size="md"
     :show-close-button="false"
+    :fullscreen-on-mobile="false"
     body-class="!p-0 !overflow-hidden"
     @update:open="emit('update:open', $event)"
   >
@@ -16,7 +17,7 @@
           type="text"
           autofocus
           placeholder="Search components, charts, templates, docs..."
-          class="flex-1 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+          class="flex-1 bg-transparent text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
           @keydown.esc="emit('update:open', false)"
         />
         <button
@@ -163,6 +164,7 @@ const catalog = [
   { group: 'Core & Utilities', label: 'Formatters', icon: 'code-circle', path: '/core/formatters' },
   { group: 'Templates', label: 'Product Management', icon: 'package', path: '/templates/products' },
   { group: 'Templates', label: 'User Profile', icon: 'user', path: '/templates/profile' },
+  { group: 'Templates', label: 'Settings', icon: 'settings-02', path: '/templates/settings' },
   { group: 'Templates', label: 'Blank Canvas', icon: 'layers-01', path: '/templates/blank' }
 ]
 

@@ -8,7 +8,7 @@
 
     <!-- Number Input with Inline Unit & Suffix Minus/Plus Buttons -->
     <div
-      class="flex h-9 w-full items-center rounded-lg border transition-all focus-within:ring-2"
+      class="flex h-11 sm:h-9 w-full items-center rounded-lg border transition-all focus-within:ring-2"
       :class="[
         disabled ? 'opacity-50 cursor-not-allowed' : '',
         error
@@ -101,6 +101,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useId, onBeforeUnmount } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 const inputId = useId()
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -120,6 +121,7 @@ interface Props {
   hint?: string
   scrollable?: boolean
   scrollToChange?: boolean
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -136,13 +138,16 @@ const props = withDefaults(defineProps<Props>(), {
   error: false,
   hint: '',
   scrollable: true,
-  scrollToChange: true
+  scrollToChange: true,
+  autofocus: false
 })
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: number): void
   (e: 'change', value: number): void
 }>()
+
+useFormAutofocus(inputRef, () => Boolean(props.autofocus))
 
 const numericValue = computed(() => {
   const val = Number(props.modelValue)

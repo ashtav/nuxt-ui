@@ -42,7 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, nextTick, useId, onMounted } from 'vue'
+import { computed, ref, nextTick, useId } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 // Avoid inheriting attributes on the outer wrapper div
 defineOptions({
@@ -58,6 +59,7 @@ interface Props {
   rows?: string | number
   resize?: 'none' | 'vertical'
   autoFocus?: boolean
+  autofocus?: boolean
   error?: string | boolean
   grow?: boolean
   showCount?: boolean
@@ -71,6 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
   rows: 3,
   resize: 'vertical',
   autoFocus: false,
+  autofocus: false,
   error: false,
   grow: false,
   showCount: false
@@ -81,13 +84,7 @@ const modelValue = defineModel<string | null>({ default: '' })
 const inputRef = ref<HTMLTextAreaElement | null>(null)
 const inputId = useId()
 
-onMounted(() => {
-  if (props.autoFocus) {
-    setTimeout(() => {
-      inputRef.value?.focus()
-    }, 150)
-  }
-})
+useFormAutofocus(inputRef, () => props.autofocus || props.autoFocus)
 
 // Normalise formatters into an array of strings
 const activeFormatters = computed<string[]>(() => {

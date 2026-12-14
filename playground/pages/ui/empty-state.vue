@@ -3,7 +3,7 @@
     <div class="border-b border-theme-border pb-6">
       <div class="flex items-center gap-3 mb-2">
         <h1 class="text-3xl font-black tracking-tight text-slate-900 dark:text-white">UiEmptyState</h1>
-        <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold border border-emerald-500/20">&lt;UiEmptyState /&gt;</span>
+        <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold border border-emerald-500/20">&lt;UiEmptyState /&gt;</span>
       </div>
       <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-2xl">
         Consistent empty state placeholder for tables, search results, and lists with icon badge, heading, description, and primary CTA button or custom slot.

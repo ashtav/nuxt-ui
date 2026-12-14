@@ -25,8 +25,9 @@
       :ref="el => { if (el) mobileTabRefs[idx] = el as HTMLButtonElement }"
       type="button"
       @click="selectScrollTab(option.value, idx)"
-      class="px-3.5 py-1.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap shrink-0 relative z-10 cursor-pointer inline-flex items-center gap-1.5"
+      class="px-3.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap shrink-0 relative z-10 cursor-pointer inline-flex items-center gap-1.5"
       :class="[
+        variant === 'underline' ? 'py-2.5' : 'py-1.5',
         modelValue === option.value
           ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200'
@@ -75,8 +76,9 @@
       :ref="el => { if (el) tabRefs[idx] = el as HTMLButtonElement }"
       type="button"
       @click="selectTab(option.value)"
-      class="px-3.5 py-1.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+      class="px-3.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
       :class="[
+        variant === 'underline' ? 'py-2.5' : 'py-1.5',
         modelValue === option.value
           ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200',

@@ -4,8 +4,16 @@
       class="switch-root relative inline-flex items-center gap-2.5 w-fit self-start select-none group"
       :class="[
         (disabled || loading) ? 'pointer-events-none' : 'cursor-pointer',
-        disabled ? 'opacity-50' : (loading ? 'opacity-80' : '')
+        disabled ? 'opacity-50' : (loading ? 'opacity-80' : ''),
+        isPressed ? 'is-pressed' : ''
       ]"
+      @pointerdown="handlePressStart"
+      @pointerup="handlePressEnd"
+      @pointercancel="handlePressCancel"
+      @pointerleave="handlePressCancel"
+      @touchstart.passive="handlePressStart"
+      @touchend="handlePressEnd"
+      @touchcancel="handlePressCancel"
     >
       <div class="relative shrink-0 flex items-center">
         <input
@@ -52,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
 
 interface Props {
   disabled?: boolean
@@ -69,6 +77,43 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const modelValue = defineModel<boolean>({ default: false })
+
+const isPressed = ref(false)
+let pressStartedAt = 0
+let pressReleaseTimer: ReturnType<typeof setTimeout> | null = null
+
+const clearPressTimer = () => {
+  if (pressReleaseTimer) {
+    clearTimeout(pressReleaseTimer)
+    pressReleaseTimer = null
+  }
+}
+
+const handlePressStart = () => {
+  if (props.disabled || props.loading) return
+  clearPressTimer()
+  pressStartedAt = Date.now()
+  isPressed.value = true
+}
+
+const handlePressEnd = () => {
+  if (!isPressed.value) return
+  clearPressTimer()
+  const elapsed = Date.now() - pressStartedAt
+  const minHoldMs = 90
+  if (elapsed < minHoldMs) {
+    pressReleaseTimer = setTimeout(() => {
+      isPressed.value = false
+    }, minHoldMs - elapsed)
+  } else {
+    isPressed.value = false
+  }
+}
+
+const handlePressCancel = () => {
+  clearPressTimer()
+  isPressed.value = false
+}
 
 // Delay spinner slightly when loading starts so the thumb finishes sliding first
 const showSpinner = ref(props.loading)
@@ -90,9 +135,17 @@ watch(
     }
   }
 )
+
+onBeforeUnmount(() => {
+  if (spinnerTimer) clearTimeout(spinnerTimer)
+  clearPressTimer()
+})
 </script>
 
 <style scoped>
+.switch-root {
+  -webkit-tap-highlight-color: transparent;
+}
 .switch-track {
   height: 1.375rem; /* 22px */
   transition:
@@ -123,12 +176,14 @@ watch(
 }
 
 /* Liquid stretch when pressed (unchecked -> stretches right) */
-.switch-root:active .switch-thumb:not(.is-checked) {
+.switch-root:active .switch-thumb:not(.is-checked),
+.switch-root.is-pressed .switch-thumb:not(.is-checked) {
   width: 1.375rem; /* 22px */
 }
 
 /* Liquid stretch when pressed (checked -> anchors right & stretches left) */
-.switch-root:active .switch-thumb.is-checked {
+.switch-root:active .switch-thumb.is-checked,
+.switch-root.is-pressed .switch-thumb.is-checked {
   width: 1.375rem; /* 22px */
   transform: translateX(0.75rem); /* 12px */
 }

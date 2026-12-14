@@ -5,7 +5,7 @@
       <div class="flex items-center gap-3 mb-2">
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">UiModal</h1>
         <span
-          class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-mono">
+          class="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 font-mono">
           &lt;UiModal /&gt;
         </span>
       </div>
@@ -76,16 +76,31 @@
         :showCloseButton="playground.showCloseButton" :closeOnBackdrop="playground.closeOnBackdrop"
         :closeOnEsc="playground.closeOnEsc">
         <div class="space-y-4">
-          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            This is a live preview of <code
-              class="font-mono text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">UiModal</code>. Try
-            resizing, switching between Center and Right Drawer variants, or clicking the expand icon in the header.
-          </p>
-          <FormInput v-model="demoName" label="Sample Field" placeholder="Type something..." />
+          <FormInput v-model="demoForm.name" label="Full Name" placeholder="John Doe" required />
+          <FormInput v-model="demoForm.email" label="Email Address" type="email" placeholder="john.doe@example.com"
+            required />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormDatePicker v-model="demoForm.birthdate" label="Birthdate" placeholder="Select birthdate" />
+            <FormSelect v-model="demoForm.gender" label="Gender" placeholder="Select gender" :options="[
+              { label: 'Male', value: 'male' },
+              { label: 'Female', value: 'female' },
+              { label: 'Prefer not to say', value: 'other' }
+            ]" />
+          </div>
+          <FormPhoneInput v-model="demoForm.phone" label="Phone Number" />
+          <FormSelect v-model="demoForm.role" label="Role" searchable placeholder="Select role" :options="[
+            { label: 'Frontend Engineer', value: 'frontend' },
+            { label: 'Backend Engineer', value: 'backend' },
+            { label: 'Product Designer', value: 'designer' },
+            { label: 'Engineering Manager', value: 'manager' }
+          ]" />
+          <FormPassword v-model="demoForm.password" label="Password" placeholder="Create a strong password" generator />
+          <FormCheckbox v-model="demoForm.agree" label="I agree to the Terms & Privacy Policy" />
         </div>
         <template #footer>
-          <UiButton variant="ghost" @click="playground.open = false">Cancel</UiButton>
-          <UiButton variant="primary" @click="playground.open = false">Save Changes</UiButton>
+          <UiButton variant="ghost" class="flex-1 sm:flex-initial" @click="playground.open = false">Cancel</UiButton>
+          <UiButton variant="primary" class="flex-1 sm:flex-initial" @click="playground.open = false">Save Changes
+          </UiButton>
         </template>
       </UiModal>
     </section>
@@ -135,7 +150,7 @@
         ]" :actions="[
           { icon: 'pencil-edit-02', tooltip: 'Edit Profile', onClick: () => toast.info('Edit clicked') },
           {
-            icon: 'more-vertical',
+            icon: 'menu-02',
             tooltip: 'More Actions',
             options: [
               { label: 'Export PDF', icon: 'file-export', onClick: () => toast.success('Exporting PDF...') },
@@ -301,7 +316,16 @@ const defaultPlayground = () => ({
 
 const playground = reactive(defaultPlayground())
 const resetPlayground = () => Object.assign(playground, defaultPlayground())
-const demoName = ref('')
+const demoForm = reactive({
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  birthdate: '1995-06-15',
+  gender: 'male',
+  phone: '',
+  role: 'frontend',
+  password: '',
+  agree: true
+})
 
 const tabsModal = reactive({ open: false, activeTab: 'overview' })
 const stackModal = reactive({ open: false, showStack: false, blank: false })

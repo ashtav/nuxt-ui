@@ -105,7 +105,7 @@
       <div class="relative flex-1 flex flex-col min-h-[120px] focus-within:outline-none" :class="[isFullscreen ? 'min-h-0' : '']">
         <!-- Floating Placeholder -->
         <div v-if="isEmpty" 
-          class="absolute top-2.5 left-3 text-sm text-slate-400 dark:text-slate-500 pointer-events-none select-none">
+          class="absolute top-2.5 left-3 text-base md:text-sm text-slate-400 dark:text-slate-500 pointer-events-none select-none">
           {{ placeholder }}
         </div>
 
@@ -136,6 +136,7 @@
 
 <script setup lang="ts">
 import { ref, watch, useId, onMounted, onBeforeUnmount, computed } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 interface Props {
   label?: string
@@ -143,6 +144,7 @@ interface Props {
   required?: boolean
   placeholder?: string
   error?: string | boolean
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -150,7 +152,8 @@ const props = withDefaults(defineProps<Props>(), {
   hint: '',
   required: false,
   placeholder: 'Type here...',
-  error: false
+  error: false,
+  autofocus: false
 })
 
 const modelValue = defineModel<string>({ default: '' })
@@ -174,6 +177,8 @@ watch(() => modelValue.value, (newVal) => {
     editorRef.value.innerHTML = newVal || ''
   }
 }, { immediate: true })
+
+useFormAutofocus(editorRef, () => props.autofocus)
 
 const activeStates = ref({
   bold: false,

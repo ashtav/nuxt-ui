@@ -19,7 +19,7 @@
   // Borders
   --border-default: #e2e8f0; // Global border (Sidebar, Navbar, Card, Modal, Table, Divider)
   --border-card: var(--border-default); // Alias for compatibility
-  --border-input: #d1d5db; // Input border (gray-300)
+  --border-input: var(--border-default); // Follows global border by default (can still be overridden)
 
   // Border Radius Tokens (Centralized Master Radius)
   --radius: 0.55rem; /* 12px default base radius */
@@ -75,7 +75,7 @@ html.dark {
   // Borders
   --border-default: #313644; // Crisp, clearly defined dark border (Sidebar, Navbar, Card, Modal, Table, Divider)
   --border-card: var(--border-default); // Alias for compatibility
-  --border-input: #3e4758; // Input border (dark tone)
+  --border-input: var(--border-default); // Follows global border by default (can still be overridden)
 
   // Typography
   --text-primary: #ffffff; // Headings & title (white)

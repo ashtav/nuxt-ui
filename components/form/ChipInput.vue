@@ -9,7 +9,7 @@
 
     <!-- Chips Input Wrapper (styled like a standard input field) -->
     <div
-      class="flex flex-wrap gap-1.5 w-full rounded-lg border px-3 py-1.5 transition-all bg-theme-input focus-within:ring-2 min-h-[38px] items-center cursor-text"
+      class="flex flex-wrap gap-1.5 w-full rounded-lg border px-3 py-1.5 transition-all bg-theme-input focus-within:ring-2 min-h-[44px] sm:min-h-[38px] items-center cursor-text"
       :class="[
         error
           ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10'
@@ -67,6 +67,7 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
 import { toast } from 'vue-sonner'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 // Prevent attribute inheritance on outer div
 defineOptions({
@@ -80,6 +81,7 @@ interface Props {
   placeholder?: string
   error?: string | boolean | string[]
   validation?: 'email' | 'none'
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -88,7 +90,8 @@ const props = withDefaults(defineProps<Props>(), {
   required: false,
   placeholder: 'Type and press Enter...',
   error: false,
-  validation: 'none'
+  validation: 'none',
+  autofocus: false
 })
 
 const modelValue = defineModel<string[]>({ default: () => [] })
@@ -96,6 +99,8 @@ const modelValue = defineModel<string[]>({ default: () => [] })
 const inputValue = ref('')
 const inputRef = ref<HTMLInputElement | null>(null)
 const inputId = useId()
+
+useFormAutofocus(inputRef, () => props.autofocus)
 
 const focusInput = () => {
   inputRef.value?.focus()
@@ -140,7 +145,7 @@ const addChip = (value: string) => {
     toast.error('Invalid email format skipped.')
   }
   if (hasDuplicate) {
-    toast.warning('Duplicate email skipped.')
+    toast.warning(props.validation === 'email' ? 'Duplicate email skipped.' : 'Duplicate value skipped.')
   }
 
   inputValue.value = ''

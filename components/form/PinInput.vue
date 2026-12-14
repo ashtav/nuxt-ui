@@ -5,29 +5,47 @@
       <span v-if="required" class="text-red-500 font-bold" aria-hidden="true">*</span>
     </label>
 
-    <div class="inline-flex items-center gap-2 flex-wrap">
-      <input
-        v-for="idx in length"
-        :key="idx"
-        :ref="(el) => setInputRef(el, idx - 1)"
-        :type="mask ? 'password' : 'text'"
-        :inputmode="type === 'number' ? 'numeric' : 'text'"
-        maxlength="1"
-        autocomplete="one-time-code"
-        :disabled="disabled"
-        :placeholder="placeholder"
-        :value="digits[idx - 1] || ''"
-        @input="handleInput(idx - 1, $event)"
-        @keydown="handleKeydown(idx - 1, $event)"
-        @paste="handlePaste($event)"
-        @focus="($event.target as HTMLInputElement).select()"
-        class="h-11 w-10 sm:w-11 text-center font-mono text-base font-bold rounded-lg border transition-all focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed text-slate-900 dark:text-white placeholder-slate-300 dark:placeholder-slate-600"
-        :class="[
-          error
-            ? 'border-red-500 dark:border-red-500 focus:ring-red-500/30 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input bg-theme-input focus:ring-theme-primary/35 focus:border-theme-primary'
-        ]"
-      />
+    <div
+      :class="group
+        ? [
+            'inline-flex items-center rounded-lg border transition-all overflow-hidden w-fit max-w-full focus-within:ring-2',
+            error
+              ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500/30 bg-red-50/10 dark:bg-red-950/10'
+              : 'border-theme-input bg-theme-input focus-within:ring-theme-primary/35 focus-within:border-theme-primary',
+            disabled && 'opacity-50 pointer-events-none'
+          ]
+        : 'inline-flex items-center gap-2 flex-wrap'"
+    >
+      <template v-for="idx in length" :key="idx">
+        <input
+          :ref="(el) => setInputRef(el, idx - 1)"
+          :type="mask ? 'password' : 'text'"
+          :inputmode="type === 'number' ? 'numeric' : 'text'"
+          maxlength="1"
+          autocomplete="one-time-code"
+          :disabled="disabled"
+          :placeholder="placeholder"
+          :value="digits[idx - 1] || ''"
+          @input="handleInput(idx - 1, $event)"
+          @keydown="handleKeydown(idx - 1, $event)"
+          @paste="handlePaste($event)"
+          @focus="($event.target as HTMLInputElement).select()"
+          class="h-11 w-10 sm:w-11 text-center font-mono text-base font-bold transition-all focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed text-slate-900 dark:text-white placeholder-slate-300 dark:placeholder-slate-600"
+          :class="group
+            ? 'bg-transparent border-0 rounded-none focus:bg-theme-primary/[0.06]'
+            : [
+                'rounded-lg border focus:ring-2',
+                error
+                  ? 'border-red-500 dark:border-red-500 focus:ring-red-500/30 bg-red-50/10 dark:bg-red-950/10'
+                  : 'border-theme-input bg-theme-input focus:ring-theme-primary/35 focus:border-theme-primary'
+              ]"
+        />
+        <span
+          v-if="group && idx < length"
+          class="w-px h-5 bg-theme-border shrink-0"
+          aria-hidden="true"
+        />
+      </template>
     </div>
 
     <span v-if="typeof error === 'string' && error" class="text-xs text-red-500 dark:text-red-400 font-normal">
@@ -41,6 +59,7 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 interface Props {
   label?: string
@@ -52,6 +71,8 @@ interface Props {
   required?: boolean
   disabled?: boolean
   error?: string | boolean
+  group?: boolean
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -63,7 +84,9 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: '○',
   required: false,
   disabled: false,
-  error: false
+  error: false,
+  group: false,
+  autofocus: false
 })
 
 const emit = defineEmits<{
@@ -72,6 +95,9 @@ const emit = defineEmits<{
 
 const modelValue = defineModel<string>({ default: '' })
 const inputRefs = ref<(HTMLInputElement | null)[]>([])
+const firstInputRef = computed(() => inputRefs.value[0] || null)
+
+useFormAutofocus(firstInputRef, () => props.autofocus)
 
 const setInputRef = (el: any, idx: number) => {
   inputRefs.value[idx] = el as HTMLInputElement | null

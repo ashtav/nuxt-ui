@@ -12,16 +12,29 @@ html.dark {
 }
 
 html.modal-open {
-  overflow-y: scroll !important;
+  overflow-y: hidden !important;
+  overscroll-behavior: none;
 }
 
 html.modal-open body {
-  position: fixed;
-  top: var(--locked-scroll-top, 0);
-  left: 0;
-  right: 0;
-  width: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Desktop: preserve scrollbar width via fixed body to prevent layout shift */
+@media (min-width: 768px) {
+  html.modal-open {
+    overflow-y: scroll !important;
+  }
+
+  html.modal-open body {
+    position: fixed;
+    top: var(--locked-scroll-top, 0);
+    left: 0;
+    right: 0;
+    width: 100%;
+    overflow: hidden;
+  }
 }
 
 /* View Transitions API for circular wave theme switch */
@@ -39,8 +52,8 @@ html.modal-open body {
   z-index: 9999;
 }
 
-
-html, body {
+html,
+body {
   background-color: var(--bg-app);
   touch-action: manipulation;
 }
@@ -60,10 +73,30 @@ textarea,
   touch-action: manipulation;
 }
 
+/* Prevent iOS/mobile auto-zoom when focusing inputs with font-size < 16px */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea,
+  [contenteditable="true"],
+  [contenteditable=""],
+  [contenteditable="plaintext-only"] {
+    font-size: 16px !important;
+  }
+}
+
 /* Globally enforce normal font-weight on Hugeicons (prevent faux-bold) */
 .hgi,
 .hgi-stroke {
   font-weight: normal !important;
+}
+
+/* Enlarge Hugeicons glyph (+3px) globally on mobile without !important */
+@media (max-width: 767px) {
+  .hgi::before,
+  .hgi-stroke::before {
+    font-size: calc(1em + 3px);
+  }
 }
 
 /* Globally disable underline on links and hover */
@@ -248,7 +281,7 @@ html.dark::-webkit-scrollbar-thumb:hover,
     padding-left: 1.5rem !important;
     margin-top: 0.5rem !important;
     margin-bottom: 0.5rem !important;
-    
+
     li {
       list-style-type: disc !important;
       display: list-item !important;

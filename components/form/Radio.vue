@@ -18,7 +18,7 @@
       :class="orientation === 'horizontal' ? 'flex-row flex-wrap items-start py-1.5' : 'flex-col'" role="status"
       aria-label="Loading options">
       <div v-for="item in skeletonItems" :key="item.id" class="inline-flex items-center gap-2.5 py-0.5 select-none">
-        <div class="h-4 w-4 shrink-0 rounded-full bg-slate-200 dark:bg-theme-border/80" />
+        <div class="h-5 w-5 shrink-0 rounded-full bg-slate-200 dark:bg-theme-border/80" />
         <div class="h-3.5 rounded-sm bg-slate-200 dark:bg-theme-border/80" :class="item.width" />
       </div>
     </div>
@@ -83,11 +83,11 @@
       <label v-for="option in options" :key="option.value" :for="`${groupId}-${option.value}`"
         class="inline-flex items-start gap-2.5 w-fit self-start text-sm text-slate-900 dark:text-white py-0.5"
         :class="(disabled || option.disabled) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'">
-        <span class="relative inline-flex h-4 w-4 shrink-0 items-center justify-center mt-0.5">
+        <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center mt-[1px]">
           <input :id="`${groupId}-${option.value}`" type="radio" :name="groupId" :value="option.value"
             :checked="modelValue === option.value" :disabled="disabled || option.disabled" :required="required"
             @change="handleChange(option)"
-            class="peer absolute inset-0 h-4 w-4 shrink-0 appearance-none rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-theme-primary/30 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-theme-card disabled:cursor-not-allowed cursor-pointer"
+            class="peer absolute inset-0 h-5 w-5 shrink-0 appearance-none rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-theme-primary/30 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-theme-card disabled:cursor-not-allowed cursor-pointer"
             :style="modelValue === option.value ? { borderColor: 'var(--primary, #2c3e2d)', backgroundColor: 'var(--primary-soft, #eff3ef)' } : undefined"
             :class="[
               modelValue === option.value
@@ -95,7 +95,7 @@
                 : 'border border-slate-300 dark:border-slate-600 bg-white dark:bg-theme-app hover:border-slate-400 dark:hover:border-slate-500'
             ]" />
           <span
-            class="pointer-events-none h-2 w-2 rounded-full bg-theme-primary transition-all duration-150"
+            class="pointer-events-none h-2.5 w-2.5 rounded-full bg-theme-primary transition-all duration-150"
             :style="modelValue === option.value ? { backgroundColor: 'var(--primary, #2c3e2d)' } : undefined"
             :class="modelValue === option.value ? 'scale-100 opacity-100' : 'scale-0 opacity-0'" />
         </span>

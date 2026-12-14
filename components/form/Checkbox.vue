@@ -15,11 +15,11 @@
       <span
         class="relative inline-flex shrink-0 items-center justify-center"
         :class="[
-          size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4',
-          (align === 'start' || subtitle) ? 'mt-0.5' : ''
+          size === 'sm' ? 'h-4 w-4' : 'h-5 w-5',
+          (align === 'start' || subtitle) ? 'mt-[1px]' : ''
         ]"
       >
-        <UiLoading v-if="loading" size="sm" variant="emerald" class="!h-3.5 !w-3.5" />
+        <UiLoading v-if="loading" size="sm" variant="emerald" class="!h-4 !w-4" />
         <template v-else>
           <input
             type="checkbox"
@@ -29,9 +29,9 @@
             class="peer sr-only"
           />
           <div
-            class="rounded-[4px] border transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-theme-primary/30"
+            class="rounded-[5px] border transition-all flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-theme-primary/30"
             :class="[
-              size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4',
+              size === 'sm' ? 'h-4 w-4' : 'h-5 w-5',
               Boolean(modelValue)
                 ? 'border-theme-primary bg-theme-primary'
                 : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-theme-app hover:border-slate-400 dark:hover:border-slate-500'
@@ -47,7 +47,7 @@
               stroke-linejoin="round"
               class="pointer-events-none text-white transition-all duration-150"
               :class="[
-                size === 'sm' ? 'h-2.5 w-2.5' : 'h-3 w-3',
+                size === 'sm' ? 'h-3 w-3' : 'h-3.5 w-3.5',
                 Boolean(modelValue) ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
               ]"
             >
@@ -98,7 +98,7 @@
       :class="orientation === 'horizontal' ? 'flex-row flex-wrap items-start py-1.5' : 'flex-col'"
       role="status" aria-label="Loading options">
       <div v-for="item in skeletonItems" :key="item.id" class="inline-flex items-center gap-2.5 py-0.5 select-none">
-        <div class="h-4 w-4 shrink-0 rounded-[4px] bg-slate-200 dark:bg-theme-border/80" />
+        <div class="h-5 w-5 shrink-0 rounded-[5px] bg-slate-200 dark:bg-theme-border/80" />
         <div class="h-3.5 rounded-sm bg-slate-200 dark:bg-theme-border/80" :class="item.width" />
       </div>
     </div>
@@ -151,13 +151,13 @@
         class="inline-flex items-start gap-2.5 w-fit self-start text-sm text-slate-900 dark:text-white py-0.5"
         :class="(disabled || option.disabled) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'"
         @click="handleGroupLabelClick">
-        <span class="relative inline-flex h-4 w-4 shrink-0 items-center justify-center mt-0.5">
+        <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center mt-[1px]">
           <input :id="`${groupId}-${option.value}`" type="checkbox" :name="groupId" :value="option.value"
             :checked="groupValues.includes(option.value)" :disabled="disabled || option.disabled"
             @change="handleGroupChange(option, $event)"
             class="peer sr-only" />
           <div
-            class="h-4 w-4 rounded-[4px] border transition-all flex items-center justify-center peer-focus:ring-2 peer-focus:ring-theme-primary/30"
+            class="h-5 w-5 rounded-[5px] border transition-all flex items-center justify-center peer-focus:ring-2 peer-focus:ring-theme-primary/30"
             :class="[
               groupValues.includes(option.value)
                 ? 'border-theme-primary bg-theme-primary'
@@ -166,7 +166,7 @@
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-              class="pointer-events-none h-3 w-3 text-white transition-all duration-150"
+              class="pointer-events-none h-3.5 w-3.5 text-white transition-all duration-150"
               :class="[groupValues.includes(option.value) ? 'scale-100 opacity-100' : 'scale-0 opacity-0']">
               <path d="M20 6 9 17l-5-5" />
             </svg>

@@ -12,36 +12,39 @@
       <!-- Trigger area (styled like an input but containing chips and an input field) -->
       <div :id="triggerId" ref="triggerRef" role="combobox" :aria-expanded="open" aria-haspopup="listbox"
         @click="handleTriggerClick"
-        class="flex min-h-[38px] w-full flex-wrap items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-all focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-theme-input cursor-text"
+        class="flex min-h-[44px] sm:min-h-[38px] w-full items-start gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-all focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-theme-input cursor-text"
         :class="[
           error
             ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10'
             : 'border-theme-input focus-within:ring-emerald-500 focus-within:border-emerald-500',
           disabled && 'cursor-not-allowed opacity-50 pointer-events-none'
         ]">
-        
-        <!-- Selected Chips -->
-        <div v-for="val in selectedOptions" :key="val.value"
-          class="inline-flex items-center gap-1 bg-slate-100 dark:bg-theme-card text-slate-800 dark:text-slate-200 pl-2 pr-1 py-0.5 rounded-md text-xs font-medium leading-none border border-theme-border max-w-full">
-          <span class="truncate max-w-[120px] leading-tight">{{ val.label }}</span>
-          <button type="button" :disabled="disabled" @click.stop="removeOption(val.value)"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors focus:outline-none inline-flex items-center justify-center shrink-0 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 block">
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+
+        <!-- Chips + Search Input -->
+        <div class="flex flex-1 min-w-0 flex-wrap items-center gap-1.5">
+          <!-- Selected Chips -->
+          <div v-for="val in selectedOptions" :key="val.value"
+            class="inline-flex items-center gap-1 bg-slate-100 dark:bg-theme-card text-slate-800 dark:text-slate-200 pl-2 pr-1 py-0.5 rounded-md text-xs font-medium leading-none border border-theme-border max-w-full">
+            <span class="truncate max-w-[120px] leading-tight">{{ val.label }}</span>
+            <button type="button" :disabled="disabled" @click.stop="removeOption(val.value)"
+              class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors focus:outline-none inline-flex items-center justify-center shrink-0 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 block">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Search Input -->
+          <input ref="inputRef" v-model="query" type="text" :disabled="disabled"
+            autocomplete="off"
+            :placeholder="modelValue.length === 0 ? placeholder : ''" @input="handleSearchInput"
+            @keydown="handleKeyDown" @focus="openDropdown"
+            class="flex-1 bg-transparent py-0.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none min-w-[60px]" />
         </div>
 
-        <!-- Search Input -->
-        <input ref="inputRef" v-model="query" type="text" :disabled="disabled"
-          autocomplete="off"
-          :placeholder="modelValue.length === 0 ? placeholder : ''" @input="handleSearchInput"
-          @keydown="handleKeyDown" @focus="openDropdown"
-          class="flex-1 bg-transparent py-0.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none min-w-[60px]" />
-
-        <!-- Actions -->
-        <div class="flex items-center gap-1.5 shrink-0 ml-auto pl-1">
+        <!-- Actions (pinned top-right) -->
+        <div class="flex items-center gap-1.5 shrink-0 h-6 pl-1">
           <!-- Loading Spinner -->
           <svg v-if="loading" class="animate-spin h-4 w-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -57,7 +60,7 @@
           <!-- Dropdown Arrow -->
           <svg v-else-if="modelValue.length === 0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-            class="h-4 w-4 text-slate-400 dark:text-slate-500 transition-transform pointer-events-none" :class="open && 'rotate-180'">
+            class="h-[18px] w-[18px] sm:h-4 sm:w-4 text-slate-400 dark:text-slate-500 transition-transform pointer-events-none" :class="open && 'rotate-180'">
             <path d="m6 9 6 6 6-6" />
           </svg>
         </div>
@@ -128,6 +131,7 @@
 import type { CSSProperties } from 'vue'
 import { computed, nextTick, ref, useAttrs, useId, watch, onMounted, onBeforeUnmount } from 'vue'
 import { toast } from 'vue-sonner'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 defineOptions({
   inheritAttrs: false
@@ -158,6 +162,7 @@ interface Props {
   validation?: 'email'
   debounce?: number
   max?: number
+  autofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -176,7 +181,8 @@ const props = withDefaults(defineProps<Props>(), {
   preserveCase: false,
   validation: undefined,
   debounce: 350,
-  max: undefined
+  max: undefined,
+  autofocus: false
 })
 
 const emit = defineEmits<{
@@ -197,6 +203,7 @@ const panelRef = ref<HTMLDivElement | null>(null)
 const open = ref(false)
 const query = ref('')
 const activeIndex = ref(0)
+useFormAutofocus(inputRef, () => props.autofocus)
 
 let searchDebounce: ReturnType<typeof setTimeout> | null = null
 

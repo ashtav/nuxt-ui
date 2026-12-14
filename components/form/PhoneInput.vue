@@ -9,7 +9,7 @@
 
     <!-- Phone input container with integrated country badge prefix -->
     <div ref="rootRef"
-      class="relative flex items-center w-full h-9 border transition-all bg-theme-input focus-within:ring-2"
+      class="relative flex items-center w-full h-11 sm:h-9 border transition-all bg-theme-input focus-within:ring-2"
       :class="[
         rounded || 'rounded-lg',
         error
@@ -20,17 +20,17 @@
       <!-- Country Code Badge Button -->
       <button :id="triggerId" ref="triggerRef" type="button" role="combobox" :aria-expanded="open"
         aria-haspopup="listbox" :disabled="disabled" @click="toggleOpen" @keydown="handleTriggerKeydown"
-        class="flex items-center gap-1.5 px-2 h-7 ml-1 rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-theme-card dark:hover:bg-theme-hover text-slate-800 dark:text-slate-200 border border-theme-border transition-all shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:cursor-not-allowed">
+        class="flex items-center gap-1.5 px-2 h-9 sm:h-7 ml-[3px] rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-theme-card dark:hover:bg-theme-hover text-slate-800 dark:text-slate-200 border border-theme-border transition-all shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:cursor-not-allowed">
         <img v-if="selectedCountryIso && selectedCountryIso !== 'UN'"
           :src="`https://flagcdn.com/w40/${selectedCountryIso.toLowerCase()}.png`" :alt="selectedCountryIso"
           class="w-5 h-3.5 object-cover rounded-[2px] shadow-xs shrink-0 border border-theme-border"
           loading="lazy" />
         <span v-else class="text-xs shrink-0">🌐</span>
-        <span class="font-mono tracking-tight font-bold text-[11px] text-slate-700 dark:text-slate-300">+{{
+        <span class="font-mono tracking-tight font-bold text-sm sm:text-xs text-slate-700 dark:text-slate-300">+{{
           selectedCountryCode }}</span>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round"
-          class="h-3 w-3 text-slate-400 dark:text-slate-500 transition-transform" :class="open && 'rotate-180'">
+          class="h-3.5 w-3.5 sm:h-3 sm:w-3 text-slate-400 dark:text-slate-500 transition-transform" :class="open && 'rotate-180'">
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
@@ -45,7 +45,7 @@
       <button v-if="clearable && localPhoneNumber && !disabled" type="button" @click="clearNumber"
         class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1 mr-2 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-emerald-500 flex items-center justify-center">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+          stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 sm:h-3.5 sm:w-3.5">
           <path d="M18 6 6 18" />
           <path d="m6 6 12 12" />
         </svg>
@@ -62,17 +62,65 @@
       {{ hint }}
     </span>
 
-    <!-- Teleported Country Dropdown Modal/Panel -->
+    <!-- Teleported Country Dropdown / Mobile Bottom Sheet -->
     <Teleport to="body">
-      <Transition enter-active-class="transition ease-out duration-100" enter-from-class="opacity-0 scale-95"
-        enter-to-class="opacity-100 scale-100" leave-active-class="transition ease-in duration-75"
-        leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-        <div v-if="open" ref="panelRef" :style="dropdownStyle"
-          class="overflow-hidden rounded-lg border border-theme-border bg-theme-card shadow-xl z-[9999]">
+      <!-- Mobile Backdrop -->
+      <Transition
+        enter-active-class="transition-opacity duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-opacity duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="open && useMobileSheet"
+          class="fixed inset-0 z-[9990] bg-slate-950/60 dark:bg-black/75"
+          @click="closeDropdown()"
+          @wheel.prevent
+          @touchmove.prevent
+        />
+      </Transition>
+
+      <Transition
+        :enter-active-class="useMobileSheet ? 'transition-transform duration-300 ease-out' : 'transition ease-out duration-100'"
+        :enter-from-class="useMobileSheet ? 'translate-y-full' : 'opacity-0 scale-95'"
+        :enter-to-class="useMobileSheet ? 'translate-y-0' : 'opacity-100 scale-100'"
+        :leave-active-class="useMobileSheet ? 'transition-transform duration-200 ease-in' : 'transition ease-in duration-75'"
+        :leave-from-class="useMobileSheet ? 'translate-y-0' : 'opacity-100 scale-100'"
+        :leave-to-class="useMobileSheet ? 'translate-y-full' : 'opacity-0 scale-95'"
+      >
+        <div
+          v-if="open"
+          ref="panelRef"
+          :style="useMobileSheet ? mobileSheetStyle : dropdownStyle"
+          class="overflow-hidden border border-theme-border bg-theme-card z-[9999] flex flex-col"
+          :class="useMobileSheet
+            ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl'
+            : 'rounded-lg shadow-xl'"
+        >
+          <!-- Mobile Bottom Sheet Header -->
+          <div v-if="useMobileSheet" class="flex items-center justify-between gap-2 px-4 py-3 border-b border-theme-border shrink-0">
+            <span class="text-sm font-bold text-slate-900 dark:text-white truncate">
+              Select Country
+            </span>
+            <button
+              type="button"
+              aria-label="Close country selector"
+              class="w-8 h-8 rounded-full bg-slate-100 dark:bg-theme-input flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+              @click="closeDropdown()"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
 
           <!-- Search input header -->
           <div
-            class="flex items-center gap-2 border-b border-theme-border px-3 py-1 bg-slate-50/50 dark:bg-theme-card">
+            class="flex items-center gap-2 border-b border-theme-border bg-slate-50/50 dark:bg-theme-card shrink-0"
+            :class="useMobileSheet ? 'px-4 py-1' : 'px-3 py-1'"
+          >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
               class="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500">
@@ -81,15 +129,21 @@
             </svg>
             <input ref="searchRef" v-model="searchQuery" type="text" :placeholder="searchPlaceholder"
               @keydown="handleSearchKeydown"
-              class="flex h-9 w-full bg-transparent py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none" />
+              class="flex w-full bg-transparent text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
+              :class="useMobileSheet ? 'h-11 py-2.5 text-base' : 'h-9 py-2 text-xs'" />
             <span v-if="searchQuery" @click="searchQuery = ''"
-              class="text-[10px] text-slate-400 hover:text-slate-600 cursor-pointer">
+              class="text-xs sm:text-[10px] text-slate-400 hover:text-slate-600 cursor-pointer shrink-0">
               Clear
             </span>
           </div>
 
           <!-- Country List -->
-          <ul role="listbox" ref="listRef" class="max-h-64 overflow-y-auto p-1 text-xs">
+          <ul
+            role="listbox"
+            ref="listRef"
+            class="overflow-y-auto p-1.5 sm:p-1"
+            :class="useMobileSheet ? 'flex-1 min-h-0 text-sm' : 'max-h-64 text-xs'"
+          >
             <li v-if="filteredCountries.length === 0"
               class="px-3 py-4 text-xs text-slate-500 dark:text-slate-400 text-center space-y-2">
               <p>No country found for "{{ searchQuery }}"</p>
@@ -102,8 +156,9 @@
             <li v-for="(country, index) in filteredCountries" :key="country.iso + '-' + country.code" role="option"
               :aria-selected="country.code === selectedCountryCode && country.iso === selectedCountryIso"
               @click="selectCountry(country)" @mouseenter="activeIndex = index"
-              class="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 select-none text-slate-900 dark:text-white cursor-pointer transition-colors"
+              class="flex items-center justify-between gap-2 rounded-lg select-none text-slate-900 dark:text-white cursor-pointer transition-colors"
               :class="[
+                useMobileSheet ? 'px-3 py-3' : 'px-2.5 py-2',
                 index === activeIndex ? 'bg-slate-100 dark:bg-theme-hover' : '',
                 country.code === selectedCountryCode && country.iso === selectedCountryIso ? 'font-semibold text-emerald-600 dark:text-emerald-400' : ''
               ]">
@@ -113,15 +168,15 @@
                   class="w-5 h-3.5 object-cover rounded-[2px] shadow-xs shrink-0 border border-theme-border"
                   loading="lazy" />
                 <span class="truncate">{{ country.name }}</span>
-                <span class="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-mono shrink-0">({{
+                <span class="text-[11px] sm:text-[10px] text-slate-400 dark:text-slate-500 uppercase font-mono shrink-0">({{
                   country.iso }})</span>
               </div>
 
               <div class="flex items-center gap-2 shrink-0">
-                <span class="font-mono text-slate-500 dark:text-slate-400 text-[11px]">+{{ country.code }}</span>
+                <span class="font-mono text-slate-500 dark:text-slate-400" :class="useMobileSheet ? 'text-xs' : 'text-[11px]'">+{{ country.code }}</span>
                 <!-- Check icon -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0"
                   :class="country.code === selectedCountryCode && country.iso === selectedCountryIso ? 'text-emerald-600 dark:text-emerald-400' : 'text-transparent'">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
@@ -131,7 +186,7 @@
 
           <!-- Footer Count / Hint Notice -->
           <div v-if="totalMatches > filteredCountries.length || !searchQuery.trim()"
-            class="px-3 py-1.5 text-[11px] text-center border-t border-theme-border bg-slate-50/70 dark:bg-theme-card text-slate-400 dark:text-slate-500 select-none">
+            class="px-3 py-2 sm:py-1.5 text-[11px] text-center border-t border-theme-border bg-slate-50/70 dark:bg-theme-card text-slate-400 dark:text-slate-500 select-none shrink-0">
             <span v-if="!searchQuery.trim()">Showing popular countries. Type to search all 240+ countries.</span>
             <span v-else>Showing top {{ filteredCountries.length }} of {{ totalMatches }} countries.</span>
           </div>
@@ -143,6 +198,7 @@
 
 <script setup lang="ts">
 import { computed, ref, nextTick, useId, onMounted, onBeforeUnmount, watch, type CSSProperties } from 'vue'
+import { useFormAutofocus } from '../../composables/useFormAutofocus'
 import { COUNTRY_CODES, type CountryCode } from '../../shared/utils/countries'
 
 interface Props {
@@ -157,6 +213,9 @@ interface Props {
   defaultCountry?: string // e.g. 'ID' or '62' or '+62'
   maxlength?: number
   rounded?: string
+  mobileSheet?: boolean
+  autofocus?: boolean
+  searchAutofocus?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -169,7 +228,10 @@ const props = withDefaults(defineProps<Props>(), {
   clearable: true,
   error: false,
   defaultCountry: 'ID',
-  rounded: 'rounded-lg'
+  rounded: 'rounded-lg',
+  mobileSheet: true,
+  autofocus: false,
+  searchAutofocus: true
 })
 
 // Two-way binding for the full unified phone string (e.g. "+6281234567890")
@@ -193,6 +255,8 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const searchRef = ref<HTMLInputElement | null>(null)
 const panelRef = ref<HTMLDivElement | null>(null)
 const listRef = ref<HTMLUListElement | null>(null)
+
+useFormAutofocus(inputRef, () => props.autofocus)
 
 const open = ref(false)
 const searchQuery = ref('')
@@ -391,7 +455,7 @@ const selectCustomDialCode = () => {
   selectedCountryCode.value = customDialCodeOption.value
   selectedCountryIso.value = 'UN'
   emitUpdate()
-  closeDropdown()
+  closeDropdown(true)
 }
 
 // Filtered country list based on search query with client-side limit
@@ -416,6 +480,54 @@ watch(filteredCountries, () => {
   activeIndex.value = 0
 })
 
+const isMobileViewport = ref(false)
+const useMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
+const keyboardOffset = ref(0)
+const visualViewportHeight = ref(0)
+
+const updateVisualViewport = () => {
+  if (typeof window === 'undefined' || !window.visualViewport) {
+    keyboardOffset.value = 0
+    visualViewportHeight.value = 0
+    return
+  }
+  const vv = window.visualViewport
+  keyboardOffset.value = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)))
+  visualViewportHeight.value = Math.round(vv.height)
+}
+
+const mobileSheetStyle = computed<CSSProperties>(() => ({
+  bottom: `calc(0.75rem + env(safe-area-inset-bottom, 0px) + ${keyboardOffset.value}px)`,
+  maxHeight: keyboardOffset.value > 0 && visualViewportHeight.value > 0
+    ? `${Math.max(220, visualViewportHeight.value - 24)}px`
+    : undefined
+}))
+
+const updateViewportState = () => {
+  if (typeof window !== 'undefined') {
+    isMobileViewport.value = window.innerWidth < 768
+  }
+}
+
+let savedHtmlOverflow: string | null = null
+let savedBodyOverflow: string | null = null
+
+const lockMobileScroll = () => {
+  if (typeof document === 'undefined' || savedBodyOverflow !== null) return
+  savedHtmlOverflow = document.documentElement.style.overflow
+  savedBodyOverflow = document.body.style.overflow
+  document.documentElement.style.overflow = 'hidden'
+  document.body.style.overflow = 'hidden'
+}
+
+const unlockMobileScroll = () => {
+  if (typeof document === 'undefined' || savedBodyOverflow === null) return
+  document.documentElement.style.overflow = savedHtmlOverflow ?? ''
+  document.body.style.overflow = savedBodyOverflow
+  savedHtmlOverflow = null
+  savedBodyOverflow = null
+}
+
 // Dropdown Positioning
 const dropdownStyle = ref<CSSProperties>({
   position: 'absolute',
@@ -426,7 +538,8 @@ const dropdownStyle = ref<CSSProperties>({
 })
 
 const updateDropdownPosition = () => {
-  if (!open.value || !triggerRef.value) return
+  updateViewportState()
+  if (!open.value || !triggerRef.value || useMobileSheet.value) return
 
   const rect = triggerRef.value.getBoundingClientRect()
   const dropdownWidth = Math.max(300, Math.min(340, window.innerWidth - 32))
@@ -461,6 +574,15 @@ const toggleOpen = () => {
 
 const openDropdown = () => {
   if (props.disabled) return
+  updateViewportState()
+  updateVisualViewport()
+  if (useMobileSheet.value && !props.searchAutofocus && typeof document !== 'undefined') {
+    const activeEl = document.activeElement as HTMLElement | null
+    if (activeEl && activeEl !== triggerRef.value && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName)) {
+      activeEl.blur()
+      setTimeout(updateVisualViewport, 50)
+    }
+  }
   open.value = true
   searchQuery.value = ''
   activeIndex.value = Math.max(
@@ -471,20 +593,24 @@ const openDropdown = () => {
   )
   nextTick(() => {
     updateDropdownPosition()
-    searchRef.value?.focus({ preventScroll: true })
+    if (props.searchAutofocus && !useMobileSheet.value) {
+      searchRef.value?.focus({ preventScroll: true })
+    }
   })
 }
 
-const closeDropdown = () => {
+const closeDropdown = (focusInput = false) => {
   open.value = false
-  nextTick(() => inputRef.value?.focus())
+  if (focusInput) {
+    nextTick(() => inputRef.value?.focus())
+  }
 }
 
 const selectCountry = (country: CountryCode) => {
   selectedCountryCode.value = country.code
   selectedCountryIso.value = country.iso
   emitUpdate()
-  closeDropdown()
+  closeDropdown(true)
 }
 
 // Keyboard navigation
@@ -537,6 +663,14 @@ const handleClickOutside = (event: MouseEvent) => {
   }
 }
 
+watch([open, useMobileSheet], ([isOpen, isSheet]) => {
+  if (isOpen && isSheet) {
+    lockMobileScroll()
+  } else {
+    unlockMobileScroll()
+  }
+})
+
 watch(open, (newVal) => {
   if (newVal) {
     window.addEventListener('scroll', updateDropdownPosition, { passive: true })
@@ -548,12 +682,19 @@ watch(open, (newVal) => {
 })
 
 onMounted(() => {
+  updateViewportState()
+  updateVisualViewport()
   document.addEventListener('mousedown', handleClickOutside)
+  window.visualViewport?.addEventListener('resize', updateVisualViewport)
+  window.visualViewport?.addEventListener('scroll', updateVisualViewport)
 })
 
 onBeforeUnmount(() => {
+  unlockMobileScroll()
   document.removeEventListener('mousedown', handleClickOutside)
   window.removeEventListener('scroll', updateDropdownPosition)
   window.removeEventListener('resize', updateDropdownPosition)
+  window.visualViewport?.removeEventListener('resize', updateVisualViewport)
+  window.visualViewport?.removeEventListener('scroll', updateVisualViewport)
 })
 </script>
