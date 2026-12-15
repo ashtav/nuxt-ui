@@ -4,7 +4,9 @@
     <Transition enter-active-class="transition ease-out duration-300" enter-from-class="opacity-0"
       enter-to-class="opacity-100" leave-active-class="transition ease-in duration-300" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
-      <div v-if="open" class="fixed inset-0" :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)', zIndex: backdropZIndex }"
+      <div v-if="open" class="fixed inset-0"
+        :class="fullscreenOnMobile ? 'bg-white dark:bg-theme-card sm:bg-black/70' : 'bg-black/70'"
+        :style="{ zIndex: backdropZIndex }"
         @click="handleBackdropClick" @wheel.prevent @touchmove.prevent />
     </Transition>
 
@@ -18,8 +20,8 @@
         @after-leave="handleAfterLeave">
         <div v-if="open" ref="panelRef" tabindex="-1" role="dialog" aria-modal="true"
           :aria-labelledby="title ? titleId : undefined" :aria-describedby="description ? descId : undefined"
-          class="pointer-events-auto relative z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none"
-          :class="[panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '', isShaking ? 'modal-shake' : '']"
+          class="pointer-events-auto z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none"
+          :class="[fullscreenOnMobile ? 'fixed inset-0 sm:relative sm:inset-auto' : 'relative', panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '', isShaking ? 'modal-shake' : '']"
           v-bind="$attrs">
           <!-- Base Content Layer (Cupertino depth: steps back to the left and dims when stack layer is active) -->
           <div class="flex-1 flex flex-col min-h-0 w-full transition-all duration-300 ease-out origin-left" :class="{
@@ -491,12 +493,12 @@ const wrapperPositionClasses = computed(() => {
 const panelClasses = computed(() => {
   if (props.variant === 'right') {
     if (isExpanded.value) {
-      return 'h-full max-h-dvh sm:max-h-screen rounded-none border-0'
+      return 'h-full max-h-full sm:max-h-screen rounded-none border-0'
     }
     const borderClass = props.fullscreenOnMobile
       ? 'border-0 sm:border-l sm:border-y-0 sm:border-r-0 xl:border border-slate-200 dark:border-theme-border'
       : 'border-l border-y-0 border-r-0 xl:border border-slate-200 dark:border-theme-border'
-    return `h-full max-h-dvh sm:max-h-screen xl:max-h-[calc(100vh-20px)] rounded-none xl:rounded-xl ${borderClass}`
+    return `h-full max-h-full sm:max-h-screen xl:max-h-[calc(100vh-20px)] rounded-none xl:rounded-xl ${borderClass}`
   }
   if (isExpanded.value) {
     return 'h-full max-h-screen rounded-none border-0'
@@ -504,7 +506,7 @@ const panelClasses = computed(() => {
   if (!props.fullscreenOnMobile) {
     return 'h-auto max-h-[85vh] rounded-xl border border-slate-200 dark:border-theme-border'
   }
-  return 'h-full sm:h-auto max-h-dvh sm:max-h-[85vh] rounded-none sm:rounded-xl border-0 sm:border border-slate-200 dark:border-theme-border'
+  return 'h-full sm:h-auto max-h-full sm:max-h-[85vh] rounded-none sm:rounded-xl border-0 sm:border border-slate-200 dark:border-theme-border'
 })
 
 const panelTransition = computed(() => {

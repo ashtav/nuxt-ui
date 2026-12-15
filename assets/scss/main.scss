@@ -12,7 +12,7 @@ html.dark {
 }
 
 html.modal-open {
-  overflow-y: hidden !important;
+  overflow-y: scroll !important;
   overscroll-behavior: none;
 }
 

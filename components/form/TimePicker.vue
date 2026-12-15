@@ -132,7 +132,7 @@
 
               <!-- Wheel Viewport: Desktop 5 rows (160px), Mobile 7 rows (224px) -->
               <div
-                class="relative grid grid-cols-2 divide-x divide-theme-border/60 time-wheel-mask"
+                class="relative grid grid-cols-2 time-wheel-mask"
                 :class="isMobileSheet ? 'h-[224px]' : 'h-[160px]'"
               >
                 <!-- Fixed Center Selection Band -->
@@ -174,7 +174,7 @@
                   ref="minutesContainerRef"
                   @scroll="handleMinuteWheelScroll"
                   @wheel.prevent="handleMinuteMouseWheel"
-                  class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-l border-theme-border/60"
                   :class="isMobileSheet ? 'py-[96px]' : 'py-[64px]'"
                 >
                   <button

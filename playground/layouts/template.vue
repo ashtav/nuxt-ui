@@ -9,7 +9,7 @@
       :class="isMinimized ? 'md:pl-[4.7rem]' : 'md:pl-64'">
       <!-- Top Navbar (Fixed so it stays visible when UiModal locks body scroll) -->
       <header
-        class="fixed top-0 right-0 left-0 z-30 h-16 border-b border-slate-200 dark:border-theme-border bg-white/80 dark:bg-theme-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300"
+        class="fixed top-0 right-0 left-0 z-30 h-16 border-b border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300"
         :class="isMinimized ? 'md:left-[4.7rem]' : 'md:left-64'">
         <div class="flex items-center gap-3 min-w-0 flex-1">
           <!-- Mobile Menu Toggle Button -->

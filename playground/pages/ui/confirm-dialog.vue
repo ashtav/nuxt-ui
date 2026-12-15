@@ -103,7 +103,7 @@ const openAsyncConfirm = () => {
     title: 'Delete Workspace?',
     message: 'This action cannot be undone. All projects and files will be permanently removed.',
     type: 'danger',
-    textConfirm: 'Delete',
+    confirmText: 'Delete',
     onConfirm: async () => {
       await new Promise(resolve => setTimeout(resolve, 1200))
       toast.success('Workspace deleted')
@@ -118,7 +118,7 @@ const openTypeConfirm = () => {
     type: 'danger',
     confirmValue: 'prod-main',
     confirmValuePlaceholder: 'Type prod-main',
-    textConfirm: 'Drop Database',
+    confirmText: 'Drop Database',
     onConfirm: () => {
       toast.error('Database dropped (demo)')
     }
@@ -137,7 +137,7 @@ const openPromptConfirm = () => {
     checkbox: true,
     checkboxLabel: 'Notify applicant via email',
     checkboxDefault: true,
-    textConfirm: 'Submit Rejection',
+    confirmText: 'Submit Rejection',
     onConfirm: (reason, notify) => {
       toast.info(`Rejected: "${reason || 'No reason'}" (Email: ${notify ? 'Yes' : 'No'})`)
     }
@@ -149,13 +149,13 @@ const openAlert = () => {
     title: 'Session Updated',
     message: 'Your workspace permissions have been synchronized successfully.',
     type: 'primary',
-    textConfirm: 'Got it'
+    confirmText: 'Got it'
   })
 }
 
 const exampleCodes = {
   async: `ui.confirm({\n  title: 'Delete Workspace?',\n  message: 'This action cannot be undone.',\n  type: 'danger',\n  onConfirm: async () => {\n    await deleteWorkspace()\n  }\n})`,
-  typeToConfirm: `ui.confirm({\n  title: 'Drop Production Database',\n  confirmValue: 'prod-main',\n  textConfirm: 'Drop Database',\n  onConfirm: () => dropDb()\n})`,
+  typeToConfirm: `ui.confirm({\n  title: 'Drop Production Database',\n  confirmValue: 'prod-main',\n  confirmText: 'Drop Database',\n  onConfirm: () => dropDb()\n})`,
   prompt: `ui.confirm({\n  title: 'Reject Submission',\n  promptInput: true,\n  inputMode: 'textarea',\n  checkbox: true,\n  checkboxLabel: 'Notify applicant via email',\n  onConfirm: (reason, notify) => submitRejection(reason, notify)\n})`,
   alert: `ui.alert({\n  title: 'Session Updated',\n  message: 'Your permissions have been synchronized.',\n  type: 'primary'\n})`
 }

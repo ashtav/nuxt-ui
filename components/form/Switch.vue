@@ -1,8 +1,12 @@
 <template>
-  <div class="inline-flex flex-col gap-1 w-fit self-start justify-self-start">
+  <div
+    class="inline-flex flex-col gap-1 shrink-0"
+    :class="position === 'right' ? 'w-full' : 'w-fit'"
+  >
     <label
-      class="switch-root relative inline-flex items-center gap-2.5 w-fit self-start select-none group"
+      class="switch-root relative inline-flex items-center select-none group"
       :class="[
+        position === 'right' ? 'w-full justify-between gap-6' : 'w-fit self-start gap-2.5',
         (disabled || loading) ? 'pointer-events-none' : 'cursor-pointer',
         disabled ? 'opacity-50' : (loading ? 'opacity-80' : ''),
         isPressed ? 'is-pressed' : ''
@@ -15,6 +19,35 @@
       @touchend="handlePressEnd"
       @touchcancel="handlePressCancel"
     >
+      <!-- Text / Icon Block (rendered before switch when position === 'right') -->
+      <div
+        v-if="position === 'right' && (label || subtitle || icon || $slots.default || $slots.icon)"
+        class="flex items-center gap-3 min-w-0 flex-1"
+      >
+        <slot name="icon">
+          <Icon
+            v-if="icon"
+            :name="icon"
+            class="text-lg text-slate-400 dark:text-slate-500 shrink-0"
+          />
+        </slot>
+        <div class="flex flex-col min-w-0">
+          <span
+            v-if="label || $slots.default"
+            class="select-none leading-snug break-words"
+            :class="subtitle ? 'text-sm font-semibold text-slate-900 dark:text-white' : 'text-xs font-medium text-slate-700 dark:text-slate-300'"
+          >
+            <slot>{{ label }}</slot>
+          </span>
+          <span
+            v-if="subtitle"
+            class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed select-none break-words"
+          >
+            {{ subtitle }}
+          </span>
+        </div>
+      </div>
+
       <div class="relative shrink-0 flex items-center">
         <input
           type="checkbox"
@@ -49,9 +82,34 @@
         </span>
       </div>
     </div>
-      <span v-if="label || $slots.default" class="text-xs font-medium text-slate-700 dark:text-slate-300 select-none">
-        <slot>{{ label }}</slot>
-      </span>
+      <!-- Text / Icon Block (rendered after switch when position === 'left') -->
+      <div
+        v-if="position !== 'right' && (label || subtitle || icon || $slots.default || $slots.icon)"
+        class="flex items-center gap-2.5 min-w-0"
+      >
+        <slot name="icon">
+          <Icon
+            v-if="icon"
+            :name="icon"
+            class="text-base text-slate-400 dark:text-slate-500 shrink-0"
+          />
+        </slot>
+        <div class="flex flex-col min-w-0">
+          <span
+            v-if="label || $slots.default"
+            class="select-none leading-snug break-words"
+            :class="subtitle ? 'text-sm font-semibold text-slate-900 dark:text-white' : 'text-xs font-medium text-slate-700 dark:text-slate-300'"
+          >
+            <slot>{{ label }}</slot>
+          </span>
+          <span
+            v-if="subtitle"
+            class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed select-none break-words"
+          >
+            {{ subtitle }}
+          </span>
+        </div>
+      </div>
     </label>
     <span v-if="typeof error === 'string' && error" class="text-xs text-red-500 dark:text-red-400 font-normal">
       {{ error }}
@@ -66,6 +124,9 @@ interface Props {
   disabled?: boolean
   loading?: boolean
   label?: string
+  subtitle?: string
+  icon?: string
+  position?: 'left' | 'right'
   error?: string | boolean
 }
 
@@ -73,6 +134,9 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   loading: false,
   label: '',
+  subtitle: '',
+  icon: '',
+  position: 'left',
   error: false
 })
 

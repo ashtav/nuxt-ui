@@ -58,6 +58,34 @@ export function useTheme() {
     localStorage.setItem('theme-primary', key)
   }
 
+  const applyThemeColorMeta = (dark: boolean) => {
+    if (!import.meta.client) return
+    const html = document.documentElement
+    html.style.colorScheme = dark ? 'dark' : 'light'
+
+    // Force style recalc so CSS custom properties reflect the new .dark class immediately
+    void html.offsetHeight
+    const computedBg = getComputedStyle(html).getPropertyValue('--bg-card').trim()
+    const color = computedBg || (dark ? '#22252e' : '#ffffff')
+
+    // Remove any media-qualified theme-color tags (e.g. prefers-color-scheme defaults) so manual toggle always wins
+    document.querySelectorAll('meta[name="theme-color"][media]').forEach((el) => el.remove())
+
+    // Update a single persistent <meta name="theme-color"> synchronously (no blank frame)
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.name = 'theme-color'
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', color)
+  }
+
+  const syncThemeColorMeta = (dark: boolean) => {
+    if (!import.meta.client) return
+    applyThemeColorMeta(dark)
+  }
+
   const setTheme = (dark: boolean, saveBackend = false) => {
     if (!import.meta.client) return
     isDark.value = dark
@@ -69,6 +97,7 @@ export function useTheme() {
       html.classList.remove('dark')
       localStorage.setItem('theme', 'light')
     }
+    syncThemeColorMeta(dark)
 
     if (saveBackend) {
       try {
@@ -109,6 +138,7 @@ export function useTheme() {
       isDark.value = false
       html.classList.remove('dark')
     }
+    syncThemeColorMeta(shouldBeDark)
 
     const activeRadius = localStorage.getItem('theme-radius') || defaults.radius || '0.55rem'
     radius.value = activeRadius

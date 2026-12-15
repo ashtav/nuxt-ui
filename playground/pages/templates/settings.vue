@@ -32,21 +32,14 @@
               {{ group.title }}
             </p>
             <div class="flex flex-col gap-1">
-              <button
-                v-for="item in group.items"
-                :key="item.value"
-                type="button"
+              <button v-for="item in group.items" :key="item.value" type="button"
                 class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer text-left"
                 :class="activeSection === item.value
                   ? 'bg-slate-200/70 dark:bg-theme-card text-slate-900 dark:text-white font-semibold'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-theme-hover/50'"
-                @click="activeSection = item.value"
-              >
-                <Icon
-                  :name="item.icon"
-                  class="text-base shrink-0"
-                  :class="activeSection === item.value ? 'text-emerald-500' : 'text-slate-400'"
-                />
+                @click="activeSection = item.value">
+                <Icon :name="item.icon" class="text-base shrink-0"
+                  :class="activeSection === item.value ? 'text-emerald-500' : 'text-slate-400'" />
                 <span>{{ item.label }}</span>
               </button>
             </div>
@@ -66,9 +59,12 @@
                 </p>
               </div>
               <div class="lg:col-span-8 space-y-4">
-                <FormInput v-model="settings.workspaceName" label="Workspace name" required @update:model-value="isDirty = true" />
-                <FormInput v-model="settings.workspaceSlug" label="Workspace URL" prefix="app.company.id/" formatters="lower" @update:model-value="isDirty = true" />
-                <FormInput v-model="settings.supportEmail" label="Billing & support email" type="email" @update:model-value="isDirty = true" />
+                <FormInput v-model="settings.workspaceName" label="Workspace name" required
+                  @update:model-value="isDirty = true" />
+                <FormInput v-model="settings.workspaceSlug" label="Workspace URL" prefix="app.company.id/"
+                  formatters="lower" @update:model-value="isDirty = true" />
+                <FormInput v-model="settings.supportEmail" label="Billing & support email" type="email"
+                  @update:model-value="isDirty = true" />
               </div>
             </div>
 
@@ -81,8 +77,10 @@
                 </p>
               </div>
               <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormSelect v-model="settings.currency" label="Default currency" :options="currencyOptions" @update:model-value="isDirty = true" />
-                <FormSelect v-model="settings.timezone" label="Timezone" :options="timezoneOptions" @update:model-value="isDirty = true" />
+                <FormSelect v-model="settings.currency" label="Default currency" :options="currencyOptions"
+                  @update:model-value="isDirty = true" />
+                <FormSelect v-model="settings.timezone" label="Timezone" :options="timezoneOptions"
+                  @update:model-value="isDirty = true" />
               </div>
             </div>
 
@@ -113,12 +111,10 @@
                 </p>
               </div>
               <div class="lg:col-span-8 grid grid-cols-2 gap-3">
-                <button
-                  type="button"
+                <button type="button"
                   class="p-3.5 rounded-xl border text-left transition-all cursor-pointer space-y-2.5"
                   :class="!isDark ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-white dark:bg-theme-card' : 'border-theme-border bg-white dark:bg-theme-card hover:border-slate-400'"
-                  @click="setTheme(false)"
-                >
+                  @click="setTheme(false)">
                   <div class="h-14 rounded-lg bg-slate-100 border border-slate-200 p-2 flex flex-col justify-between">
                     <div class="w-12 h-2 rounded bg-slate-300" />
                     <div class="w-20 h-2 rounded bg-emerald-500/70" />
@@ -129,12 +125,10 @@
                   </div>
                 </button>
 
-                <button
-                  type="button"
+                <button type="button"
                   class="p-3.5 rounded-xl border text-left transition-all cursor-pointer space-y-2.5"
                   :class="isDark ? 'border-emerald-500 ring-2 ring-emerald-500/20 bg-white dark:bg-theme-card' : 'border-theme-border bg-white dark:bg-theme-card hover:border-slate-400'"
-                  @click="setTheme(true)"
-                >
+                  @click="setTheme(true)">
                   <div class="h-14 rounded-lg bg-[#161922] border border-slate-700 p-2 flex flex-col justify-between">
                     <div class="w-12 h-2 rounded bg-slate-600" />
                     <div class="w-20 h-2 rounded bg-emerald-500" />
@@ -156,18 +150,11 @@
                 </p>
               </div>
               <div class="lg:col-span-8 flex flex-wrap items-center gap-2.5">
-                <button
-                  v-for="preset in colorPresets"
-                  :key="preset.key"
-                  type="button"
-                  :title="preset.label"
+                <button v-for="preset in colorPresets" :key="preset.key" type="button" :title="preset.label"
                   class="w-8 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer"
-                  :style="{ backgroundColor: preset.primary }"
-                  :class="primaryColor === preset.key
+                  :style="{ backgroundColor: preset.primary }" :class="primaryColor === preset.key
                     ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-theme-app scale-105'
-                    : 'opacity-85 hover:opacity-100 hover:scale-105'"
-                  @click="setPrimaryColor(preset.key)"
-                >
+                    : 'opacity-85 hover:opacity-100 hover:scale-105'" @click="setPrimaryColor(preset.key)">
                   <Icon v-if="primaryColor === preset.key" name="tick-02" class="text-xs text-white" />
                 </button>
               </div>
@@ -183,13 +170,8 @@
               </div>
               <div class="lg:col-span-8 max-w-xs">
                 <UiButtonGroup block>
-                  <UiButton
-                    v-for="r in radiusPresets"
-                    :key="r.value"
-                    size="xs"
-                    :variant="radius === r.value ? 'primary' : 'outline'"
-                    @click="setRadius(r.value)"
-                  >
+                  <UiButton v-for="r in radiusPresets" :key="r.value" size="xs"
+                    :variant="radius === r.value ? 'primary' : 'outline'" @click="setRadius(r.value)">
                     {{ r.label }}
                   </UiButton>
                 </UiButtonGroup>
@@ -241,7 +223,8 @@
                 </p>
               </div>
               <div class="lg:col-span-8 divide-y divide-theme-border">
-                <div v-for="s in sessions" :key="s.id" class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                <div v-for="s in sessions" :key="s.id"
+                  class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
                     <Icon :name="s.icon" class="text-lg text-slate-400 shrink-0" />
                     <div class="min-w-0">
@@ -262,12 +245,9 @@
 
           <!-- 4. NOTIFICATIONS -->
           <div v-else-if="activeSection === 'notifications'" class="divide-y divide-theme-border">
-            <div v-for="pref in notifications" :key="pref.key" class="py-5 first:pt-0 flex items-center justify-between gap-6">
-              <div>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ pref.title }}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ pref.desc }}</p>
-              </div>
-              <FormSwitch v-model="pref.enabled" size="sm" @update:model-value="isDirty = true" />
+            <div v-for="pref in notifications" :key="pref.key" class="py-5 first:pt-0">
+              <FormSwitch v-model="pref.enabled" :label="pref.title" :subtitle="pref.desc" position="right"
+                @update:model-value="isDirty = true" />
             </div>
 
             <div class="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -322,20 +302,16 @@
     <UiModal v-model:open="createKeyModalOpen" title="Create API Key" size="sm">
       <div class="space-y-4">
         <FormInput v-model="newKey.name" label="Key Name" placeholder="e.g. Production CI Deploy" required />
-        <FormSelect
-          v-model="newKey.scope"
-          label="Permission Scope"
-          :options="[
-            { label: 'Read Only', value: 'Read Only' },
-            { label: 'Read & Write', value: 'Read & Write' },
-            { label: 'Full Admin', value: 'Full Admin' }
-          ]"
-        />
+        <FormSelect v-model="newKey.scope" label="Permission Scope" :options="[
+          { label: 'Read Only', value: 'Read Only' },
+          { label: 'Read & Write', value: 'Read & Write' },
+          { label: 'Full Admin', value: 'Full Admin' }
+        ]" />
       </div>
       <template #footer>
         <div class="flex justify-end gap-2">
-          <UiButton variant="outline" size="sm" @click="createKeyModalOpen = false">Cancel</UiButton>
-          <UiButton variant="primary" size="sm" icon="add-01" @click="createApiKey">Generate Key</UiButton>
+          <UiButton variant="outline" @click="createKeyModalOpen = false">Cancel</UiButton>
+          <UiButton variant="primary" icon="add-01" @click="createApiKey">Generate Key</UiButton>
         </div>
       </template>
     </UiModal>
@@ -450,7 +426,7 @@ const confirmDeleteWorkspace = async () => {
     title: 'Delete Workspace',
     message: `Permanently delete "${settings.value.workspaceName}" and all data? This action cannot be undone.`,
     confirmText: 'Delete Forever',
-    variant: 'danger'
+    type: 'danger'
   })
   if (ok) toast.error('Workspace deletion requested (demo)')
 }
@@ -475,8 +451,7 @@ const revokeSession = async (s: { id: number; device: string }) => {
   const ok = await ui.confirm({
     title: 'Revoke Session',
     message: `Sign out "${s.device}" immediately?`,
-    confirmText: 'Revoke',
-    variant: 'danger'
+    textConfirm: 'Revoke',
   })
   if (!ok) return
   sessions.value = sessions.value.filter(i => i.id !== s.id)
@@ -485,9 +460,9 @@ const revokeSession = async (s: { id: number; device: string }) => {
 
 // Notifications
 const notifications = ref([
-  { key: 'security', title: 'Security & login alerts', desc: 'Immediate email when a new device signs in.', enabled: true },
-  { key: 'billing', title: 'Billing & invoice receipts', desc: 'Send monthly PDF invoices to your billing email.', enabled: true },
-  { key: 'digest', title: 'Weekly workspace digest', desc: 'Summary of team metrics every Monday at 08:00.', enabled: false }
+  { key: 'security', icon: 'shield-key', title: 'Security & login alerts', desc: 'Immediate email when a new device signs in.', enabled: true },
+  { key: 'billing', icon: 'invoice-02', title: 'Billing & invoice receipts', desc: 'Send monthly PDF invoices to your billing email.', enabled: true },
+  { key: 'digest', icon: 'mail-01', title: 'Weekly workspace digest', desc: 'Summary of team metrics every Monday at 08:00.', enabled: false }
 ])
 const quietHours = ref({ from: '22:00', to: '07:00' })
 
@@ -524,11 +499,10 @@ const revokeKey = async (k: { id: number; name: string }) => {
     title: 'Revoke API Key',
     message: `Any integration using "${k.name}" will immediately stop working.`,
     confirmText: 'Revoke Key',
-    variant: 'danger'
+    type: 'danger'
   })
   if (!ok) return
   apiKeys.value = apiKeys.value.filter(item => item.id !== k.id)
   toast.success(`Revoked "${k.name}"`)
 }
 </script>
-

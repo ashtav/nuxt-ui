@@ -5,6 +5,9 @@ export type ConfirmType = 'primary' | 'secondary' | 'success' | 'warning' | 'dan
 export interface ConfirmOptions {
     title?: string
     message?: string
+    cancelText?: string
+    confirmText?: string
+    /** @deprecated Use `cancelText` instead */
     textCancel?: string
     textConfirm?: string
     /** Warna tombol confirm. Default: 'danger' */
@@ -102,8 +105,8 @@ function confirm(options: ConfirmOptions): Promise<boolean> {
     return new Promise((resolve) => {
         confirmState.title = options.title ?? 'Are you sure?'
         confirmState.message = options.message ?? ''
-        confirmState.textCancel = options.textCancel ?? 'Cancel'
-        confirmState.textConfirm = options.textConfirm ?? 'Confirm'
+        confirmState.textCancel = options.cancelText ?? options.textCancel ?? 'Cancel'
+        confirmState.textConfirm = options.confirmText ?? options.textConfirm ?? 'Confirm'
         confirmState.type = options.type ?? 'danger'
         confirmState.confirmValue = options.confirmValue
         confirmState.confirmValueLabel = options.confirmValueLabel
@@ -129,6 +132,8 @@ function confirm(options: ConfirmOptions): Promise<boolean> {
 export interface AlertOptions {
     title?: string
     message?: string
+    confirmText?: string
+    /** @deprecated Use `confirmText` instead */
     textConfirm?: string
     type?: ConfirmType
     onConfirm?: () => void | Promise<void>
@@ -144,7 +149,7 @@ function alert(options: AlertOptions): Promise<boolean> {
         confirmState.title = options.title ?? 'Notification'
         confirmState.message = options.message ?? ''
         confirmState.textCancel = ''
-        confirmState.textConfirm = options.textConfirm ?? 'OK'
+        confirmState.textConfirm = options.confirmText ?? options.textConfirm ?? 'OK'
         confirmState.type = options.type ?? 'primary'
         confirmState.confirmValue = undefined
         confirmState.confirmValueLabel = undefined
@@ -239,6 +244,6 @@ export type { ComboboxOption } from '../components/form/Select.vue'
 export type { DropdownItem } from '../components/ui/DropdownMenu.vue'
 export type { HeaderAction } from '../components/ui/PageHeader.vue'
 export type { ModalAction, ModalTab } from '../components/ui/Modal.vue'
-export type { PillOption } from '../components/form/CheckboxPill.vue'
-export type { RadioPillOption } from '../components/form/RadioPill.vue'
+export type { CheckboxOption, CheckboxOption as PillOption } from '../components/form/Checkbox.vue'
+export type { RadioOption, RadioOption as RadioPillOption } from '../components/form/Radio.vue'
 export type { SliderTick } from '../components/form/Slider.vue'

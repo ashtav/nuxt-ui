@@ -12,7 +12,9 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'en' },
       title: 'Nuxt UI — Component Library & Design System',
       meta: [
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#1e2128', media: '(prefers-color-scheme: dark)' },
         {
           name: 'description',
           content: 'Production-ready Nuxt 3/4 UI Layer built with Vue 3 and Tailwind CSS: forms, modals, enterprise data table, pure-SVG charts, calendar, and theming.'

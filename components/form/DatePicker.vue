@@ -52,33 +52,35 @@
           :leave-active-class="isMobileSheet ? 'transition ease-in duration-200' : 'transition ease-in duration-75'"
           :leave-from-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
           :leave-to-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'">
-          <div v-if="open" ref="popoverRef" @touchstart="handleTouchStart" @touchend="handleTouchEnd"
+          <div v-if="open" ref="popoverRef" @touchstart="handleTouchStart" @touchmove="handleSheetTouchMove" @touchend="handleTouchEnd"
             class="fixed z-[10050] border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card"
             :class="isMobileSheet
-              ? 'inset-x-3 bottom-3 mx-auto max-w-md rounded-2xl shadow-2xl p-4 pb-5'
+              ? 'inset-x-3 bottom-3 mx-auto max-w-md rounded-2xl shadow-2xl p-4 pb-5 overscroll-contain'
               : 'rounded-xl shadow-lg p-2.5'"
             :style="isMobileSheet ? undefined : popoverStyle">
             <!-- Mobile Sheet Handle -->
             <div v-if="isMobileSheet" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
             <!-- Navigation -->
-            <div class="flex items-center justify-between mb-2">
+            <div v-if="!showTimeSelector" class="flex items-center justify-between mb-2">
               <button v-if="!showYearSelector" type="button"
                 @click="effectiveMode === 'month' ? goToPrevYear() : goToPrevMonth()"
                 :disabled="effectiveMode === 'month' ? isPrevYearDisabled : isPrevDisabled"
-                class="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                :class="isMobileSheet ? 'h-9 w-9' : 'h-6 w-6'"
+                class="inline-flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="isMobileSheet ? 'h-5 w-5' : 'h-3.5 w-3.5'">
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </button>
-              <div v-else class="w-6 h-6"></div>
+              <div v-else :class="isMobileSheet ? 'w-9 h-9' : 'w-6 h-6'"></div>
 
               <button type="button" @click="showYearSelector = !showYearSelector"
-                class="text-xs font-semibold text-slate-800 dark:text-slate-100 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors px-2 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1">
+                :class="isMobileSheet ? 'text-sm px-2.5 py-1' : 'text-xs px-2 py-0.5'"
+                class="font-semibold text-slate-800 dark:text-slate-100 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors rounded hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1 cursor-pointer">
                 <span>{{ showYearSelector ? viewYear : (effectiveMode === 'month' ? viewYear : monthLabel) }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 transition-transform"
-                  :class="showYearSelector ? 'rotate-180' : ''">
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"
+                  :class="[isMobileSheet ? 'h-4 w-4' : 'h-3 w-3', showYearSelector ? 'rotate-180' : '']">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
@@ -86,13 +88,14 @@
               <button v-if="!showYearSelector" type="button"
                 @click="effectiveMode === 'month' ? goToNextYear() : goToNextMonth()"
                 :disabled="effectiveMode === 'month' ? isNextYearDisabled : isNextDisabled"
-                class="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+                :class="isMobileSheet ? 'h-9 w-9' : 'h-6 w-6'"
+                class="inline-flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" :class="isMobileSheet ? 'h-5 w-5' : 'h-3.5 w-3.5'">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </button>
-              <div v-else class="w-6 h-6"></div>
+              <div v-else :class="isMobileSheet ? 'w-9 h-9' : 'w-6 h-6'"></div>
             </div>
 
             <!-- Unified Calendar Body (Smooth height transition for month switches & Year/Month selector) -->
@@ -101,12 +104,68 @@
               :style="calendarBodyHeight !== null ? { height: `${calendarBodyHeight}px` } : undefined"
             >
               <div ref="calendarBodyInnerRef">
+                <!-- Lazy Cupertino Time Wheel Selector (mounted only when showTimeSelector is true) -->
+                <div v-if="showTimeSelector" class="bg-transparent overflow-hidden">
+                  <div class="grid grid-cols-2 divide-x divide-theme-border/60 bg-transparent">
+                    <span class="py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Hour</span>
+                    <span class="py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Min</span>
+                  </div>
+                  <div class="relative grid grid-cols-2 time-wheel-mask h-[192px]">
+                    <div class="pointer-events-none absolute inset-x-1.5 top-[80px] h-[32px] rounded-lg bg-emerald-500/12 dark:bg-emerald-500/18 border border-emerald-500/30 z-10" />
+                    <!-- Hours Wheel -->
+                    <div
+                      ref="timeHoursRef"
+                      @scroll="handleTimeWheelHourScroll"
+                      class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-[80px]"
+                    >
+                      <button
+                        v-for="h in 24"
+                        :key="h - 1"
+                        type="button"
+                        @click="selectWheelHour(h - 1)"
+                        class="w-full h-[32px] snap-center flex items-center justify-center font-mono cursor-pointer"
+                        :class="Math.round(hourScrollIndex) === (h - 1)
+                          ? (isMobileSheet ? 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400')
+                          : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400')"
+                      >
+                        <span class="inline-block will-change-transform" :style="getTimeWheelItemStyle(h - 1, hourScrollIndex)">
+                          {{ pad(h - 1) }}
+                        </span>
+                      </button>
+                    </div>
+                    <!-- Minutes Wheel -->
+                    <div
+                      ref="timeMinutesRef"
+                      @scroll="handleTimeWheelMinuteScroll"
+                      class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-[80px] border-l border-theme-border/60"
+                    >
+                      <button
+                        v-for="m in 60"
+                        :key="m - 1"
+                        type="button"
+                        @click="selectWheelMinute(m - 1)"
+                        class="w-full h-[32px] snap-center flex items-center justify-center font-mono cursor-pointer"
+                        :class="Math.round(minuteScrollIndex) === (m - 1)
+                          ? (isMobileSheet ? 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400')
+                          : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400')"
+                      >
+                        <span class="inline-block will-change-transform" :style="getTimeWheelItemStyle(m - 1, minuteScrollIndex)">
+                          {{ pad(m - 1) }}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
                 <!-- Year Selector Grid (Tight Grid Border) -->
-                <div v-if="showYearSelector" ref="yearContainerRef"
+                <div v-else-if="showYearSelector" ref="yearContainerRef"
                   class="relative grid grid-cols-4 gap-px bg-slate-200 dark:bg-theme-border rounded-lg border border-slate-200 dark:border-theme-border overflow-hidden max-h-[190px] overflow-y-auto scrollbar-thin">
                   <button v-for="year in yearsList" :key="year" type="button" :data-active-year="year === viewYear ? 'true' : undefined" @click="selectYear(year)"
-                    class="py-2 text-center text-xs transition-colors font-medium"
-                    :class="year === viewYear ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'">
+                    class="text-center transition-colors font-medium"
+                    :class="[
+                      isMobileSheet ? 'py-3 text-sm' : 'py-2 text-[13px]',
+                      year === viewYear ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
+                    ]">
                     {{ year }}
                   </button>
                 </div>
@@ -155,33 +214,46 @@
               </div>
             </div>
 
-            <!-- Time Picker (Hours / Minutes) -->
+            <!-- Time Picker (Tap to toggle Cupertino wheel; desktop also supports mouse wheel) -->
             <div v-if="props.showTime && !showYearSelector"
-              class="flex items-center justify-between gap-3 px-2.5 py-1.5 bg-slate-50/65 dark:bg-theme-app/50 border-t border-theme-border">
-              <span
-                class="font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5">
+              :class="isMobileSheet ? '-mx-4 px-4' : '-mx-2.5 px-2.5'"
+              class="mt-2 rounded-none border-y border-theme-border flex items-center justify-between gap-3 py-2 bg-slate-50/75 dark:bg-theme-app/60">
+              <button type="button" @click="toggleTimeSelector"
+                class="font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors">
+                <svg v-if="showTimeSelector" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 sm:h-3.5 sm:w-3.5">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+                <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 sm:h-3.5 sm:w-3.5">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
                 </svg>
-                Time
-              </span>
+                <span>{{ showTimeSelector ? 'Back' : 'Time' }}</span>
+              </button>
               <div class="flex items-center gap-1 select-none">
                 <!-- Hours -->
-                <UiTooltip content="Scroll to adjust hours" position="top" teleport>
-                  <div @wheel.prevent="handleHourWheel"
-                    class="flex items-center justify-center w-10 h-7 bg-theme-input border border-theme-input rounded text-xs font-bold text-slate-700 dark:text-slate-200 cursor-ns-resize hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors">
+                <UiTooltip content="Click or scroll to adjust hours" position="top" teleport>
+                  <button type="button" @click="toggleTimeSelector" @wheel.prevent="handleHourWheel"
+                    :class="[
+                      isMobileSheet ? 'w-12 h-9 text-sm' : 'w-10 h-7 text-xs',
+                      showTimeSelector ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400' : 'border-theme-input text-slate-700 dark:text-slate-200'
+                    ]"
+                    class="flex items-center justify-center bg-theme-input border rounded-lg font-mono font-bold cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors">
                     {{ pad(selectedHour) }}
-                  </div>
+                  </button>
                 </UiTooltip>
                 <span class="font-bold text-slate-400 dark:text-slate-600">:</span>
                 <!-- Minutes -->
-                <UiTooltip content="Scroll to adjust minutes" position="top" teleport>
-                  <div @wheel.prevent="handleMinuteWheel"
-                    class="flex items-center justify-center w-10 h-7 bg-theme-input border border-theme-input rounded text-xs font-bold text-slate-700 dark:text-slate-200 cursor-ns-resize hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors">
+                <UiTooltip content="Click or scroll to adjust minutes" position="top" teleport>
+                  <button type="button" @click="toggleTimeSelector" @wheel.prevent="handleMinuteWheel"
+                    :class="[
+                      isMobileSheet ? 'w-12 h-9 text-sm' : 'w-10 h-7 text-xs',
+                      showTimeSelector ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400' : 'border-theme-input text-slate-700 dark:text-slate-200'
+                    ]"
+                    class="flex items-center justify-center bg-theme-input border rounded-lg font-mono font-bold cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors">
                     {{ pad(selectedMinute) }}
-                  </div>
+                  </button>
                 </UiTooltip>
               </div>
             </div>
@@ -314,6 +386,14 @@ const triggerRef = ref<HTMLButtonElement | null>(null)
 const popoverRef = ref<HTMLDivElement | null>(null)
 const open = ref(false)
 const showYearSelector = ref(false)
+const showTimeSelector = ref(false)
+const timeHoursRef = ref<HTMLElement | null>(null)
+const timeMinutesRef = ref<HTMLElement | null>(null)
+const hourScrollIndex = ref(0)
+const minuteScrollIndex = ref(0)
+const TIME_WHEEL_ROW_HEIGHT = 32
+let timeWheelHourTimer: ReturnType<typeof setTimeout> | null = null
+let timeWheelMinuteTimer: ReturnType<typeof setTimeout> | null = null
 const yearContainerRef = ref<HTMLDivElement | null>(null)
 const hoverDate = ref<string | null>(null)
 
@@ -462,6 +542,88 @@ const handleMinuteWheel = (e: WheelEvent) => {
   updateModelWithTime()
 }
 
+const getTimeWheelItemStyle = (idx: number, scrollIdx: number) => {
+  const dist = Math.min(Math.abs(idx - scrollIdx), 3)
+  let scale: number
+  let opacity: number
+  if (dist <= 1) {
+    scale = 1 - 0.16 * dist
+    opacity = 1 - 0.28 * dist
+  } else if (dist <= 2) {
+    const t = dist - 1
+    scale = 0.84 - 0.14 * t
+    opacity = 0.72 - 0.24 * t
+  } else {
+    const t = dist - 2
+    scale = 0.70 - 0.12 * t
+    opacity = 0.48 - 0.20 * t
+  }
+  return {
+    transform: `scale(${scale.toFixed(3)})`,
+    opacity: opacity.toFixed(3),
+  }
+}
+
+const scrollTimeWheelToActive = (smooth = false) => {
+  nextTick(() => {
+    const behavior: ScrollBehavior = smooth ? 'smooth' : 'auto'
+    if (!smooth) {
+      hourScrollIndex.value = selectedHour.value
+      minuteScrollIndex.value = selectedMinute.value
+    }
+    timeHoursRef.value?.scrollTo({ top: selectedHour.value * TIME_WHEEL_ROW_HEIGHT, behavior })
+    timeMinutesRef.value?.scrollTo({ top: selectedMinute.value * TIME_WHEEL_ROW_HEIGHT, behavior })
+  })
+}
+
+const toggleTimeSelector = () => {
+  showTimeSelector.value = !showTimeSelector.value
+  if (showTimeSelector.value) {
+    showYearSelector.value = false
+    scrollTimeWheelToActive(false)
+  }
+}
+
+const handleTimeWheelHourScroll = () => {
+  if (!timeHoursRef.value) return
+  hourScrollIndex.value = timeHoursRef.value.scrollTop / TIME_WHEEL_ROW_HEIGHT
+  if (timeWheelHourTimer) clearTimeout(timeWheelHourTimer)
+  timeWheelHourTimer = setTimeout(() => {
+    if (!timeHoursRef.value) return
+    const idx = Math.max(0, Math.min(23, Math.round(timeHoursRef.value.scrollTop / TIME_WHEEL_ROW_HEIGHT)))
+    if (idx !== selectedHour.value) {
+      selectedHour.value = idx
+      updateModelWithTime()
+    }
+  }, 60)
+}
+
+const handleTimeWheelMinuteScroll = () => {
+  if (!timeMinutesRef.value) return
+  minuteScrollIndex.value = timeMinutesRef.value.scrollTop / TIME_WHEEL_ROW_HEIGHT
+  if (timeWheelMinuteTimer) clearTimeout(timeWheelMinuteTimer)
+  timeWheelMinuteTimer = setTimeout(() => {
+    if (!timeMinutesRef.value) return
+    const idx = Math.max(0, Math.min(59, Math.round(timeMinutesRef.value.scrollTop / TIME_WHEEL_ROW_HEIGHT)))
+    if (idx !== selectedMinute.value) {
+      selectedMinute.value = idx
+      updateModelWithTime()
+    }
+  }, 60)
+}
+
+const selectWheelHour = (h: number) => {
+  selectedHour.value = h
+  updateModelWithTime()
+  timeHoursRef.value?.scrollTo({ top: h * TIME_WHEEL_ROW_HEIGHT, behavior: 'smooth' })
+}
+
+const selectWheelMinute = (m: number) => {
+  selectedMinute.value = m
+  updateModelWithTime()
+  timeMinutesRef.value?.scrollTo({ top: m * TIME_WHEEL_ROW_HEIGHT, behavior: 'smooth' })
+}
+
 const minDate = computed(() => {
   const val = props.minDate !== undefined ? props.minDate : props.min
   return toDate(val) ? startOfDay(toDate(val)!) : null
@@ -593,6 +755,20 @@ const handleTouchStart = (event: TouchEvent) => {
   touchStartY.value = touch.screenY
 }
 
+const handleSheetTouchMove = (event: TouchEvent) => {
+  if (!isMobileSheet.value) return
+  const target = event.target as HTMLElement | null
+  if (
+    target &&
+    (yearContainerRef.value?.contains(target) ||
+      timeHoursRef.value?.contains(target) ||
+      timeMinutesRef.value?.contains(target))
+  ) {
+    return
+  }
+  event.preventDefault()
+}
+
 const handleTouchEnd = (event: TouchEvent) => {
   if (showYearSelector.value) return
   const touch = event.changedTouches[0]
@@ -642,6 +818,7 @@ const yearsList = computed(() => {
 const selectYear = (year: number) => {
   viewYear.value = year
   showYearSelector.value = false
+  showTimeSelector.value = false
 }
 
 watch(showYearSelector, async (val) => {
@@ -665,27 +842,35 @@ const syncCalendarBodyHeight = async () => {
   }
 }
 
-let prevHtmlOverflow: string | null = null
-let prevBodyOverflow: string | null = null
+let lockedByDatePicker = false
+let savedScrollX = 0
+let savedScrollY = 0
 
 const lockMobileScroll = () => {
-  if (!import.meta.client || prevHtmlOverflow !== null) return
-  prevHtmlOverflow = document.documentElement.style.overflow
-  prevBodyOverflow = document.body.style.overflow
-  document.documentElement.style.overflow = 'hidden'
-  document.body.style.overflow = 'hidden'
+  if (!import.meta.client || lockedByDatePicker) return
+  if (document.documentElement.classList.contains('modal-open')) return
+  savedScrollX = window.pageXOffset || document.documentElement.scrollLeft || 0
+  savedScrollY = window.pageYOffset || document.documentElement.scrollTop || 0
+  if (window.innerWidth >= 768) {
+    document.documentElement.style.setProperty('--locked-scroll-top', `-${savedScrollY}px`)
+  }
+  document.documentElement.classList.add('modal-open')
+  lockedByDatePicker = true
 }
 
 const unlockMobileScroll = () => {
-  if (!import.meta.client || prevHtmlOverflow === null) return
-  document.documentElement.style.overflow = prevHtmlOverflow
-  document.body.style.overflow = prevBodyOverflow ?? ''
-  prevHtmlOverflow = null
-  prevBodyOverflow = null
+  if (!import.meta.client || !lockedByDatePicker) return
+  const hadFixedBody = document.documentElement.style.getPropertyValue('--locked-scroll-top') !== ''
+  document.documentElement.classList.remove('modal-open')
+  document.documentElement.style.removeProperty('--locked-scroll-top')
+  lockedByDatePicker = false
+  if (hadFixedBody) {
+    window.scrollTo(savedScrollX, savedScrollY)
+  }
 }
 
 watch(
-  () => [open.value, viewMonth.value, viewYear.value, showYearSelector.value, effectiveMode.value, isMobileSheet.value],
+  () => [open.value, viewMonth.value, viewYear.value, showYearSelector.value, showTimeSelector.value, effectiveMode.value, isMobileSheet.value],
   ([isOpen, , , , , mobileSheet]) => {
     if (isOpen && mobileSheet) {
       lockMobileScroll()
@@ -900,6 +1085,7 @@ const toggleOpen = () => {
 const openDropdown = () => {
   if (props.disabled || props.readonly) return
   showYearSelector.value = false
+  showTimeSelector.value = false
   updatePopoverPosition()
 
   // Normalise visible month and year on open based on value or constraints
@@ -943,6 +1129,7 @@ const openDropdown = () => {
 const closeDropdown = () => {
   open.value = false
   showYearSelector.value = false
+  showTimeSelector.value = false
   hoverDate.value = null
   nextTick(() => triggerRef.value?.focus())
 }
@@ -1047,6 +1234,7 @@ const handleClickOutside = (event: MouseEvent) => {
   if (!inTrigger && !inPopover) {
     open.value = false
     showYearSelector.value = false
+  showTimeSelector.value = false
     hoverDate.value = null
   }
 }
@@ -1067,6 +1255,8 @@ onMounted(() => {
   window.addEventListener('resize', handleResizeUpdate)
 })
 onBeforeUnmount(() => {
+  if (timeWheelHourTimer) clearTimeout(timeWheelHourTimer)
+  if (timeWheelMinuteTimer) clearTimeout(timeWheelMinuteTimer)
   unlockMobileScroll()
   document.removeEventListener('mousedown', handleClickOutside)
   window.removeEventListener('scroll', handleScrollUpdate, true)
@@ -1088,3 +1278,10 @@ defineExpose({
   toggle: toggleOpen
 })
 </script>
+
+<style scoped>
+.time-wheel-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+}
+</style>
