@@ -5,7 +5,7 @@
       enter-to-class="opacity-100" leave-active-class="transition ease-in duration-300" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
       <div v-if="open" class="fixed inset-0"
-        :class="fullscreenOnMobile ? 'bg-white dark:bg-theme-card sm:bg-black/70' : 'bg-black/70'"
+        :class="isMobileFullscreen ? 'bg-white dark:bg-theme-card sm:bg-black/70' : 'bg-black/70'"
         :style="{ zIndex: backdropZIndex }"
         @click="handleBackdropClick" @wheel.prevent @touchmove.prevent />
     </Transition>
@@ -21,16 +21,21 @@
         <div v-if="open" ref="panelRef" tabindex="-1" role="dialog" aria-modal="true"
           :aria-labelledby="title ? titleId : undefined" :aria-describedby="description ? descId : undefined"
           class="pointer-events-auto z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none"
-          :class="[fullscreenOnMobile ? 'fixed inset-0 sm:relative sm:inset-auto' : 'relative', panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '', isShaking ? 'modal-shake' : '']"
+          :class="[isMobileFullscreen ? 'fixed inset-0 sm:relative sm:inset-auto' : 'relative', panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '', isShaking ? 'modal-shake' : '']"
           v-bind="$attrs">
           <!-- Base Content Layer (Cupertino depth: steps back to the left and dims when stack layer is active) -->
           <div class="flex-1 flex flex-col min-h-0 w-full transition-all duration-300 ease-out origin-left" :class="{
             '-translate-x-8 scale-[0.98] opacity-50 pointer-events-none filter brightness-90 transform': !!$slots.stack
           }">
+            <!-- Mobile bottom-sheet grabber pill -->
+            <div v-if="variant === 'bottom' && !isExpanded" class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
+              <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
+
             <!-- Header (Symmetrical Title, Actions, and Controls) -->
             <div v-if="title || description || $slots.header || showCloseButton || visibleActions.length || expandable"
-              class="flex flex-col gap-1 px-4 sm:px-6 pt-5 sm:pt-6 pb-2 shrink-0"
-              :class="fullscreenOnMobile ? 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))] sm:pt-6' : ''">
+              class="flex flex-col gap-1 px-4 sm:px-6 pb-2 shrink-0"
+              :class="isMobileFullscreen ? 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))] sm:pt-6' : variant === 'bottom' && !isExpanded ? 'pt-2 sm:pt-6' : 'pt-5 sm:pt-6'">
               <!-- Row 1: Title (or custom #header slot) + Right Actions -->
               <div v-if="title || $slots.header || showCloseButton || visibleActions.length || expandable"
                 class="flex items-center justify-between gap-3">
@@ -92,10 +97,12 @@
                   </UiTooltip>
                 </template>
 
-                <!-- Expand/Collapse button -->
-                <UiTooltip v-if="expandable" :content="isExpanded ? 'Minimize' : 'Maximize'" position="top">
+                <!-- Expand/Collapse button (hidden on mobile when modal is already fullscreen) -->
+                <UiTooltip v-if="expandable" :content="isExpanded ? 'Minimize' : 'Maximize'" position="top"
+                  :class="isMobileFullscreen ? 'hidden sm:inline-flex' : ''">
                   <button type="button" @click="toggleExpand"
-                    class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                    class="h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                    :class="isMobileFullscreen ? 'hidden sm:inline-flex' : 'inline-flex'">
                     <Icon :name="isExpanded ? 'minimize-screen' : 'maximize-screen'" class="text-[14px]" />
                   </button>
                 </UiTooltip>
@@ -153,13 +160,13 @@
 
             <!-- Body -->
             <div ref="bodyRef"
-              :class="bodyClass || 'px-4 sm:px-6 py-4 overflow-y-auto flex-1 min-h-0 overscroll-contain'">
+              :class="[bodyClass || 'px-4 sm:px-6 py-4 overflow-y-auto flex-1 min-h-0 overscroll-contain', !bodyClass && !$slots.footer && variant === 'bottom' ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
               <slot />
             </div>
 
             <!-- Footer -->
             <div v-if="$slots.footer"
-              :class="[footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', fullscreenOnMobile ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
+              :class="[footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
               <slot name="footer" />
             </div>
           </div>
@@ -184,7 +191,7 @@
                 <div
                   v-if="stackTitle || stackDescription || $slots['stack-header'] || stackShowCloseButton || visibleStackActions.length"
                   class="flex items-start justify-between gap-4 px-4 sm:px-6 pt-5 sm:pt-6 pb-2 shrink-0"
-                  :class="fullscreenOnMobile ? 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))] sm:pt-6' : ''">
+                  :class="isMobileFullscreen ? 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))] sm:pt-6' : ''">
                   <!-- Left: Title & Description (or custom #stack-header slot) -->
                   <div v-if="stackTitle || stackDescription || $slots['stack-header']"
                     class="flex flex-col gap-1 flex-1 min-w-0">
@@ -246,7 +253,7 @@
 
                 <!-- Stack Footer -->
                 <div v-if="$slots['stack-footer']"
-                  :class="[stackFooterClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', fullscreenOnMobile ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
+                  :class="[stackFooterClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
                   <slot name="stack-footer" :close="() => emit('close-stack')" />
                 </div>
               </template>
@@ -307,7 +314,7 @@ interface Props {
   /** Press the Esc key to close the modal */
   closeOnEsc?: boolean
   showCloseButton?: boolean
-  variant?: 'center' | 'right'
+  variant?: 'center' | 'right' | 'bottom'
   actions?: ModalAction[]
   tabs?: ModalTab[]
   backdropZIndex?: number
@@ -471,6 +478,7 @@ const titleId = useId()
 const descId = useId()
 
 const isExpanded = ref(false)
+const isMobileFullscreen = computed(() => props.fullscreenOnMobile && props.variant !== 'bottom')
 
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value
@@ -481,10 +489,13 @@ const wrapperPositionClasses = computed(() => {
   if (props.variant === 'right') {
     return isExpanded.value ? 'flex justify-end p-0' : 'flex justify-end xl:p-[10px]'
   }
+  if (props.variant === 'bottom') {
+    return isExpanded.value ? 'flex items-end justify-center p-0' : 'flex items-end justify-center p-0 sm:p-4'
+  }
   if (isExpanded.value) {
     return 'flex items-center justify-center p-0'
   }
-  if (!props.fullscreenOnMobile) {
+  if (!isMobileFullscreen.value) {
     return 'flex items-center justify-center p-4'
   }
   return 'flex items-center justify-center p-0 sm:p-4'
@@ -495,15 +506,21 @@ const panelClasses = computed(() => {
     if (isExpanded.value) {
       return 'h-full max-h-full sm:max-h-screen rounded-none border-0'
     }
-    const borderClass = props.fullscreenOnMobile
+    const borderClass = isMobileFullscreen.value
       ? 'border-0 sm:border-l sm:border-y-0 sm:border-r-0 xl:border border-slate-200 dark:border-theme-border'
       : 'border-l border-y-0 border-r-0 xl:border border-slate-200 dark:border-theme-border'
     return `h-full max-h-full sm:max-h-screen xl:max-h-[calc(100vh-20px)] rounded-none xl:rounded-xl ${borderClass}`
   }
+  if (props.variant === 'bottom') {
+    if (isExpanded.value) {
+      return 'h-full max-h-screen rounded-none border-0'
+    }
+    return 'h-auto max-h-[85dvh] sm:max-h-[85vh] rounded-t-2xl sm:rounded-xl border-t sm:border border-slate-200 dark:border-theme-border'
+  }
   if (isExpanded.value) {
     return 'h-full max-h-screen rounded-none border-0'
   }
-  if (!props.fullscreenOnMobile) {
+  if (!isMobileFullscreen.value) {
     return 'h-auto max-h-[85vh] rounded-xl border border-slate-200 dark:border-theme-border'
   }
   return 'h-full sm:h-auto max-h-full sm:max-h-[85vh] rounded-none sm:rounded-xl border-0 sm:border border-slate-200 dark:border-theme-border'
@@ -520,6 +537,16 @@ const panelTransition = computed(() => {
       leaveTo: 'translate-x-full'
     }
   }
+  if (props.variant === 'bottom') {
+    return {
+      enterActive: 'transform transition ease-out duration-300',
+      enterFrom: 'translate-y-full',
+      enterTo: 'translate-y-0',
+      leaveActive: 'transform transition ease-in duration-200',
+      leaveFrom: 'translate-y-0',
+      leaveTo: 'translate-y-full'
+    }
+  }
   return {
     enterActive: 'transition ease-out duration-150',
     enterFrom: 'opacity-0 scale-95',
@@ -534,12 +561,13 @@ const sizeClasses = computed(() => {
   if (isExpanded.value) {
     return 'max-w-[100vw] rounded-none'
   }
+  const fullWidthMobile = isMobileFullscreen.value || props.variant === 'bottom'
   const sizeMap: Record<NonNullable<Props['size']>, string> = {
-    sm: props.fullscreenOnMobile ? 'max-w-none sm:max-w-sm' : 'max-w-sm',
-    lg: props.fullscreenOnMobile ? 'max-w-none sm:max-w-2xl' : 'max-w-2xl',
-    xl: props.fullscreenOnMobile ? 'max-w-none sm:max-w-4xl' : 'max-w-4xl',
-    full: props.fullscreenOnMobile ? 'max-w-none sm:max-w-[95vw]' : 'max-w-[95vw]',
-    md: props.fullscreenOnMobile ? 'max-w-none sm:max-w-md' : 'max-w-md'
+    sm: fullWidthMobile ? 'max-w-none sm:max-w-sm' : 'max-w-sm',
+    lg: fullWidthMobile ? 'max-w-none sm:max-w-2xl' : 'max-w-2xl',
+    xl: fullWidthMobile ? 'max-w-none sm:max-w-4xl' : 'max-w-4xl',
+    full: fullWidthMobile ? 'max-w-none sm:max-w-[95vw]' : 'max-w-[95vw]',
+    md: fullWidthMobile ? 'max-w-none sm:max-w-md' : 'max-w-md'
   }
   return sizeMap[props.size || 'md'] || sizeMap.md
 })

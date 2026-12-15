@@ -11,8 +11,9 @@
       </div>
       <p class="text-base text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
         A versatile modal &amp; slide-over drawer component supporting <code
-          class="text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">center</code> and <code
-          class="text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">right</code> variants, 5 sizes, header
+          class="text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">center</code>, <code
+          class="text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">right</code>, and <code
+          class="text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">bottom</code> variants, 5 sizes, header
         tabs with count/pulse badges, header action buttons, expandable fullscreen toggle, and Cupertino slide-in <code
           class="text-xs bg-slate-100 dark:bg-theme-input px-1.5 py-0.5 rounded">#stack</code> depth layers.
       </p>
@@ -33,7 +34,7 @@
             <div
               class="p-6 rounded-xl bg-slate-50 dark:bg-theme-app border border-slate-200/80 dark:border-theme-border flex flex-col items-center justify-center min-h-[160px] gap-3">
               <UiButton variant="primary" icon="modal" @click="playground.open = true">
-                Open {{ playground.variant === 'right' ? 'Right Drawer' : 'Center Modal' }}
+                Open {{ playground.variant === 'right' ? 'Right Drawer' : playground.variant === 'bottom' ? 'Bottom Sheet' : 'Center Modal' }}
               </UiButton>
               <span class="text-xs text-slate-400">
                 Size: <code class="font-mono text-emerald-500">{{ playground.size }}</code> · Variant: <code
@@ -57,7 +58,7 @@
             <FormInput v-model="playground.description" label="Description" />
             <div class="grid grid-cols-2 gap-3">
               <FormSelect v-model="playground.variant" label="Variant"
-                :options="[{ label: 'Center Modal', value: 'center' }, { label: 'Right Drawer', value: 'right' }]" />
+                :options="[{ label: 'Center Modal', value: 'center' }, { label: 'Right Drawer', value: 'right' }, { label: 'Bottom Sheet', value: 'bottom' }]" />
               <FormSelect v-model="playground.size" label="Size" :options="sizeOptions" />
             </div>
             <div class="pt-2 border-t border-slate-100 dark:border-theme-border/60 grid grid-cols-2 gap-3">
@@ -306,7 +307,7 @@ const defaultPlayground = () => ({
   open: false,
   title: 'Edit Project Settings',
   description: 'Update your workspace configuration and save changes.',
-  variant: 'center' as 'center' | 'right',
+  variant: 'center' as 'center' | 'right' | 'bottom',
   size: 'md' as 'sm' | 'md' | 'lg' | 'xl' | 'full',
   expandable: true,
   showCloseButton: true,
@@ -375,7 +376,7 @@ const exampleCodes = {
 const apiProps = [
   { name: 'v-model:open', type: 'boolean', default: 'false', description: 'Controls modal visibility.' },
   { name: 'v-model:activeTab', type: 'string', default: "''", description: 'Active tab ID when tabs prop is provided.' },
-  { name: 'variant', type: "'center' | 'right'", default: "'center'", description: 'Centered dialog or right-side slide-over drawer.' },
+  { name: 'variant', type: "'center' | 'right' | 'bottom'", default: "'center'", description: 'Centered dialog, right-side slide-over drawer, or bottom sheet.' },
   { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl' | 'full'", default: "'md'", description: 'Maximum width of the modal panel.' },
   { name: 'tabs / actions', type: 'ModalTab[] / ModalAction[]', default: '[]', description: 'Header tab bar items and header action buttons (supports dropdown via children/options).' },
   { name: 'expandable / fullscreenOnMobile', type: 'boolean', default: 'false / true', description: 'Enables header expand toggle and automatic mobile fullscreen.' },
