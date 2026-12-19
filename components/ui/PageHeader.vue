@@ -12,7 +12,7 @@
           </span>
         </slot>
       </h1>
-      <p v-if="subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+      <p v-if="subtitle" class="hidden sm:block text-sm text-slate-500 dark:text-slate-400 mt-1">
         <slot name="subtitle">
           {{ subtitle }}
         </slot>

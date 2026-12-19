@@ -59,7 +59,7 @@
       </div>
     </div>
 
-    <div class="space-y-6 sm:space-y-8">
+    <div class="space-y-3.5 sm:space-y-6 lg:space-y-8">
       <slot />
     </div>
   </div>

@@ -1,6 +1,6 @@
 {
   "name": "nuxt-ui",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Universal Nuxt UI Layer with rich form and interface components",
   "type": "module",
   "main": "./nuxt.config.ts",
