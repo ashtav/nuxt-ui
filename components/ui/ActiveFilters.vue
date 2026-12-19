@@ -1,18 +1,18 @@
 <template>
   <div v-if="items.length > 0"
-    class="flex flex-wrap gap-2 items-center bg-theme-app border border-theme-border rounded-xl p-3 shadow-2xs animate-fade-in">
-    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 select-none">Active Filters:</span>
+    class="flex flex-nowrap md:flex-wrap gap-1.5 md:gap-2 items-center overflow-x-auto md:overflow-visible scrollbar-none bg-transparent md:bg-theme-app border-0 md:border border-theme-border rounded-none md:rounded-xl p-0 md:p-3 shadow-none md:shadow-2xs animate-fade-in">
+    <span class="hidden md:inline text-xs font-semibold text-slate-500 dark:text-slate-400 select-none">Active Filters:</span>
 
     <!-- Filter Badges -->
     <span v-for="item in items" :key="item.key"
       :class="[
-        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border capitalize select-none transition-all',
+        'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full md:rounded-lg text-xs font-medium border capitalize select-none transition-all whitespace-nowrap',
         getVariantClasses(item.variant || 'slate')
       ]">
       <span>{{ item.label }}</span>
       <button type="button" @click="emit('clear', item.key)"
         :class="[
-          'transition-colors cursor-pointer flex items-center justify-center p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-theme-hover',
+          'transition-colors cursor-pointer flex items-center justify-center p-0.5 rounded-full md:rounded-md hover:bg-black/5 dark:hover:bg-theme-hover',
           getButtonClasses(item.variant || 'slate')
         ]"
         title="Remove filter">
@@ -20,9 +20,10 @@
       </button>
     </span>
 
-    <!-- Clear All Button -->
+    <!-- Clear All Button (on mobile only shown when 2+ filters active) -->
     <button type="button" @click="emit('clearAll')"
-      class="text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-theme-card hover:bg-theme-hover border border-theme-border px-2.5 py-1 rounded-lg transition-all ml-auto cursor-pointer shadow-2xs select-none">
+      :class="items.length > 1 ? 'inline-flex' : 'hidden md:inline-flex'"
+      class="shrink-0 items-center text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-transparent md:bg-theme-card hover:bg-theme-hover border-0 md:border border-theme-border px-2 md:px-2.5 py-1 rounded-lg transition-all md:ml-auto cursor-pointer md:shadow-2xs select-none whitespace-nowrap">
       Clear All
     </button>
   </div>
