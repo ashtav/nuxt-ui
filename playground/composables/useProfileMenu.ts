@@ -11,7 +11,6 @@ export function useProfileMenu(options: {
   const buildNumber = config.public.buildNumber || 'local'
 
   return computed(() => [
-    { heading: 'John Doe • hello@johndoe.com' },
     { label: 'Profile', icon: 'user', onClick: () => router.push('/templates/profile') },
     { label: 'Theme Settings', icon: 'settings-02', onClick: options.openThemeSettings },
     {},

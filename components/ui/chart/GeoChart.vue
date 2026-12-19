@@ -1,10 +1,13 @@
 <template>
-  <div class="w-full space-y-3 select-none">
+  <div class="w-full space-y-3 select-none" :class="isFullHeight ? 'h-full flex flex-col' : ''">
     <div
       ref="containerRef"
       class="relative w-full overflow-hidden touch-none"
-      :class="canPan ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''"
-      :style="{ height: `${height}px` }"
+      :class="[
+        canPan ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : '',
+        isFullHeight ? 'flex-1 min-h-[260px]' : ''
+      ]"
+      :style="isFullHeight ? undefined : { height: `${numericHeight}px` }"
       @pointerdown="handlePointerDown"
       @pointermove="handlePointerMove"
       @pointerup="handlePointerUp"
@@ -34,13 +37,12 @@
             :d="entry.d"
             :fill="getCountryFill(entry.iso)"
             :fill-opacity="getCountryOpacity(entry.iso)"
-            :stroke="isDarkStroke ? undefined : undefined"
-            class="stroke-white dark:stroke-theme-card transition-all duration-200 cursor-pointer"
+            :style="{ strokeWidth: dynamicStrokeWidth }"
+            class="stroke-white dark:stroke-theme-card transition-colors duration-150 cursor-pointer"
             :class="[
               !getCountryCustomFill(entry.iso) ? 'fill-slate-200 dark:fill-slate-800/90' : '',
               hoveredIso === entry.iso ? 'brightness-90 dark:brightness-110' : ''
             ]"
-            :style="{ strokeWidth: dynamicStrokeWidth }"
             @mouseenter="hoveredIso = entry.iso"
             @click="handleCountryClick(entry.iso, entry.name)"
           />
@@ -82,7 +84,7 @@
             title="Reset zoom"
             aria-label="Reset zoom"
             class="w-6 h-6 rounded flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-theme-hover cursor-pointer transition-colors border-t border-theme-border pt-0.5"
-            @click="resetZoom"
+            @click="resetZoom()"
           >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -166,8 +168,8 @@ const props = withDefaults(defineProps<{
   maxZoom?: number
   /** Primary choropleth accent color */
   color?: string
-  /** SVG container height in pixels */
-  height?: number
+  /** SVG container height in pixels, or 'full' to fill parent flex height */
+  height?: number | 'full'
   valuePrefix?: string
   valueSuffix?: string
   showLegend?: boolean
@@ -197,7 +199,9 @@ const containerRef = ref<HTMLElement | null>(null)
 const svgRef = ref<SVGSVGElement | null>(null)
 const hoveredIso = ref<string | null>(null)
 const pointerPos = ref({ x: 0, y: 0 })
-const isDarkStroke = false
+
+const isFullHeight = computed(() => props.height === 'full')
+const numericHeight = computed(() => (typeof props.height === 'number' ? props.height : 280))
 
 const defaultBox = { x: 0, y: 0, w: WORLD_MAP_WIDTH, h: WORLD_MAP_HEIGHT }
 const baseBox = ref({ ...defaultBox })
@@ -330,10 +334,46 @@ const tooltipStyle = computed(() => {
   }
 })
 
-const setZoom = (nextZoom: number, anchorRatioX = 0.5, anchorRatioY = 0.5) => {
+let zoomAnimFrame: number | null = null
+
+const cancelZoomAnim = () => {
+  if (zoomAnimFrame !== null) {
+    cancelAnimationFrame(zoomAnimFrame)
+    zoomAnimFrame = null
+  }
+}
+
+const animateToZoom = (targetZoom: number, targetPan: { x: number; y: number }, duration = 220) => {
+  cancelZoomAnim()
+  const startZoom = zoomLevel.value
+  const startPan = { ...panOffset.value }
+  const startTime = performance.now()
+
+  const step = (now: number) => {
+    const t = Math.min(1, (now - startTime) / duration)
+    // Cubic ease-out
+    const eased = 1 - Math.pow(1 - t, 3)
+    zoomLevel.value = startZoom + (targetZoom - startZoom) * eased
+    panOffset.value = {
+      x: startPan.x + (targetPan.x - startPan.x) * eased,
+      y: startPan.y + (targetPan.y - startPan.y) * eased
+    }
+    if (t < 1) {
+      zoomAnimFrame = requestAnimationFrame(step)
+    } else {
+      zoomLevel.value = targetZoom
+      panOffset.value = targetPan
+      zoomAnimFrame = null
+    }
+  }
+
+  zoomAnimFrame = requestAnimationFrame(step)
+}
+
+const setZoom = (nextZoom: number, anchorRatioX = 0.5, anchorRatioY = 0.5, smooth = true) => {
   const clampedZoom = Math.min(props.maxZoom, Math.max(1, Number(nextZoom.toFixed(2))))
   const prevZoom = zoomLevel.value
-  if (clampedZoom === prevZoom) return
+  if (Math.abs(clampedZoom - prevZoom) < 0.001) return
 
   const b = baseBox.value
   const prevW = b.w / prevZoom
@@ -344,23 +384,35 @@ const setZoom = (nextZoom: number, anchorRatioX = 0.5, anchorRatioY = 0.5) => {
   const anchorX = panOffset.value.x + prevW * anchorRatioX
   const anchorY = panOffset.value.y + prevH * anchorRatioY
 
-  zoomLevel.value = clampedZoom
-  panOffset.value = clampPan(
+  const nextPan = clampPan(
     anchorX - nextW * anchorRatioX,
     anchorY - nextH * anchorRatioY,
     clampedZoom
   )
+
+  if (smooth && typeof requestAnimationFrame !== 'undefined') {
+    animateToZoom(clampedZoom, nextPan)
+  } else {
+    zoomLevel.value = clampedZoom
+    panOffset.value = nextPan
+  }
 }
 
 const zoomIn = () => setZoom(zoomLevel.value * 1.5)
 const zoomOut = () => setZoom(zoomLevel.value / 1.5)
-const resetZoom = () => {
-  zoomLevel.value = 1
-  panOffset.value = { x: 0, y: 0 }
+const resetZoom = (smooth = true) => {
+  if (smooth && zoomLevel.value !== 1 && typeof requestAnimationFrame !== 'undefined') {
+    animateToZoom(1, { x: 0, y: 0 })
+  } else {
+    cancelZoomAnim()
+    zoomLevel.value = 1
+    panOffset.value = { x: 0, y: 0 }
+  }
 }
 
 const handlePointerDown = (e: PointerEvent) => {
   if (!canPan.value || e.button !== 0) return
+  cancelZoomAnim()
   isDragging.value = true
   didDragMove = false
   dragStart = {
@@ -503,6 +555,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  cancelZoomAnim()
   window.removeEventListener('resize', recomputeViewBox)
 })
 </script>

@@ -2,16 +2,16 @@
   <UiPageContainer>
     <div class="space-y-6 pb-12">
       <!-- Top Page Header -->
-      <UiPageHeader
-        title="Dashboard"
+      <UiPageHeader title="Dashboard"
         subtitle="Overview of sales, user growth, traffic channels, and regional performance."
-        :actions="headerActions"
-      />
+        :actions="headerActions" />
 
       <!-- Row 1: Welcome Banner + Total Users + Active Users -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Welcome Card (6 cols) -->
-        <UiCard class="lg:col-span-6 h-full" hoverable>
+        <UiCard class="lg:col-span-6 h-full"
+          body-class="p-5 h-full bg-gradient-to-br from-white via-blue-50/40 to-blue-100/80 dark:from-theme-card dark:via-theme-card dark:to-blue-950/45"
+          hoverable>
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 h-full">
             <div class="space-y-5 flex-1 min-w-0">
               <div>
@@ -47,44 +47,10 @@
               </div>
             </div>
 
-            <!-- Right Celebration Vector Illustration -->
-            <div class="hidden sm:flex items-center justify-center shrink-0 pr-1">
-              <svg viewBox="0 0 220 170" class="w-44 h-36 select-none" aria-hidden="true">
-                <!-- Soft backdrop blob -->
-                <path
-                  d="M42 96c-12-30 6-66 36-76 34-11 72-8 98 18 24 24 24 66 2 92-24 28-64 34-98 22-22-8-30-34-38-56z"
-                  class="fill-blue-50 dark:fill-blue-950/35"
-                />
-                <!-- Ground line -->
-                <line x1="36" y1="148" x2="188" y2="148" class="stroke-slate-300 dark:stroke-slate-600" stroke-width="2" stroke-linecap="round" />
-                <!-- Confetti accents -->
-                <polygon points="94,16 102,22 92,26" class="fill-blue-500" />
-                <circle cx="116" cy="18" r="2.5" class="fill-slate-700 dark:fill-slate-300" />
-                <path d="M68 42c6-4 10 2 16-2" fill="none" class="stroke-blue-400" stroke-width="1.8" stroke-linecap="round" />
-                <path d="M150 58c4 4-4 8 2 12" fill="none" class="stroke-blue-400" stroke-width="1.8" stroke-linecap="round" />
-                <circle cx="88" cy="70" r="2" class="fill-blue-400" />
-                <!-- Checkmark badge -->
-                <circle cx="114" cy="48" r="16" class="fill-blue-600" />
-                <path d="M107 48.5l4.5 4.5 9.5-9.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-                <!-- Left cheering figure -->
-                <path d="M54 78l11 10 13-11" fill="none" stroke="#f5c6a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="67" cy="72" r="6" fill="#f5c6a5" />
-                <path d="M62 69c2-5 9-5 11 0-3 1-7 1-11 0z" class="fill-slate-800 dark:fill-slate-200" />
-                <path d="M61 82h12l-2 24H63z" class="fill-slate-300 dark:fill-slate-500" />
-                <path d="M63 106l-3 36M71 106l5 22-7 14" fill="none" class="stroke-blue-600" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-                <!-- Right kneeling figure -->
-                <circle cx="122" cy="96" r="6" fill="#f5c6a5" />
-                <path d="M117 93c2-4 8-4 10 0z" class="fill-slate-800 dark:fill-slate-200" />
-                <path d="M114 104h14l4 18h-16z" class="fill-blue-600" />
-                <path d="M114 122l-10 22h16l8-14" fill="none" class="stroke-slate-300 dark:fill-slate-500 stroke-slate-300 dark:stroke-slate-500" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-                <!-- Confetti cannon -->
-                <g transform="rotate(-18 164 114)">
-                  <rect x="150" y="92" width="24" height="36" rx="4" class="fill-slate-700 dark:fill-slate-500" />
-                  <rect x="148" y="88" width="28" height="7" rx="2" class="fill-slate-500 dark:fill-slate-400" />
-                </g>
-                <rect x="166" y="122" width="8" height="24" rx="2" class="fill-slate-400 dark:fill-slate-500" />
-                <circle cx="170" cy="124" r="5" class="fill-blue-600 stroke-white dark:stroke-theme-card" stroke-width="2" />
-              </svg>
+            <!-- Right Achievement Illustration -->
+            <div class="hidden sm:flex items-center justify-end shrink-0">
+              <img :src="achievementImg" alt="Achievement illustration"
+                class="w-48 h-36 md:w-60 md:h-44 object-contain select-none pointer-events-none" loading="lazy" />
             </div>
           </div>
         </UiCard>
@@ -107,8 +73,12 @@
             <div class="pt-2">
               <UiSparklineChart
                 :data="totalUsersSeries"
+                :compare-data="totalUsersCompareSeries"
+                :labels="totalUsersLabels"
+                series-label="Visitors"
+                compare-label="Visitors last month"
                 :height="68"
-                color="#3b82f6"
+                color="#2563eb"
                 :show-end-dot="false"
               />
             </div>
@@ -129,15 +99,8 @@
             </div>
 
             <div class="flex items-center justify-center pt-1">
-              <UiPieChart
-                :data="activeUsersGauge"
-                donut
-                :size="112"
-                :donut-thickness="13"
-                center-label="Active"
-                center-value="58%"
-                :show-legend="false"
-              />
+              <UiPieChart :data="activeUsersGauge" donut :size="112" :donut-thickness="13" center-label="Active"
+                center-value="58%" :show-legend="false" />
             </div>
           </div>
         </UiCard>
@@ -152,7 +115,8 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sales</span>
                 <UiDropdownMenu :options="rangeOptions('sales')" align="right" teleport>
-                  <button type="button" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
+                  <button type="button"
+                    class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
                     <span>{{ selectedRange.sales }}</span>
                     <Icon name="arrow-down-01" class="text-xs" />
                   </button>
@@ -166,7 +130,7 @@
                 <span class="text-slate-500 dark:text-slate-400">Conversion rate</span>
                 <UiBadge color="emerald" size="xs">7% ↑</UiBadge>
               </div>
-              <UiProgress :value="75" size="xs" color="blue" />
+              <UiProgress :value="75" size="xs" color="blue" striped />
             </div>
           </div>
         </UiCard>
@@ -178,7 +142,8 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Revenue</span>
                 <UiDropdownMenu :options="rangeOptions('revenue')" align="right" teleport>
-                  <button type="button" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
+                  <button type="button"
+                    class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
                     <span>{{ selectedRange.revenue }}</span>
                     <Icon name="arrow-down-01" class="text-xs" />
                   </button>
@@ -191,8 +156,11 @@
             </div>
             <UiSparklineChart
               :data="revenueSeries"
+              :labels="kpiLabels"
+              series-label="Revenue"
+              value-prefix="$"
               :height="54"
-              color="#3b82f6"
+              color="#2563eb"
               :show-end-dot="false"
             />
           </div>
@@ -205,7 +173,8 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">New Clients</span>
                 <UiDropdownMenu :options="rangeOptions('clients')" align="right" teleport>
-                  <button type="button" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
+                  <button type="button"
+                    class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
                     <span>{{ selectedRange.clients }}</span>
                     <Icon name="arrow-down-01" class="text-xs" />
                   </button>
@@ -220,8 +189,12 @@
             </div>
             <UiSparklineChart
               :data="clientsSeries"
+              :compare-data="clientsCompareSeries"
+              :labels="kpiLabels"
+              series-label="New clients"
+              compare-label="Last month"
               :height="54"
-              color="#3b82f6"
+              color="#2563eb"
               :fill="false"
               :show-end-dot="false"
             />
@@ -235,7 +208,8 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Subscriptions</span>
                 <UiDropdownMenu :options="rangeOptions('subscriptions')" align="right" teleport>
-                  <button type="button" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
+                  <button type="button"
+                    class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer">
                     <span>{{ selectedRange.subscriptions }}</span>
                     <Icon name="arrow-down-01" class="text-xs" />
                   </button>
@@ -248,13 +222,16 @@
                 <UiBadge color="emerald" size="xs">4% ↑</UiBadge>
               </div>
             </div>
-            <UiSparklineChart
-              :data="subscriptionSeries"
-              :height="54"
-              color="#2563eb"
-              :smooth="false"
-              :show-end-dot="true"
-            />
+            <div class="px-5 pb-3 pt-1">
+              <UiSparklineChart
+                :data="subscriptionSeries"
+                :labels="subscriptionLabels"
+                variant="bar"
+                series-label="Subscriptions"
+                :height="48"
+                color="#2563eb"
+              />
+            </div>
           </div>
         </UiCard>
       </div>
@@ -263,10 +240,8 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
         <UiCard v-for="stat in quickStats" :key="stat.label" hoverable>
           <div class="flex items-center gap-3.5">
-            <div
-              class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white shadow-xs"
-              :class="stat.iconBg"
-            >
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white shadow-xs"
+              :class="stat.iconBg">
               <Icon :name="stat.icon" class="text-xl" />
             </div>
             <div class="min-w-0">
@@ -283,36 +258,17 @@
 
       <!-- Row 4: Traffic Summary & Top Locations -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <UiCard
-          class="lg:col-span-7 h-full"
-          title="Traffic summary"
-          subtitle="Daily channel distribution across Web, Social, and Other sources"
-          hoverable
-        >
-          <UiBarChart
-            :data="trafficData"
-            index="day"
-            :categories="['web', 'social', 'other']"
+        <UiCard class="lg:col-span-7 h-full" title="Traffic summary"
+          subtitle="Daily channel distribution across Web, Social, and Other sources" hoverable>
+          <UiBarChart :data="trafficData" index="day" :categories="['web', 'social', 'other']"
             :category-labels="{ web: 'Web', social: 'Social', other: 'Other' }"
-            :colors="['#2563eb', '#60a5fa', '#22c55e']"
-            stacked
-            y-prefix=""
-          />
+            :colors="['#2563eb', '#60a5fa', '#22c55e']" stacked y-prefix="" />
         </UiCard>
 
-        <UiCard
-          class="lg:col-span-5 h-full"
-          title="Locations"
-          subtitle="Active user distribution by country"
-          hoverable
-        >
-          <UiGeoChart
-            :data="locationMapData"
-            color="#2563eb"
-            value-suffix=" users"
-            :height="270"
-            @select="e => e.value && toast.info(`${e.name}: ${e.value.toLocaleString('id-ID')} users`)"
-          />
+        <UiCard class="lg:col-span-5 h-full" title="Locations" subtitle="Active user distribution by country"
+          body-class="p-4 flex-1 flex flex-col" hoverable>
+          <UiGeoChart :data="locationMapData" color="#2563eb" value-suffix=" users" height="full"
+            @select="e => e.value && toast.info(`${e.name}: ${e.value.toLocaleString('id-ID')} users`)" />
         </UiCard>
       </div>
 
@@ -329,13 +285,9 @@
 
               <!-- Multi-segment Progress Bar -->
               <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-theme-input overflow-hidden flex gap-0.5">
-                <div
-                  v-for="seg in storageSegments"
-                  :key="seg.label"
+                <div v-for="seg in storageSegments" :key="seg.label"
                   class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"
-                  :class="seg.barClass"
-                  :style="{ width: `${(seg.mb / 8000) * 100}%` }"
-                />
+                  :class="seg.barClass" :style="{ width: `${(seg.mb / 8000) * 100}%` }" />
               </div>
 
               <!-- Legend -->
@@ -357,11 +309,8 @@
           <!-- Activity Feed Card -->
           <UiCard no-padding hoverable class="flex-1">
             <div class="max-h-[380px] overflow-y-auto divide-y divide-theme-border">
-              <div
-                v-for="item in activityFeed"
-                :key="item.id"
-                class="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-theme-hover/50 transition-colors"
-              >
+              <div v-for="item in activityFeed" :key="item.id"
+                class="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-theme-hover/50 transition-colors">
                 <div class="flex items-center gap-3 min-w-0">
                   <UiAvatar :name="item.name" :src="item.avatar" size="sm" class="shrink-0" />
                   <div class="min-w-0">
@@ -369,41 +318,26 @@
                       <template v-if="item.prefix">{{ item.prefix }} </template>
                       <strong class="font-semibold text-slate-900 dark:text-white">{{ item.name }}</strong>
                       {{ item.action }}
-                      <strong v-if="item.target" class="font-semibold text-slate-900 dark:text-white">{{ item.target }}</strong>
+                      <strong v-if="item.target" class="font-semibold text-slate-900 dark:text-white">{{ item.target
+                        }}</strong>
                     </p>
                     <span class="text-[11px] text-slate-400 dark:text-slate-500">{{ item.time }}</span>
                   </div>
                 </div>
-                <span
-                  v-if="item.unread"
-                  class="w-2 h-2 rounded-full bg-blue-600 shrink-0"
-                  aria-label="Unread"
-                />
+                <span v-if="item.unread" class="w-2 h-2 rounded-full bg-blue-600 shrink-0" aria-label="Unread" />
               </div>
             </div>
           </UiCard>
         </div>
 
         <!-- Right Column: Development Activity -->
-        <UiCard
-          class="lg:col-span-6 h-full"
-          title="Development activity"
-          no-padding
-          hoverable
-        >
+        <UiCard class="lg:col-span-6 h-full" title="Development activity" no-padding hoverable>
           <div class="flex flex-col h-full">
             <!-- Earning Summary + Mini Ring -->
             <div class="px-5 pt-4 pb-2 flex items-center gap-3.5">
               <div class="w-11 h-11 shrink-0 flex items-center justify-center">
-                <UiPieChart
-                  :data="devProgressRing"
-                  donut
-                  :size="44"
-                  :donut-thickness="5"
-                  center-label=""
-                  center-value="35%"
-                  :show-legend="false"
-                />
+                <UiPieChart :data="devProgressRing" donut :size="44" :donut-thickness="5" center-label=""
+                  center-value="35%" :show-legend="false" />
               </div>
               <div class="min-w-0">
                 <div class="text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -420,6 +354,7 @@
             <div class="pt-1 border-b border-theme-border">
               <UiSparklineChart
                 :data="devActivitySeries"
+                series-label="Commits"
                 :height="110"
                 color="#2563eb"
                 :show-end-dot="false"
@@ -429,7 +364,8 @@
             <!-- Commits Table -->
             <div class="overflow-x-auto flex-1">
               <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50/70 dark:bg-theme-app/60 border-b border-theme-border text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <thead
+                  class="bg-slate-50/70 dark:bg-theme-app/60 border-b border-theme-border text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <tr>
                     <th class="px-5 py-2.5">User</th>
                     <th class="px-3 py-2.5">Commit</th>
@@ -457,36 +393,16 @@
     </div>
 
     <!-- Create New Report Modal -->
-    <UiModal
-      v-model="reportModalOpen"
-      title="Create New Report"
-      subtitle="Configure metrics and timeframe for your exportable dashboard report."
-      size="md"
-      scrollable
-    >
+    <UiModal v-model="reportModalOpen" title="Create New Report"
+      subtitle="Configure metrics and timeframe for your exportable dashboard report." size="md" scrollable>
       <div class="space-y-4">
-        <FormInput
-          v-model="reportForm.title"
-          label="Report Name"
-          placeholder="e.g. Monthly Growth & Traffic Summary"
-          required
-        />
+        <FormInput v-model="reportForm.title" label="Report Name" placeholder="e.g. Monthly Growth & Traffic Summary"
+          required />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormSelect
-            v-model="reportForm.dataset"
-            label="Primary Dataset"
-            :options="datasetOptions"
-          />
-          <FormSelect
-            v-model="reportForm.format"
-            label="Export Format"
-            :options="formatOptions"
-          />
+          <FormSelect v-model="reportForm.dataset" label="Primary Dataset" :options="datasetOptions" />
+          <FormSelect v-model="reportForm.format" label="Export Format" :options="formatOptions" />
         </div>
-        <FormDateRange
-          v-model="reportForm.dateRange"
-          label="Reporting Period"
-        />
+        <FormDateRange v-model="reportForm.dateRange" label="Reporting Period" />
       </div>
 
       <template #footer>
@@ -506,6 +422,9 @@ definePageMeta({
   layout: 'template',
   title: 'Dashboard'
 })
+
+const runtimeConfig = useRuntimeConfig()
+const achievementImg = `${runtimeConfig.app.baseURL.replace(/\/$/, '')}/images/achievement.webp`
 
 const reportModalOpen = ref(false)
 const reportForm = reactive({
@@ -531,10 +450,31 @@ const headerActions: HeaderAction[] = [
   }
 ]
 
-const totalUsersSeries = [32, 36, 35, 42, 40, 48, 55, 51, 59, 66, 62, 74, 71, 78, 82, 76, 84]
-const revenueSeries = [28, 31, 29, 34, 30, 38, 49, 41, 44, 39, 42, 47, 45, 52]
-const clientsSeries = [44, 41, 45, 43, 47, 42, 51, 48, 40, 49, 53, 46, 50, 52]
-const subscriptionSeries = [18, 22, 19, 25, 29, 24, 31, 35, 28, 42, 38, 44, 36, 40]
+const totalUsersLabels = [
+  '12 Jun', '13 Jun', '14 Jun', '15 Jun', '16 Jun', '17 Jun', '18 Jun', '19 Jun', '20 Jun',
+  '21 Jun', '22 Jun', '23 Jun', '24 Jun', '25 Jun', '26 Jun', '27 Jun', '28 Jun'
+]
+const totalUsersSeries = [3200, 3600, 3500, 4200, 4000, 4800, 5500, 5100, 5900, 6600, 6200, 7400, 7100, 8140, 8200, 7600, 8400]
+const totalUsersCompareSeries = [3800, 3400, 3900, 4100, 4500, 4300, 4900, 5400, 5200, 5800, 6400, 6100, 6800, 8261, 7500, 7200, 7900]
+
+const kpiLabels = [
+  '15 Jun', '16 Jun', '17 Jun', '18 Jun', '19 Jun', '20 Jun', '21 Jun',
+  '22 Jun', '23 Jun', '24 Jun', '25 Jun', '26 Jun', '27 Jun', '28 Jun'
+]
+const revenueSeries = [280, 310, 290, 340, 300, 380, 490, 410, 440, 390, 420, 470, 450, 520]
+const clientsSeries = [440, 410, 450, 430, 470, 420, 510, 480, 400, 490, 530, 460, 500, 520]
+const clientsCompareSeries = [420, 430, 410, 460, 440, 450, 470, 490, 450, 460, 480, 490, 470, 495]
+
+const subscriptionLabels = [
+  '05 Jun', '06 Jun', '07 Jun', '08 Jun', '09 Jun', '10 Jun', '11 Jun', '12 Jun', '13 Jun', '14 Jun',
+  '15 Jun', '16 Jun', '17 Jun', '18 Jun', '19 Jun', '20 Jun', '21 Jun', '22 Jun', '23 Jun', '24 Jun',
+  '25 Jun', '26 Jun', '27 Jun', '28 Jun'
+]
+const subscriptionSeries = [
+  110, 145, 95, 130, 120, 90, 155, 115, 125, 140,
+  180, 120, 110, 135, 160, 220, 135, 175, 125, 105,
+  145, 115, 160, 130
+]
 
 const activeUsersGauge = [
   { label: 'Active', value: 58, color: '#2563eb' },
@@ -752,4 +692,3 @@ const submitReport = () => {
   reportForm.title = ''
 }
 </script>
-
