@@ -100,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onActivated, onDeactivated } from 'vue'
+import { computed, ref, inject, watch, onMounted, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import type { PropType } from 'vue'
 
 const isMounted = ref(false)
@@ -152,6 +152,19 @@ const props = defineProps({
 })
 
 const fabActions = computed(() => props.actions.filter(a => a.fab && a.show !== false))
+
+// Notify parent UiPageContainer so it adds extra mobile bottom padding above the FAB
+const registerFab = inject<((active: boolean) => void) | null>('uiPageContainerRegisterFab', null)
+watch(
+  () => fabActions.value.length > 0 && isActive.value,
+  (active) => {
+    registerFab?.(active)
+  },
+  { immediate: true }
+)
+onBeforeUnmount(() => {
+  registerFab?.(false)
+})
 
 const getPaddingClasses = (action: HeaderAction) => {
   const hasIcon = action.icon || action.loading
