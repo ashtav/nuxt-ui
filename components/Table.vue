@@ -475,6 +475,8 @@ const props = withDefaults(
         animated?: boolean
         /** Enables expandable sub-rows (also auto-enabled when #expand slot is provided) */
         expandable?: boolean
+        /** Restricts expandable sub-rows to only one open row at a time (accordion mode) */
+        expandAccordion?: boolean
         /** Enables drag-to-resize on column headers */
         resizable?: boolean
     }>(),
@@ -500,6 +502,7 @@ const props = withDefaults(
         wrapHeader: false,
         animated: false,
         expandable: false,
+        expandAccordion: false,
         resizable: false
     }
 )
@@ -647,6 +650,7 @@ const toggleExpandRow = (item: T, index: number) => {
     if (next.has(key)) {
         next.delete(key)
     } else {
+        if (props.expandAccordion) next.clear()
         next.add(key)
     }
     expandedKeys.value = next
@@ -809,6 +813,28 @@ const clearSelection = () => {
     selectedRows.value = []
     emit('selection-change', [])
 }
+
+let prevSelectionPage = props.currentPage
+let prevSelectionKeys = new Set(props.data.map(d => getItemKey(d) ?? d))
+
+watch(() => [props.data, props.currentPage] as const, ([newData, newPage]) => {
+    const newKeys = new Set(newData.map(d => getItemKey(d) ?? d))
+    if (newPage === prevSelectionPage && selectedRows.value.length > 0) {
+        const removedKeys = new Set<any>()
+        prevSelectionKeys.forEach((k) => {
+            if (!newKeys.has(k)) removedKeys.add(k)
+        })
+        if (removedKeys.size > 0) {
+            const nextSelected = selectedRows.value.filter(item => !removedKeys.has(getItemKey(item) ?? item))
+            if (nextSelected.length !== selectedRows.value.length) {
+                selectedRows.value = nextSelected
+                emit('selection-change', [...nextSelected])
+            }
+        }
+    }
+    prevSelectionPage = newPage
+    prevSelectionKeys = newKeys
+})
 
 defineExpose({
     clearSelection,

@@ -1,12 +1,31 @@
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 const playgroundDir = dirname(fileURLToPath(import.meta.url))
+const rootPkg = JSON.parse(readFileSync(join(playgroundDir, '..', 'package.json'), 'utf-8'))
+
+const getBuildNumber = () => {
+  const now = new Date()
+  const yymmdd = [
+    String(now.getFullYear()).slice(-2),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('')
+  const seq = process.env.GITHUB_RUN_NUMBER || '1'
+  return `${yymmdd}.${seq}`
+}
 
 export default defineNuxtConfig({
   extends: ['..'],
   compatibilityDate: '2025-07-15',
   ssr: false,
+  runtimeConfig: {
+    public: {
+      appVersion: rootPkg.version || '1.0.0',
+      buildNumber: getBuildNumber()
+    }
+  },
   app: {
     head: {
       htmlAttrs: { lang: 'en' },

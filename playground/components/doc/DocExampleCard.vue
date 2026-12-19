@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-2xl border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card overflow-hidden flex flex-col">
+  <div class="rounded-theme-card border border-theme-border bg-white dark:bg-theme-card overflow-hidden flex flex-col">
     <!-- Card Header -->
     <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-3">
       <div class="min-w-0">
@@ -9,27 +9,36 @@
         </p>
       </div>
 
-      <!-- Preview / Code Segmented Toggle -->
+      <!-- Preview / Code Segmented Toggle with smooth sliding pill -->
       <div
         v-if="code"
-        class="shrink-0 inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-theme-input border border-slate-200/80 dark:border-theme-border text-[11px] font-medium"
+        ref="toggleRef"
+        class="relative shrink-0 inline-flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-theme-input border border-theme-border text-[11px] font-medium select-none"
       >
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-md bg-white dark:bg-theme-card shadow-2xs"
+          :class="indicatorReady ? 'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''"
+          :style="indicatorStyle"
+        />
         <button
+          ref="previewBtnRef"
           type="button"
           @click="activeTab = 'preview'"
-          class="px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+          class="relative z-10 px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer"
           :class="activeTab === 'preview'
-            ? 'bg-white dark:bg-theme-card text-slate-900 dark:text-white shadow-2xs'
+            ? 'text-slate-900 dark:text-white'
             : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
         >
           Preview
         </button>
         <button
+          ref="codeBtnRef"
           type="button"
           @click="activeTab = 'code'"
-          class="px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+          class="relative z-10 px-2.5 py-1 rounded-md transition-colors duration-200 cursor-pointer"
           :class="activeTab === 'code'
-            ? 'bg-white dark:bg-theme-card text-slate-900 dark:text-white shadow-2xs'
+            ? 'text-slate-900 dark:text-white'
             : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
         >
           Code
@@ -49,9 +58,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   title: string
   description?: string
   code?: string
@@ -61,5 +70,40 @@ withDefaults(defineProps<{
 })
 
 const activeTab = ref<'preview' | 'code'>('preview')
-</script>
+const previewBtnRef = ref<HTMLButtonElement | null>(null)
+const codeBtnRef = ref<HTMLButtonElement | null>(null)
+const indicatorReady = ref(false)
+const indicatorStyle = ref<Record<string, string>>({
+  opacity: '0',
+  width: '0px',
+  transform: 'translateX(0px)'
+})
 
+const updateIndicator = (animate = true) => {
+  const target = activeTab.value === 'preview' ? previewBtnRef.value : codeBtnRef.value
+  if (!target) return
+  if (!animate) indicatorReady.value = false
+  indicatorStyle.value = {
+    opacity: '1',
+    width: `${target.offsetWidth}px`,
+    transform: `translateX(${target.offsetLeft}px)`
+  }
+  if (!animate) {
+    requestAnimationFrame(() => {
+      indicatorReady.value = true
+    })
+  }
+}
+
+watch(activeTab, () => {
+  nextTick(() => updateIndicator(true))
+})
+
+watch(() => props.code, () => {
+  nextTick(() => updateIndicator(false))
+})
+
+onMounted(() => {
+  nextTick(() => updateIndicator(false))
+})
+</script>

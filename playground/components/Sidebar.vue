@@ -242,55 +242,58 @@ const menuGroups: MenuGroup[] = [
   {
     label: 'Form Components',
     menus: [
-      { label: 'FormInput', icon: 'pencil-edit-02', path: '/form/input' },
-      { label: 'FormSearch', icon: 'search-01', path: '/form/search' },
-      { label: 'FormSelect', icon: 'menu-square', path: '/form/select' },
-      { label: 'FormPhoneInput', icon: 'call', path: '/form/phone-input' },
+      { label: 'FormAudio', icon: 'mic-01', path: '/form/audio' },
+      { label: 'FormCheckbox', icon: 'checkmark-square-02', path: '/form/checkbox' },
+      { label: 'FormChipInput', icon: 'tags', path: '/form/chip-input' },
+      { label: 'FormColorPicker', icon: 'paint-board', path: '/form/color-picker' },
+      { label: 'FormCombobox', icon: 'filter-mail-square', path: '/form/combobox' },
       { label: 'FormDatePicker', icon: 'calendar-03', path: '/form/date-picker' },
       { label: 'FormDateRange', icon: 'calendar-favorite-01', path: '/form/date-range' },
-      { label: 'FormTimePicker', icon: 'clock-01', path: '/form/time-picker' },
-      { label: 'FormTextarea', icon: 'note', path: '/form/textarea' },
-      { label: 'FormRichTextarea', icon: 'quill-write-02', path: '/form/rich-textarea' },
-      { label: 'FormCheckbox', icon: 'checkmark-square-02', path: '/form/checkbox' },
-      { label: 'FormRadio', icon: 'record', path: '/form/radio' },
-      { label: 'FormSwitch', icon: 'toggle-on', path: '/form/switch' },
-      { label: 'FormSlider', icon: 'sliders-horizontal', path: '/form/slider' },
+      { label: 'FormFile', icon: 'attachment', path: '/form/file' },
+      { label: 'FormGroup', icon: 'layers-01', path: '/form/group' },
+      { label: 'FormInput', icon: 'pencil-edit-02', path: '/form/input' },
+      { label: 'FormInputMask', icon: 'text-number-sign', path: '/form/input-mask' },
       { label: 'FormNumber', icon: 'calculate', path: '/form/number' },
       { label: 'FormPassword', icon: 'lock-password', path: '/form/password' },
-      { label: 'FormFile', icon: 'attachment', path: '/form/file' },
-      { label: 'FormAudio', icon: 'mic-01', path: '/form/audio' },
-      { label: 'FormCombobox', icon: 'filter-mail-square', path: '/form/combobox' },
-      { label: 'FormChipInput', icon: 'tags', path: '/form/chip-input' },
+      { label: 'FormPhoneInput', icon: 'call', path: '/form/phone-input' },
       { label: 'FormPinInput', icon: 'security-password', path: '/form/pin-input' },
+      { label: 'FormRadio', icon: 'record', path: '/form/radio' },
       { label: 'FormRating', icon: 'star', path: '/form/rating' },
-      { label: 'FormColorPicker', icon: 'paint-board', path: '/form/color-picker' }
+      { label: 'FormRichTextarea', icon: 'quill-write-02', path: '/form/rich-textarea' },
+      { label: 'FormSearch', icon: 'search-01', path: '/form/search' },
+      { label: 'FormSelect', icon: 'menu-square', path: '/form/select' },
+      { label: 'FormSlider', icon: 'sliders-horizontal', path: '/form/slider' },
+      { label: 'FormSwitch', icon: 'toggle-on', path: '/form/switch' },
+      { label: 'FormTextarea', icon: 'note', path: '/form/textarea' },
+      { label: 'FormTimePicker', icon: 'clock-01', path: '/form/time-picker' }
     ]
   },
   {
     label: 'UI Components',
     menus: [
-      { label: 'UiModal', icon: 'browser', path: '/ui/modal' },
+      { label: 'UiAccordion', icon: 'menu-collapse', path: '/ui/accordion' },
+      { label: 'UiAlert', icon: 'information-circle', path: '/ui/alert' },
+      { label: 'UiAudioPlayer', icon: 'volume-high', path: '/ui/audio-player' },
+      { label: 'UiAvatar', icon: 'user', path: '/ui/avatar' },
+      { label: 'UiBadge', icon: 'tag-01', path: '/ui/badge' },
+      { label: 'UiBreadcrumb', icon: 'arrow-right-01', path: '/ui/breadcrumb' },
       { label: 'UiButton', icon: 'cursor-01', path: '/ui/button' },
       { label: 'UiButtonGroup', icon: 'layout-grid', path: '/ui/button-group' },
-      { label: 'UiTooltip', icon: 'bubble-chat-notification', path: '/ui/tooltip' },
-      { label: 'UiDropdownMenu', icon: 'menu-02', path: '/ui/dropdown-menu' },
-      { label: 'UiConfirmDialog', icon: 'alert-02', path: '/ui/confirm-dialog' },
-      { label: 'UiLoadingOverlay', icon: 'loading-01', path: '/ui/loading-overlay' },
-      { label: 'UiAvatar', icon: 'user', path: '/ui/avatar' },
-      { label: 'UiToaster', icon: 'notification-01', path: '/ui/toaster' },
-      { label: 'UiTabs', icon: 'dashboard-square-01', path: '/ui/tabs' },
-      { label: 'UiCounter', icon: 'chart-increase', path: '/ui/counter' },
-      { label: 'UiAudioPlayer', icon: 'volume-high', path: '/ui/audio-player' },
-      { label: 'UiBadge', icon: 'tag-01', path: '/ui/badge' },
-      { label: 'UiAlert', icon: 'information-circle', path: '/ui/alert' },
-      { label: 'UiSkeleton', icon: 'loading-02', path: '/ui/skeleton' },
-      { label: 'UiEmptyState', icon: 'inbox', path: '/ui/empty-state' },
-      { label: 'UiProgress', icon: 'chart-bar-line', path: '/ui/progress' },
-      { label: 'UiAccordion', icon: 'menu-collapse', path: '/ui/accordion' },
-      { label: 'UiBreadcrumb', icon: 'arrow-right-01', path: '/ui/breadcrumb' },
       { label: 'UiCard', icon: 'credit-card', path: '/ui/card' },
       { label: 'UiCarousel', icon: 'image-02', path: '/ui/carousel' },
-      { label: 'UiImageCropperModal', icon: 'crop', path: '/ui/image-cropper' }
+      { label: 'UiConfirmDialog', icon: 'alert-02', path: '/ui/confirm-dialog' },
+      { label: 'UiCounter', icon: 'chart-increase', path: '/ui/counter' },
+      { label: 'UiDropdownMenu', icon: 'menu-02', path: '/ui/dropdown-menu' },
+      { label: 'UiEmptyState', icon: 'inbox', path: '/ui/empty-state' },
+      { label: 'UiImageCropperModal', icon: 'crop', path: '/ui/image-cropper' },
+      { label: 'UiIntro', icon: 'compass-01', path: '/ui/intro' },
+      { label: 'UiLoadingOverlay', icon: 'loading-01', path: '/ui/loading-overlay' },
+      { label: 'UiModal', icon: 'browser', path: '/ui/modal' },
+      { label: 'UiProgress', icon: 'chart-bar-line', path: '/ui/progress' },
+      { label: 'UiSkeleton', icon: 'loading-02', path: '/ui/skeleton' },
+      { label: 'UiTabs', icon: 'dashboard-square-01', path: '/ui/tabs' },
+      { label: 'UiToaster', icon: 'notification-01', path: '/ui/toaster' },
+      { label: 'UiTooltip', icon: 'bubble-chat-notification', path: '/ui/tooltip' }
     ]
   },
   {
@@ -298,20 +301,21 @@ const menuGroups: MenuGroup[] = [
     menus: [
       { label: 'AreaChart', icon: 'chart-line-data-01', path: '/ui/chart-area' },
       { label: 'BarChart', icon: 'chart-column', path: '/ui/chart-bar' },
+      { label: 'GeoChart', icon: 'globe-02', path: '/ui/chart-geo' },
       { label: 'LineChart', icon: 'chart-increase', path: '/ui/chart-line' },
       { label: 'Pie & Donut', icon: 'pie-chart', path: '/ui/chart-pie' },
-      { label: 'SparklineChart', icon: 'activity-01', path: '/ui/chart-sparkline' },
-      { label: 'RadarChart', icon: 'chart-radar', path: '/ui/chart-radar' }
+      { label: 'RadarChart', icon: 'chart-radar', path: '/ui/chart-radar' },
+      { label: 'SparklineChart', icon: 'activity-01', path: '/ui/chart-sparkline' }
     ]
   },
   {
     label: 'Layout & Blocks',
     menus: [
+      { label: 'UiActiveFilters', icon: 'filter', path: '/ui/active-filters' },
+      { label: 'UiCalendar', icon: 'calendar-03', path: '/ui/calendar' },
       { label: 'UiPageContainer', icon: 'layout-03', path: '/ui/page-container' },
       { label: 'UiPageHeader', icon: 'layout-01', path: '/ui/page-header' },
-      { label: 'UiSearchFilterPanel', icon: 'filter-edit', path: '/ui/search-filter-panel' },
-      { label: 'UiActiveFilters', icon: 'filter', path: '/ui/active-filters' },
-      { label: 'UiCalendar', icon: 'calendar-03', path: '/ui/calendar' }
+      { label: 'UiSearchFilterPanel', icon: 'filter-edit', path: '/ui/search-filter-panel' }
     ]
   },
   {
@@ -327,7 +331,11 @@ const menuGroups: MenuGroup[] = [
   {
     label: 'Templates',
     menus: [
+      { label: 'Dashboard', icon: 'dashboard-square-01', path: '/templates/dashboard' },
       { label: 'Product Management', icon: 'package', path: '/templates/products' },
+      { label: 'User Management', icon: 'user-group', path: '/templates/users' },
+      { label: 'Roles & Permissions', icon: 'security-check', path: '/templates/roles' },
+      { label: 'Activity Logs', icon: 'activity-01', path: '/templates/activity-logs' },
       { label: 'User Profile', icon: 'user', path: '/templates/profile' },
       { label: 'Settings', icon: 'settings-02', path: '/templates/settings' },
       { label: 'Blank Canvas', icon: 'layers-01', path: '/templates/blank' }

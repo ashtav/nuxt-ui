@@ -28,6 +28,7 @@
         <div class="w-full space-y-4">
           <div class="flex flex-wrap gap-4">
             <FormSwitch v-model="rotateXLabels" label="Rotate X Labels (-45°)" size="sm" />
+            <FormSwitch v-model="stacked" label="Stacked Mode" size="sm" />
             <FormSwitch v-model="horizontal" label="Horizontal Mode" size="sm" />
             <FormSwitch v-model="striped" label="Striped Effect" size="sm" />
             <FormSwitch v-model="outline" label="Outline Mode" size="sm" />
@@ -40,6 +41,7 @@
             :category-labels="{ revenue: 'Revenue', expenses: 'Expenses' }"
             y-prefix="Rp "
             :rotate-x-labels="rotateXLabels"
+            :stacked="stacked"
             :horizontal="horizontal"
             :striped="striped"
             :outline="outline"
@@ -68,6 +70,7 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">data</td><td class="px-4 py-3 font-mono text-slate-500">Record&lt;string, any&gt;[]</td><td class="px-4 py-3">Array of grouped bar data items.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">index / categories</td><td class="px-4 py-3 font-mono text-slate-500">string / string[]</td><td class="px-4 py-3">X-axis label key and series keys to compare side-by-side.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">colors / categoryLabels</td><td class="px-4 py-3 font-mono text-slate-500">string[] / Record&lt;string, string&gt;</td><td class="px-4 py-3">Bar colors and human-readable tooltip/legend labels per series.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">stacked</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Stacks series vertically within each column with cumulative Y-axis scaling and total tooltip.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">horizontal</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Renders bars horizontally instead of vertically.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">outline / striped / animate</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false / false / true)</td><td class="px-4 py-3">Renders soft-tinted outlined bars, diagonal stripes (combinable as outline + striped), and mount entrance animation.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">rotateXLabels</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">Rotates X-axis labels by -45° for long category names.</td></tr>
@@ -90,6 +93,7 @@ import { toast } from 'vue-sonner'
 definePageMeta({ title: 'BarChart Showcase' })
 
 const rotateXLabels = ref(false)
+const stacked = ref(false)
 const horizontal = ref(false)
 const striped = ref(false)
 const outline = ref(false)

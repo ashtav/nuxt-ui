@@ -227,14 +227,140 @@ function closeLoading() {
     loadingState.onCancel = undefined
 }
 
+export type IntroPlacement = 'top' | 'bottom' | 'left' | 'right' | 'center'
+
+export interface IntroStep {
+    /** CSS selector or HTMLElement to highlight. Omit for a centered welcome/summary card. */
+    target?: string | HTMLElement | null
+    title?: string
+    description?: string
+    /** Optional Hugeicons icon name displayed next to title */
+    icon?: string
+    /** Preferred popover placement (auto-flips via @floating-ui/dom) */
+    placement?: IntroPlacement
+    /** Spotlight padding around target element in px (default: 8) */
+    padding?: number
+    /** Spotlight corner radius in px (default: 12) */
+    radius?: number
+    /** Optional async hook executed before entering this step */
+    onBeforeEnter?: () => void | Promise<void>
+}
+
+export interface IntroOptions {
+    steps: IntroStep[]
+    initialStep?: number
+    closeOnOverlay?: boolean
+    keyboard?: boolean
+    showProgress?: boolean
+    showSkip?: boolean
+    nextText?: string
+    prevText?: string
+    doneText?: string
+    skipText?: string
+    overlayOpacity?: number
+    onStepChange?: (index: number, step: IntroStep) => void
+    onComplete?: () => void
+    onSkip?: (index: number) => void
+}
+
+interface IntroState {
+    open: boolean
+    steps: IntroStep[]
+    currentStep: number
+    closeOnOverlay: boolean
+    keyboard: boolean
+    showProgress: boolean
+    showSkip: boolean
+    nextText: string
+    prevText: string
+    doneText: string
+    skipText: string
+    overlayOpacity: number
+    onStepChange?: (index: number, step: IntroStep) => void
+    onComplete?: () => void
+    onSkip?: (index: number) => void
+    resolve?: (completed: boolean) => void
+}
+
+export const introState = reactive<IntroState>({
+    open: false,
+    steps: [],
+    currentStep: 0,
+    closeOnOverlay: true,
+    keyboard: true,
+    showProgress: true,
+    showSkip: true,
+    nextText: 'Next',
+    prevText: 'Back',
+    doneText: 'Done',
+    skipText: 'Skip',
+    overlayOpacity: 0.62,
+    onStepChange: undefined,
+    onComplete: undefined,
+    onSkip: undefined,
+    resolve: undefined
+})
+
+/**
+ * Start a guided product tour / feature walkthrough (inspired by intro.js).
+ * Resolves `true` if completed, or `false` if skipped/dismissed.
+ */
+function intro(options: IntroOptions): Promise<boolean> {
+    if (introState.open && introState.resolve) {
+        introState.resolve(false)
+    }
+    return new Promise((resolve) => {
+        if (!options.steps || options.steps.length === 0) {
+            resolve(false)
+            return
+        }
+        introState.steps = options.steps
+        introState.currentStep = Math.min(Math.max(0, options.initialStep ?? 0), options.steps.length - 1)
+        introState.closeOnOverlay = options.closeOnOverlay ?? true
+        introState.keyboard = options.keyboard ?? true
+        introState.showProgress = options.showProgress ?? true
+        introState.showSkip = options.showSkip ?? true
+        introState.nextText = options.nextText ?? 'Next'
+        introState.prevText = options.prevText ?? 'Back'
+        introState.doneText = options.doneText ?? 'Done'
+        introState.skipText = options.skipText ?? 'Skip'
+        introState.overlayOpacity = options.overlayOpacity ?? 0.62
+        introState.onStepChange = options.onStepChange
+        introState.onComplete = options.onComplete
+        introState.onSkip = options.onSkip
+        introState.resolve = resolve
+        introState.open = true
+    })
+}
+
+function closeIntro(completed = false) {
+    if (!introState.open) return
+    const currentIndex = introState.currentStep
+    const resolve = introState.resolve
+    const onComplete = introState.onComplete
+    const onSkip = introState.onSkip
+
+    introState.open = false
+    introState.resolve = undefined
+
+    if (completed) {
+        onComplete?.()
+    } else {
+        onSkip?.(currentIndex)
+    }
+    resolve?.(completed)
+}
+
 export const ui = {
     confirm,
     alert,
     loading,
-    closeLoading
+    closeLoading,
+    intro,
+    closeIntro
 }
 
-export { confirm, alert, loading, closeLoading }
+export { confirm, alert, loading, closeLoading, intro, closeIntro }
 
 export const useUi = () => ui
 

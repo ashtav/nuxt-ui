@@ -7,6 +7,7 @@
   <UiToaster />
   <UiConfirmDialog />
   <UiLoadingOverlay />
+  <UiIntro />
 </template>
 
 <script setup lang="ts">

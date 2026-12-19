@@ -5,8 +5,7 @@
       enter-to-class="opacity-100" leave-active-class="transition ease-in duration-300" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
       <div v-if="open" class="fixed inset-0"
-        :class="isMobileFullscreen ? 'bg-white dark:bg-theme-card sm:bg-black/70 sm:dark:bg-black/70' : 'bg-black/70'"
-        :style="{ zIndex: backdropZIndex }"
+        :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)', zIndex: backdropZIndex }"
         @click="handleBackdropClick" @wheel.prevent @touchmove.prevent />
     </Transition>
 

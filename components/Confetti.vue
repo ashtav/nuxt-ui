@@ -135,44 +135,55 @@ const syncCanvasSize = () => {
   if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 }
 
-const stop = () => {
-  if (animId !== null) {
-    cancelAnimationFrame(animId)
-    animId = null
-  }
+const clearCanvas = () => {
   const canvas = canvasRef.value
   const ctx = canvas?.getContext('2d')
   if (ctx) ctx.clearRect(0, 0, width, height)
 }
 
-const draw = () => {
+const pause = () => {
+  if (animId !== null) {
+    cancelAnimationFrame(animId)
+    animId = null
+  }
+}
+
+const stop = () => {
+  pause()
+  particles = []
+  clearCanvas()
+}
+
+const renderFrame = (advance = true): number => {
   const canvas = canvasRef.value
   const ctx = canvas?.getContext('2d')
-  if (!canvas || !ctx) return
+  if (!canvas || !ctx) return 0
 
   ctx.clearRect(0, 0, width, height)
 
   let aliveCount = 0
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i]!
-    p.wobble += p.wobbleSpeed
-    p.rotation += p.vRot
+    if (advance) {
+      p.wobble += p.wobbleSpeed
+      p.rotation += p.vRot
 
-    if (props.mode === 'burst') {
-      p.vy += 0.14 * props.speed // gravity
-      p.vx *= 0.99
-      p.x += p.vx + Math.sin(p.wobble) * 0.4
-      p.y += p.vy
-      if (p.y > height * 0.85) p.alpha = Math.max(0, p.alpha - 0.025)
-    } else {
-      p.x += p.vx + Math.sin(p.wobble) * 0.45
-      p.y += p.vy
-      if (p.y > height + 16) {
-        particles[i] = spawnParticle(false)
-        continue
+      if (props.mode === 'burst') {
+        p.vy += 0.14 * props.speed // gravity
+        p.vx *= 0.99
+        p.x += p.vx + Math.sin(p.wobble) * 0.4
+        p.y += p.vy
+        if (p.y > height * 0.85) p.alpha = Math.max(0, p.alpha - 0.025)
+      } else {
+        p.x += p.vx + Math.sin(p.wobble) * 0.45
+        p.y += p.vy
+        if (p.y > height + 16) {
+          particles[i] = spawnParticle(false)
+          continue
+        }
+        if (p.x < -16) p.x = width + 12
+        if (p.x > width + 16) p.x = -12
       }
-      if (p.x < -16) p.x = width + 12
-      if (p.x > width + 16) p.x = -12
     }
 
     if (p.alpha <= 0.01) continue
@@ -196,6 +207,12 @@ const draw = () => {
     ctx.restore()
   }
 
+  return aliveCount
+}
+
+const draw = () => {
+  const aliveCount = renderFrame(true)
+
   if (props.mode === 'burst' && aliveCount === 0) {
     animId = null
     return
@@ -207,7 +224,7 @@ const draw = () => {
 const start = () => {
   if (!import.meta.client) return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  stop()
+  pause()
   syncCanvasSize()
   particles = Array.from({ length: Math.max(1, props.count) }, () =>
     spawnParticle(props.mode === 'continuous')
@@ -215,11 +232,27 @@ const start = () => {
   draw()
 }
 
+const resume = () => {
+  if (!import.meta.client) return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  if (animId !== null) return
+  if (particles.length === 0) {
+    start()
+    return
+  }
+  draw()
+}
+
 /** Public method to fire a new burst or restart animation */
 const trigger = () => start()
-defineExpose({ trigger, stop })
+defineExpose({ trigger, pause, resume, stop })
 
-watch(() => [props.active, props.count, props.speed, props.mode, props.placement, props.colors, props.shapes], () => {
+watch(() => props.active, (isActive) => {
+  if (isActive) resume()
+  else pause()
+})
+
+watch(() => [props.count, props.speed, props.mode, props.placement, props.colors, props.shapes], () => {
   if (props.active) start()
   else stop()
 })
@@ -229,6 +262,9 @@ onMounted(() => {
   if (wrapperRef.value && typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
       syncCanvasSize()
+      if (!props.active && particles.length > 0) {
+        renderFrame(false)
+      }
     })
     resizeObserver.observe(wrapperRef.value)
   }

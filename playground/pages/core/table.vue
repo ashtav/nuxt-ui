@@ -396,20 +396,29 @@
 
     <!-- Demo 5: Expandable Rows & Column Resize -->
     <section class="space-y-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <Icon name="arrow-expand" class="text-emerald-500 text-lg" />
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">5. Expandable Sub-Rows (<code class="text-base font-mono">#expand</code>) &amp; Resizable Columns (<code class="text-base font-mono">resizable</code>)</h2>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <Icon name="arrow-expand" class="text-emerald-500 text-lg" />
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">5. Expandable Sub-Rows (<code class="text-base font-mono">#expand</code>) &amp; Resizable Columns (<code class="text-base font-mono">resizable</code>)</h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Provide a <code class="font-mono">#expand</code> slot to reveal nested details under any row. Add <code class="font-mono">resizable</code> to drag column header edges (double-click a handle to reset width).
+          </p>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Provide a <code class="font-mono">#expand</code> slot to reveal nested details under any row. Add <code class="font-mono">resizable</code> to drag column header edges (double-click a handle to reset width).
-        </p>
+
+        <FormSwitch
+          v-model="expandAccordion"
+          :label="`Accordion Mode: ${expandAccordion ? 'Yes' : 'No'}`"
+          size="sm"
+        />
       </div>
 
       <Table
         :fixed="false"
         resizable
         responsive
+        :expand-accordion="expandAccordion"
         :columns="orderColumns"
         :data="orderRows"
         row-key="id"
@@ -495,6 +504,7 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">responsive / #responsive</td><td class="px-4 py-3 font-mono text-slate-500">boolean / slot ({ item, index })</td><td class="px-4 py-3">Switches to a custom mobile card layout on small viewports.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">column.hideOn</td><td class="px-4 py-3 font-mono text-slate-500">'sm' | 'md' | 'lg' | 'xl' | '2xl'</td><td class="px-4 py-3">Automatically hides the column on viewports at or below the specified breakpoint and redistributes remaining tracks.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">expandable / #expand</td><td class="px-4 py-3 font-mono text-slate-500">boolean / slot ({ item, index, collapse })</td><td class="px-4 py-3">Adds an expand chevron column to reveal nested sub-row details. Auto-enabled when <code class="font-mono">#expand</code> is used.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">expandAccordion</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: false)</td><td class="px-4 py-3">When <code class="font-mono">true</code>, expanding a row automatically collapses any other expanded row (accordion behavior).</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">resizable</td><td class="px-4 py-3 font-mono text-slate-500">boolean</td><td class="px-4 py-3">Enables drag-to-resize handles on column headers (double-click handle to reset column width).</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">@sort / @paginate / @row-click</td><td class="px-4 py-3 font-mono text-slate-500">events</td><td class="px-4 py-3">Header sort (<code class="font-mono">Column</code>), pagination page number, and row click (<code class="font-mono">data-no-row-click</code> skips).</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">#cell-[key]</td><td class="px-4 py-3 font-mono text-slate-500">slot ({ item, value, index })</td><td class="px-4 py-3">Custom cell renderer for any column key.</td></tr>
@@ -656,6 +666,8 @@ const mobileCardExampleCode = `<Table
 </Table>`
 
 // --- Demo 5: Expandable Rows & Resizable Columns ---
+const expandAccordion = ref(true)
+
 const orderColumns: Column<any>[] = [
   { key: 'order_no', label: 'Order #', width: '140px' },
   { key: 'warehouse', label: 'Fulfillment Hub', width: '220px' },
@@ -705,9 +717,9 @@ const orderRows = [
   }
 ]
 
-const expandResizeExampleCode = `<Table
+const expandResizeExampleCode = computed(() => `<Table
   :fixed="false"
-  resizable
+  resizable${expandAccordion.value ? '\n  expand-accordion' : ''}
   :columns="orderColumns"
   :data="orders"
   row-key="id"
@@ -717,7 +729,7 @@ const expandResizeExampleCode = `<Table
       {{ line.product }} — {{ line.qty }} × {{ formatIDR(line.price) }}
     </div>
   </template>
-</Table>`
+</Table>`)
 
 const fixedExampleCode = `<Table
   fixed

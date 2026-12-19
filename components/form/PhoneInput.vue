@@ -36,9 +36,9 @@
       </button>
 
       <!-- Phone Number Input -->
-      <input :id="inputId" ref="inputRef" type="tel" inputmode="numeric" :value="localPhoneNumber"
-        :placeholder="placeholder" :disabled="disabled" :required="required" :maxlength="effectiveMaxLength"
-        @keypress="handleKeyPress" @input="handlePhoneInput" @paste="handlePaste" @blur="handleBlur"
+      <input :id="inputId" ref="inputRef" type="tel" inputmode="numeric" :value="displayPhoneNumber"
+        :placeholder="placeholder" :disabled="disabled" :required="required" :maxlength="effectiveInputMaxLength"
+        @keydown="handleInputKeydown" @keypress="handleKeyPress" @input="handlePhoneInput" @paste="handlePaste" @blur="handleBlur"
         class="flex h-full w-full bg-transparent px-2.5 py-1 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none disabled:cursor-not-allowed font-mono" />
 
       <!-- Clear Button (if number entered) -->
@@ -212,6 +212,8 @@ interface Props {
   error?: string | boolean
   defaultCountry?: string // e.g. 'ID' or '62' or '+62'
   maxlength?: number
+  masked?: boolean
+  maskSeparator?: '-' | ' ' | 'none' | '' | string
   rounded?: string
   mobileSheet?: boolean
   autofocus?: boolean
@@ -228,6 +230,8 @@ const props = withDefaults(defineProps<Props>(), {
   clearable: true,
   error: false,
   defaultCountry: 'ID',
+  masked: true,
+  maskSeparator: '-',
   rounded: 'rounded-lg',
   mobileSheet: true,
   autofocus: false,
@@ -292,9 +296,76 @@ const maxLocalDigits = computed(() => {
   return Math.max(10, MAX_E164_TOTAL_DIGITS - selectedCountryCode.value.length)
 })
 
-// Input field max character length based on E.164 standard
+// Country-specific subscriber digit grouping patterns (ISO -> group lengths)
+const COUNTRY_PHONE_GROUPS: Record<string, number[]> = {
+  ID: [3, 4, 4, 4],
+  US: [3, 3, 4],
+  CA: [3, 3, 4],
+  SG: [4, 4],
+  MY: [2, 4, 4],
+  AU: [3, 3, 3],
+  GB: [4, 6],
+  JP: [2, 4, 4],
+  KR: [2, 4, 4],
+  DE: [3, 4, 4],
+  FR: [1, 2, 2, 2, 2],
+  IN: [5, 5],
+  PH: [3, 3, 4],
+  TH: [2, 3, 4],
+  VN: [2, 3, 4],
+  BR: [2, 5, 4]
+}
+
+const formatPhoneDigits = (digits: string, iso: string, separator: string): string => {
+  if (!digits) return ''
+  const groups = COUNTRY_PHONE_GROUPS[iso] ?? [3, 4, 4, 4]
+  const parts: string[] = []
+  let idx = 0
+
+  for (const size of groups) {
+    if (idx >= digits.length) break
+    parts.push(digits.slice(idx, idx + size))
+    idx += size
+  }
+
+  while (idx < digits.length) {
+    parts.push(digits.slice(idx, idx + 4))
+    idx += 4
+  }
+
+  return parts.join(separator)
+}
+
+const caretPositionForDigitCount = (formatted: string, digitCount: number): number => {
+  if (digitCount <= 0) return 0
+  let seen = 0
+  for (let i = 0; i < formatted.length; i++) {
+    if (/\d/.test(formatted[i]!)) {
+      seen++
+      if (seen === digitCount) return i + 1
+    }
+  }
+  return formatted.length
+}
+
+const isMasked = computed(() => {
+  return props.masked && props.maskSeparator !== '' && props.maskSeparator !== 'none'
+})
+
+const displayPhoneNumber = computed(() => {
+  if (!isMasked.value) return localPhoneNumber.value
+  return formatPhoneDigits(localPhoneNumber.value, selectedCountryIso.value, props.maskSeparator)
+})
+
+// Input field max digit limit based on E.164 standard
 const effectiveMaxLength = computed(() => {
   return props.maxlength || maxLocalDigits.value
+})
+
+// DOM input maxlength accounting for visual mask separators
+const effectiveInputMaxLength = computed(() => {
+  if (!isMasked.value) return effectiveMaxLength.value
+  return formatPhoneDigits('0'.repeat(effectiveMaxLength.value), selectedCountryIso.value, props.maskSeparator).length
 })
 
 // Sorted country code patterns (longest code first for accurate prefix extraction)
@@ -363,6 +434,33 @@ const emitUpdate = () => {
   emit('change', fullVal, currentCountry)
 }
 
+// Handle backspace cleanly when caret sits right after a visual separator
+const handleInputKeydown = (e: KeyboardEvent) => {
+  if (!isMasked.value || e.key !== 'Backspace') return
+  const target = e.target as HTMLInputElement
+  const start = target.selectionStart ?? 0
+  const end = target.selectionEnd ?? 0
+  if (start !== end || start === 0) return
+
+  const val = target.value
+  const charBefore = val[start - 1]
+  if (charBefore && !/\d/.test(charBefore)) {
+    e.preventDefault()
+    const digitsBefore = val.slice(0, start).replace(/\D/g, '').length
+    if (digitsBefore === 0) return
+
+    const nextDigits =
+      localPhoneNumber.value.slice(0, digitsBefore - 1) +
+      localPhoneNumber.value.slice(digitsBefore)
+    localPhoneNumber.value = nextDigits
+    const formatted = formatPhoneDigits(nextDigits, selectedCountryIso.value, props.maskSeparator)
+    target.value = formatted
+    const nextCaret = caretPositionForDigitCount(formatted, digitsBefore - 1)
+    target.setSelectionRange(nextCaret, nextCaret)
+    emitUpdate()
+  }
+}
+
 // Prevent typing letters and non-numeric characters (allow '+' if at beginning)
 const handleKeyPress = (e: KeyboardEvent) => {
   // Allow navigation/shortcut keys (Ctrl/Cmd combos)
@@ -380,30 +478,47 @@ const handleKeyPress = (e: KeyboardEvent) => {
 // Handle manual phone number input
 const handlePhoneInput = (e: Event) => {
   const target = e.target as HTMLInputElement
-  let val = target.value
+  const rawVal = target.value
+  const rawCaret = target.selectionStart ?? rawVal.length
 
   // If user pasted or typed '+...', auto-switch country
-  if (val.startsWith('+')) {
-    parseIncomingValue(val)
+  if (rawVal.startsWith('+')) {
+    parseIncomingValue(rawVal)
+    target.value = displayPhoneNumber.value
     emitUpdate()
     return
   }
 
+  let digitsBeforeCaret = rawVal.slice(0, rawCaret).replace(/\D/g, '').length
+
   // Remove all non-digits
-  let digits = val.replace(/\D/g, '')
+  let digits = rawVal.replace(/\D/g, '')
 
   // If user typed leading '0' (e.g. 0812...), strip leading 0 for Indonesia (+62)
   if (digits.startsWith('0') && selectedCountryCode.value === '62') {
-    digits = digits.replace(/^0+/, '')
+    const stripped = digits.replace(/^0+/, '')
+    const removedCount = digits.length - stripped.length
+    digits = stripped
+    digitsBeforeCaret = Math.max(0, digitsBeforeCaret - removedCount)
   }
 
-  // Enforce digits maximum (E.164 standard)
-  if (digits.length > maxLocalDigits.value) {
-    digits = digits.slice(0, maxLocalDigits.value)
+  // Enforce digits maximum (E.164 standard or custom maxlength)
+  if (digits.length > effectiveMaxLength.value) {
+    digits = digits.slice(0, effectiveMaxLength.value)
   }
 
   localPhoneNumber.value = digits
-  target.value = digits
+  const nextDisplay = isMasked.value
+    ? formatPhoneDigits(digits, selectedCountryIso.value, props.maskSeparator)
+    : digits
+  target.value = nextDisplay
+
+  const targetDigitIdx = Math.min(digitsBeforeCaret, digits.length)
+  const nextCaret = isMasked.value
+    ? caretPositionForDigitCount(nextDisplay, targetDigitIdx)
+    : targetDigitIdx
+  target.setSelectionRange(nextCaret, nextCaret)
+
   emitUpdate()
 }
 
@@ -420,7 +535,7 @@ const handlePaste = (e: ClipboardEvent) => {
     if (digits.startsWith('0') && selectedCountryCode.value === '62') {
       digits = digits.replace(/^0+/, '')
     }
-    digits = digits.slice(0, maxLocalDigits.value)
+    digits = digits.slice(0, effectiveMaxLength.value)
     localPhoneNumber.value = digits
     emitUpdate()
   }

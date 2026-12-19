@@ -100,7 +100,6 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { toast } from 'vue-sonner'
 
 const route = useRoute()
 const { isDark, radius, toggleTheme, setRadius } = useTheme()
@@ -109,23 +108,11 @@ const { isMinimized } = useSidebar()
 const isSidebarOpen = ref(false)
 const isThemeSettingsOpen = ref(false)
 const isSearchModalOpen = ref(false)
-const router = useRouter()
 
-const profileMenuOptions = computed(() => [
-  { heading: 'John Doe • hello@johndoe.com' },
-  { label: 'Profile', icon: 'user', onClick: () => router.push('/templates/profile') },
-  { label: 'Theme Settings', icon: 'settings-02', onClick: () => { isThemeSettingsOpen.value = true } },
-  {},
-  { label: 'Documentation & Guide', icon: 'book-open-01', onClick: () => router.push('/docs') },
-  { label: 'Quick Search', icon: 'search-01', badge: 'Ctrl K', onClick: () => { isSearchModalOpen.value = true } },
-  { label: 'About', icon: 'information-circle', onClick: () => toast.info('Nuxt UI Layer — Built with Vue 3 & Tailwind CSS') },
-  {},
-  { label: 'Privacy Policy', icon: 'shield-01', onClick: () => toast.info('Opening Privacy Policy...') },
-  { label: 'Terms of Service', icon: 'file-02', onClick: () => toast.info('Opening Terms of Service...') },
-  { label: 'Version', icon: 'tag-01', badge: 'v1.4.0', disabled: true },
-  {},
-  { label: 'Log Out', icon: 'logout-01', danger: true, onClick: () => { toast.success('Signed out (demo)'); router.push('/') } }
-])
+const profileMenuOptions = useProfileMenu({
+  openThemeSettings: () => { isThemeSettingsOpen.value = true },
+  openSearchModal: () => { isSearchModalOpen.value = true }
+})
 
 const triggerSearch = () => {
   if (import.meta.client) {

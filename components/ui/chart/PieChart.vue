@@ -27,14 +27,21 @@
 
       <!-- Donut Center Label -->
       <div
-        v-if="donut"
-        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4"
+        v-if="donut && showCenterLabel"
+        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"
+        :class="size <= 72 ? 'px-1' : 'px-4'"
       >
-        <span class="text-[11px] font-medium text-slate-400 truncate max-w-[110px]">
+        <span
+          v-if="(hoveredSlice ? hoveredSlice.label : centerLabel) && size > 72"
+          class="text-[11px] font-medium text-slate-400 truncate max-w-[110px]"
+        >
           {{ hoveredSlice ? hoveredSlice.label : centerLabel }}
         </span>
-        <span class="text-lg font-black text-slate-900 dark:text-white tabular-nums leading-tight">
-          {{ hoveredSlice ? `${hoveredSlice.percent}%` : formattedTotal }}
+        <span
+          class="font-black text-slate-900 dark:text-white tabular-nums leading-tight"
+          :class="size <= 72 ? 'text-[10px] font-bold' : (size <= 130 ? 'text-sm' : 'text-lg')"
+        >
+          {{ hoveredSlice ? `${hoveredSlice.percent}%` : (centerValue ?? formattedTotal) }}
         </span>
       </div>
     </div>
@@ -83,6 +90,8 @@ const props = withDefaults(defineProps<{
   /** Ring thickness in pixels (only used when donut=true) */
   donutThickness?: number
   centerLabel?: string
+  centerValue?: string
+  showCenterLabel?: boolean
   showLegend?: boolean
   valuePrefix?: string
   valueSuffix?: string
@@ -94,6 +103,8 @@ const props = withDefaults(defineProps<{
   size: 200,
   donutThickness: 34,
   centerLabel: 'Total',
+  centerValue: undefined,
+  showCenterLabel: true,
   showLegend: true,
   valuePrefix: '',
   valueSuffix: '',

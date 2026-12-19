@@ -127,17 +127,18 @@
         </g>
 
         <!-- X Axis Labels -->
-        <text
-          v-for="(item, idx) in data"
-          :key="'x-' + idx"
-          :x="groupX(idx) + groupWidth / 2"
-          :y="shouldRotateXLabels ? height - padding.bottom + 14 : height - padding.bottom + 18"
-          :text-anchor="shouldRotateXLabels ? 'end' : 'middle'"
-          :transform="shouldRotateXLabels ? `rotate(-45 ${groupX(idx) + groupWidth / 2} ${height - padding.bottom + 14})` : undefined"
-          class="fill-slate-500 dark:fill-slate-400 font-medium text-[9px] sm:text-[10px]"
-        >
-          {{ item[index] }}
-        </text>
+        <template v-for="(item, idx) in data" :key="'x-' + idx">
+          <text
+            v-if="shouldShowXLabel(idx)"
+            :x="groupX(idx) + groupWidth / 2"
+            :y="shouldRotateXLabels ? height - padding.bottom + 14 : height - padding.bottom + 18"
+            :text-anchor="shouldRotateXLabels ? 'end' : 'middle'"
+            :transform="shouldRotateXLabels ? `rotate(-45 ${groupX(idx) + groupWidth / 2} ${height - padding.bottom + 14})` : undefined"
+            class="fill-slate-500 dark:fill-slate-400 font-medium text-[9px] sm:text-[10px]"
+          >
+            {{ item[index] }}
+          </text>
+        </template>
 
         <!-- Y Axis Labels -->
         <text
@@ -179,9 +180,20 @@
             </span>
           </div>
 
+          <!-- Calculated Total when stacked -->
+          <div
+            v-if="stacked && visibleCategories.length > 1"
+            class="pt-1.5 border-t border-slate-200 dark:border-theme-border flex items-center justify-between font-semibold text-[11px] text-slate-900 dark:text-white"
+          >
+            <span>Total:</span>
+            <span class="font-mono">
+              {{ yPrefix }}{{ getItemTotal(hoveredData).toLocaleString('id-ID') }}{{ ySuffix }}
+            </span>
+          </div>
+
           <!-- Calculated Net if both revenue & expenses exist -->
           <div
-            v-if="hoveredData.revenue !== undefined && hoveredData.expenses !== undefined"
+            v-else-if="hoveredData.revenue !== undefined && hoveredData.expenses !== undefined"
             class="pt-1.5 border-t border-slate-200 dark:border-theme-border flex items-center justify-between font-semibold text-[11px]"
             :class="(Number(hoveredData.revenue) - Number(hoveredData.expenses)) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
           >
@@ -210,6 +222,7 @@ const props = withDefaults(
     rotateMobileXLabels?: boolean
     rotateXLabels?: boolean
     horizontal?: boolean
+    stacked?: boolean
     showLegend?: boolean
     yPrefix?: string
     ySuffix?: string
@@ -233,6 +246,7 @@ const props = withDefaults(
     rotateMobileXLabels: true,
     rotateXLabels: false,
     horizontal: false,
+    stacked: false,
     showLegend: true,
     yPrefix: '',
     ySuffix: '',
@@ -309,15 +323,24 @@ const padding = computed(() => ({
 const chartWidth = computed(() => Math.max(width.value - padding.value.left - padding.value.right, 50))
 const chartHeight = computed(() => Math.max(height.value - padding.value.top - padding.value.bottom, 50))
 
+const getItemTotal = (item: any) => {
+  return visibleCategories.value.reduce((sum, cat) => sum + Number(item?.[cat] || 0), 0)
+}
+
 const maxVal = computed(() => {
   if (props.yMax !== undefined && props.yMax > 0) return props.yMax
 
   let highest = 0
   props.data.forEach(item => {
-    visibleCategories.value.forEach(cat => {
-      const v = Number(item[cat] || 0)
-      if (v > highest) highest = v
-    })
+    if (props.stacked && !props.horizontal) {
+      const total = getItemTotal(item)
+      if (total > highest) highest = total
+    } else {
+      visibleCategories.value.forEach(cat => {
+        const v = Number(item[cat] || 0)
+        if (v > highest) highest = v
+      })
+    }
   })
   if (highest <= 0) return 100
 
@@ -354,10 +377,10 @@ const formatYLabel = (val: number) => {
 const barGap = 3
 const barWidth = computed(() => {
   if (!props.data.length) return 0
-  const count = visibleCategories.value.length
+  const count = props.stacked ? 1 : visibleCategories.value.length
   if (count === 0) return 0
   const available = chartWidth.value / props.data.length
-  const maxGroupW = Math.min(available * 0.72, 60)
+  const maxGroupW = Math.min(available * (props.stacked ? 0.62 : 0.72), 60)
   const totalGap = (count - 1) * barGap
   const autoWidth = Math.max((maxGroupW - totalGap) / count, 4)
   const cap = props.barWidth ?? props.maxBarWidth
@@ -365,8 +388,9 @@ const barWidth = computed(() => {
 })
 
 const groupWidth = computed(() => {
+  if (!props.data.length || visibleCategories.value.length === 0) return 0
+  if (props.stacked) return barWidth.value
   const count = visibleCategories.value.length
-  if (!props.data.length || count === 0) return 0
   return count * barWidth.value + (count - 1) * barGap
 })
 
@@ -377,6 +401,7 @@ const groupX = (groupIdx: number) => {
 }
 
 const barX = (groupIdx: number, catIdx: number) => {
+  if (props.stacked) return groupX(groupIdx)
   return groupX(groupIdx) + catIdx * (barWidth.value + barGap)
 }
 
@@ -389,12 +414,55 @@ const barY = (val: number) => {
   return yScale(val)
 }
 
+const shouldShowXLabel = (idx: number) => {
+  if (shouldRotateXLabels.value) return true
+  const maxTicks = Math.max(4, Math.floor(chartWidth.value / 56))
+  if (props.data.length <= maxTicks) return true
+  const step = Math.ceil(props.data.length / maxTicks)
+  return idx % step === 0
+}
+
 const barPath = (groupIdx: number, catIdx: number, val: number) => {
+  const w = barWidth.value
+  if (w <= 0) return ''
+
+  if (props.stacked) {
+    const item = props.data[groupIdx] || {}
+    const cats = visibleCategories.value
+    const curVal = Math.max(0, Number(val || 0))
+    if (curVal <= 0) return ''
+
+    let prevSum = 0
+    for (let i = 0; i < catIdx; i++) {
+      prevSum += Math.max(0, Number(item[cats[i]!] || 0))
+    }
+
+    const yBottom = yScale(prevSum)
+    const yTop = yScale(prevSum + curVal)
+    const h = yBottom - yTop
+    if (h <= 0) return ''
+
+    // Round only the topmost non-zero segment in the stack
+    let isTopSegment = true
+    for (let i = catIdx + 1; i < cats.length; i++) {
+      if (Number(item[cats[i]!] || 0) > 0) {
+        isTopSegment = false
+        break
+      }
+    }
+
+    const x = groupX(groupIdx)
+    if (!isTopSegment) {
+      return `M ${x} ${yTop} L ${x + w} ${yTop} L ${x + w} ${yBottom} L ${x} ${yBottom} Z`
+    }
+    const r = Math.min(4, w / 2, h)
+    return `M ${x} ${yTop + r} Q ${x} ${yTop} ${x + r} ${yTop} L ${x + w - r} ${yTop} Q ${x + w} ${yTop} ${x + w} ${yTop + r} L ${x + w} ${yBottom} L ${x} ${yBottom} Z`
+  }
+
   const x = barX(groupIdx, catIdx)
   const y = barY(val)
-  const w = barWidth.value
   const h = barHeight(val)
-  if (h <= 0 || w <= 0) return ''
+  if (h <= 0) return ''
   const r = Math.min(6, w / 2, h)
   return `M ${x} ${y + r} Q ${x} ${y} ${x + r} ${y} L ${x + w - r} ${y} Q ${x + w} ${y} ${x + w} ${y + r} L ${x + w} ${y + h} L ${x} ${y + h} Z`
 }

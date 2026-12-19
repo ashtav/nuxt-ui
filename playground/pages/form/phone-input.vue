@@ -41,6 +41,8 @@
                   :placeholder="playground.placeholder"
                   :defaultCountry="playground.defaultCountry"
                   :hint="playground.hint"
+                  :masked="playground.maskSeparator !== 'none'"
+                  :maskSeparator="playground.maskSeparator"
                   :required="playground.required"
                   :clearable="playground.clearable"
                   :disabled="playground.disabled"
@@ -90,8 +92,14 @@
                 label="Default Country"
                 :options="countryOptions"
               />
-              <FormInput v-model="playground.hint" label="Hint Text" placeholder="Helper message" />
+              <FormSelect
+                v-model="playground.maskSeparator"
+                label="Mask Format"
+                :options="separatorOptions"
+              />
             </div>
+
+            <FormInput v-model="playground.hint" label="Hint Text" placeholder="Helper message" />
 
             <div class="pt-2 border-t border-slate-100 dark:border-theme-border/60">
               <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-2">State Toggles</span>
@@ -196,6 +204,39 @@
             disabled
           />
         </DocExampleCard>
+
+        <!-- Example 5: Visual Masking & Separators -->
+        <DocExampleCard
+          class="md:col-span-2"
+          title="5. Visual Masking (Dash, Space, or Unmasked)"
+          description="Groups subscriber digits for readability while keeping v-model strictly clean E.164 digits."
+          :code="exampleCodes.masking"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <FormPhoneInput
+              v-model="examples.maskDash"
+              label="Dash Separator (Default)"
+              maskSeparator="-"
+            />
+            <FormPhoneInput
+              v-model="examples.maskSpace"
+              label="Space Separator"
+              maskSeparator=" "
+              placeholder="812 3456 7890"
+            />
+            <FormPhoneInput
+              v-model="examples.maskOff"
+              label="Unmasked (:masked='false')"
+              :masked="false"
+              placeholder="81234567890"
+            />
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-theme-app border border-slate-200/80 dark:border-theme-border text-xs font-mono grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>dash: <span class="text-emerald-600 dark:text-emerald-400">{{ JSON.stringify(examples.maskDash) }}</span></div>
+            <div>space: <span class="text-emerald-600 dark:text-emerald-400">{{ JSON.stringify(examples.maskSpace) }}</span></div>
+            <div>unmasked: <span class="text-emerald-600 dark:text-emerald-400">{{ JSON.stringify(examples.maskOff) }}</span></div>
+          </div>
+        </DocExampleCard>
       </div>
     </section>
 
@@ -245,6 +286,7 @@ const defaultPlayground = () => ({
   label: 'Phone Number',
   placeholder: '812-3456-7890',
   defaultCountry: 'ID',
+  maskSeparator: '-',
   hint: 'Includes automatic E.164 formatting',
   required: true,
   clearable: true,
@@ -260,8 +302,15 @@ const exampleCodes = {
   id: `<FormPhoneInput\n  v-model="phone"\n  label="WhatsApp Number"\n  required\n  hint="Try typing 08123456789"\n/>`,
   international: `<FormPhoneInput\n  v-model="sgPhone"\n  label="Singapore Office"\n  defaultCountry="SG"\n  placeholder="9123 4567"\n/>`,
   split: `<FormPhoneInput\n  v-model="fullPhone"\n  v-model:countryCode="countryCode"\n  v-model:phoneNumber="localNumber"\n  label="Customer Contact"\n/>`,
-  states: `<FormPhoneInput\n  v-model="phone"\n  label="Emergency Contact"\n  required\n  error="Please enter a valid mobile number."\n/>`
+  states: `<FormPhoneInput\n  v-model="phone"\n  label="Emergency Contact"\n  required\n  error="Please enter a valid mobile number."\n/>`,
+  masking: `<!-- Default dash separator -->\n<FormPhoneInput v-model="phone" label="Dash Separator" />\n\n<!-- Space separator -->\n<FormPhoneInput v-model="phone" label="Space Separator" maskSeparator=" " />\n\n<!-- Raw digits without visual mask -->\n<FormPhoneInput v-model="phone" label="Unmasked" :masked="false" />`
 }
+
+const separatorOptions = [
+  { label: 'Dash (-)', value: '-' },
+  { label: 'Space ( )', value: ' ' },
+  { label: 'None (No Mask)', value: 'none' }
+]
 
 const countryOptions = [
   { label: 'Indonesia (+62)', value: 'ID' },
@@ -280,7 +329,10 @@ const examples = reactive({
   splitCode: '+62',
   splitLocal: '8112233445',
   errorPhone: '+62812',
-  disabledPhone: '+6281299887766'
+  disabledPhone: '+6281299887766',
+  maskDash: '+6281234567890',
+  maskSpace: '+6281234567890',
+  maskOff: '+6281234567890'
 })
 
 const generatedCode = computed(() => {
@@ -290,6 +342,8 @@ const generatedCode = computed(() => {
     attrs.push(`placeholder="${playground.placeholder}"`)
   }
   if (playground.defaultCountry !== 'ID') attrs.push(`defaultCountry="${playground.defaultCountry}"`)
+  if (playground.maskSeparator === 'none') attrs.push(':masked="false"')
+  else if (playground.maskSeparator !== '-') attrs.push(`maskSeparator="${playground.maskSeparator}"`)
   if (playground.hint) attrs.push(`hint="${playground.hint}"`)
   if (playground.required) attrs.push('required')
   if (!playground.clearable) attrs.push(':clearable="false"')
@@ -312,6 +366,8 @@ const apiProps = [
   { name: 'v-model:countryCode', type: 'string', default: 'undefined', description: 'Optional separate dial code binding (e.g. "+62").' },
   { name: 'v-model:phoneNumber', type: 'string', default: 'undefined', description: 'Optional separate national subscriber digits binding.' },
   { name: 'defaultCountry', type: 'string', default: "'ID'", description: 'Initial country by ISO code or dial code ("ID", "SG", "62", "+1").' },
+  { name: 'masked', type: 'boolean', default: 'true', description: 'Visually groups subscriber digits by country format while keeping v-model clean.' },
+  { name: 'maskSeparator', type: "'-' | ' ' | 'none' | '' | string", default: "'-'", description: "Separator between digit groups. Pass '' or 'none' (or :masked=\"false\") to disable visual masking." },
   { name: 'label', type: 'string', default: "''", description: 'Field label displayed above the input.' },
   { name: 'placeholder', type: 'string', default: "'812-3456-7890'", description: 'Placeholder for the subscriber number input.' },
   { name: 'searchPlaceholder', type: 'string', default: "'Search country or code...'", description: 'Placeholder inside the country dropdown search box.' },

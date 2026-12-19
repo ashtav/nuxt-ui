@@ -70,7 +70,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <DocExampleCard title="1. Sizes & Deterministic Colors" description="Automatic initials and consistent background colors generated from the user name." :code="exampleCodes.sizes">
           <div class="flex flex-wrap items-end gap-3">
-            <UiAvatar name="Ashta Dev" size="xs" />
+            <UiAvatar name="John Doe" size="xs" />
             <UiAvatar name="Budi Santoso" size="sm" />
             <UiAvatar name="Citra Dewi" size="md" />
             <UiAvatar name="Dimas Pratama" size="lg" />
@@ -113,6 +113,29 @@
                 <p class="font-semibold text-slate-900 dark:text-white">Broken URL</p>
                 <p class="text-slate-400">Auto fallback on error</p>
               </div>
+            </div>
+          </div>
+        </DocExampleCard>
+        <DocExampleCard
+          title="4. Stacked Avatar Group (<UiAvatarGroup>)"
+          description="Overlapping avatar stack with automatic +N overflow counter, configurable max, size, and spacing."
+          :code="exampleCodes.stacked"
+          class="md:col-span-2"
+        >
+          <div class="flex flex-wrap items-center gap-8">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-semibold text-slate-400 block">Data-driven (:items + :max="4")</span>
+              <UiAvatarGroup :items="teamMembers" :max="4" size="md" />
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-semibold text-slate-400 block">Tight spacing + Total override</span>
+              <UiAvatarGroup :items="teamMembers.slice(0, 3)" :total="18" :max="3" size="sm" spacing="tight" />
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-semibold text-slate-400 block">Rounded shape</span>
+              <UiAvatarGroup :items="teamMembers" :max="3" size="md" shape="rounded" />
             </div>
           </div>
         </DocExampleCard>
@@ -195,10 +218,20 @@ const generatedCode = computed(() => {
   return `<UiAvatar ${attrs.join(' ')} />`
 })
 
+const teamMembers = [
+  { name: 'John Doe', src: 'https://i.pravatar.cc/150?img=32' },
+  { name: 'Budi Santoso' },
+  { name: 'Citra Dewi', src: 'https://i.pravatar.cc/150?img=47' },
+  { name: 'Dimas Putra' },
+  { name: 'Eka Putri' },
+  { name: 'Fajar Hidayat' }
+]
+
 const exampleCodes = {
-  sizes: `<UiAvatar name="Ashta Dev" size="xs" />\n<UiAvatar name="Budi Santoso" size="sm" />\n<UiAvatar name="Citra Dewi" size="md" />\n<UiAvatar name="Dimas Pratama" size="lg" />\n<UiAvatar name="Eka Putri" size="xl" />`,
+  sizes: `<UiAvatar name="John Doe" size="xs" />\n<UiAvatar name="Budi Santoso" size="sm" />\n<UiAvatar name="Citra Dewi" size="md" />\n<UiAvatar name="Dimas Pratama" size="lg" />\n<UiAvatar name="Eka Putri" size="xl" />`,
   status: `<UiAvatar name="Online User" shape="circle" size="lg" status="online" />\n<UiAvatar name="Offline User" shape="rounded" size="lg" status="offline" />\n<UiAvatar name="Square Team" shape="square" size="lg" status="active" />`,
-  images: `<!-- Valid photo -->\n<UiAvatar name="Sarah Connor" src="https://i.pravatar.cc/150?img=32" size="lg" status="online" />\n\n<!-- Null image (initials fallback) -->\n<UiAvatar name="Null Photo" :src="null" size="lg" />\n\n<!-- Broken URL (auto fallback on @error) -->\n<UiAvatar name="Broken Link" src="https://invalid.example.com/broken-avatar.png" size="lg" />`
+  images: `<!-- Valid photo -->\n<UiAvatar name="Sarah Connor" src="https://i.pravatar.cc/150?img=32" size="lg" status="online" />\n\n<!-- Null image (initials fallback) -->\n<UiAvatar name="Null Photo" :src="null" size="lg" />\n\n<!-- Broken URL (auto fallback on @error) -->\n<UiAvatar name="Broken Link" src="https://invalid.example.com/broken-avatar.png" size="lg" />`,
+  stacked: `<UiAvatarGroup :items="teamMembers" :max="4" size="md" />\n\n<!-- With total count override & tight spacing -->\n<UiAvatarGroup :items="teamMembers.slice(0, 3)" :total="18" :max="3" size="sm" spacing="tight" />`
 }
 
 const apiProps = [
@@ -207,7 +240,8 @@ const apiProps = [
   { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'custom'", default: "'md'", description: 'Avatar dimensions.' },
   { name: 'shape', type: "'circle' | 'rounded' | 'square'", default: "'circle'", description: 'Border radius style.' },
   { name: 'status', type: "'active' | 'inactive' | 'online' | 'offline' | boolean", default: 'undefined', description: 'Corner status indicator dot (emerald pulsing or rose solid).' },
-  { name: 'bordered / bgColor', type: 'boolean / string', default: 'true / ""', description: 'Subtle inset ring and optional custom background color.' }
+  { name: 'bordered / bgColor', type: 'boolean / string', default: 'true / ""', description: 'Subtle inset ring and optional custom background color.' },
+  { name: 'UiAvatarGroup (items, max, total, spacing)', type: 'AvatarGroupItem[] / number / string', default: '[] / 5 / - / "normal"', description: 'Stacks avatars with overlap spacing ("tight" | "normal" | "loose") and an automatic +N overflow badge.' }
 ]
 </script>
 
