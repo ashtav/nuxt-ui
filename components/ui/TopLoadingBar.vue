@@ -74,8 +74,8 @@ onBeforeUnmount(() => {
     :style="{
       height: '3px',
       opacity: isLoading ? 1 : 0,
-      background: '#10b981',
-      boxShadow: isLoading ? '0 0 10px rgba(16, 185, 129, 0.7)' : 'none',
+      background: 'var(--primary, #10b981)',
+      boxShadow: isLoading ? '0 0 10px color-mix(in srgb, var(--primary, #10b981) 70%, transparent)' : 'none',
       transform: `scaleX(${progress / 100})`,
       transformOrigin: 'left'
     }"
