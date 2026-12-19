@@ -84,7 +84,7 @@
       <button v-if="action.show !== false" type="button" :disabled="action.disabled || action.loading"
         @click="action.onClick" :title="action.label" :class="[
           'md:hidden fixed right-5 z-30 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2',
-          action.safeArea ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]' : 'bottom-6',
+          action.safeArea !== false ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))]' : 'bottom-6',
           getVariantClasses(action.variant),
           action.class || ''
         ]">
