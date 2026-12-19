@@ -13,7 +13,7 @@
       :class="[
         disabled ? 'cursor-default' : (handle ? '' : 'cursor-grab active:cursor-grabbing'),
         dragIndex === index ? 'opacity-40 scale-[0.98]' : '',
-        overIndex === index && dragIndex !== null && dragIndex !== index ? 'ring-2 ring-emerald-500/60 rounded-xl' : ''
+        overIndex === index && dragIndex !== null && dragIndex !== index ? 'ring-2 ring-theme-primary/60 rounded-xl' : ''
       ]"
       @mousedown="onMouseDown($event)"
       @dragstart="onDragStart($event, index)"

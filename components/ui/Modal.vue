@@ -5,7 +5,7 @@
       enter-to-class="opacity-100" leave-active-class="transition ease-in duration-300" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
       <div v-if="open" class="fixed inset-0"
-        :class="isMobileFullscreen ? 'bg-white dark:bg-theme-card sm:bg-black/70' : 'bg-black/70'"
+        :class="isMobileFullscreen ? 'bg-white dark:bg-theme-card sm:bg-black/70 sm:dark:bg-black/70' : 'bg-black/70'"
         :style="{ zIndex: backdropZIndex }"
         @click="handleBackdropClick" @wheel.prevent @touchmove.prevent />
     </Transition>
@@ -60,10 +60,10 @@
                     :options="action.children || action.options || []" align="right" teleport>
                     <UiTooltip :content="action.tooltip || (!action.label ? action.label : undefined)" position="top">
                       <button type="button" :disabled="action.disabled"
-                        class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary disabled:cursor-not-allowed disabled:opacity-50"
                         :class="[
                           action.variant === 'primary'
-                            ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
+                            ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-theme-primary hover:bg-theme-primary-hover text-white cursor-pointer shadow-xs active:bg-theme-primary-hover'
                             : action.label
                               ? 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'
                               : action.variant === 'danger'
@@ -81,10 +81,10 @@
                     position="top">
                     <button type="button" :disabled="action.disabled"
                       @click="action.onclick ? action.onclick($event) : (action.onClick ? action.onClick($event) : undefined)"
-                      class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                      class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary disabled:cursor-not-allowed disabled:opacity-50"
                       :class="[
                         action.variant === 'primary'
-                          ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
+                          ? 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-theme-primary hover:bg-theme-primary-hover text-white cursor-pointer shadow-xs active:bg-theme-primary-hover'
                           : action.label
                             ? 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'
                             : action.variant === 'danger'
@@ -101,7 +101,7 @@
                 <UiTooltip v-if="expandable" :content="isExpanded ? 'Minimize' : 'Maximize'" position="top"
                   :class="isMobileFullscreen ? 'hidden sm:inline-flex' : ''">
                   <button type="button" @click="toggleExpand"
-                    class="h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                    class="h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary cursor-pointer"
                     :class="isMobileFullscreen ? 'hidden sm:inline-flex' : 'inline-flex'">
                     <Icon :name="isExpanded ? 'minimize-screen' : 'maximize-screen'" class="text-[14px]" />
                   </button>
@@ -109,7 +109,7 @@
 
                 <!-- Close button -->
                 <button v-if="showCloseButton" type="button" :disabled="loading" @click="close"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
                   <Icon name="cancel-01" class="text-[14px]" />
                 </button>
               </div>
@@ -130,7 +130,7 @@
                 :class="[
                   index === 0 ? 'pl-4 sm:pl-6 pr-4 sm:pr-5' : 'px-4 sm:px-5',
                   activeTab === tab.id
-                    ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                    ? 'text-theme-primary font-bold'
                     : 'text-gray-400 hover:text-gray-650 dark:hover:text-gray-300'
                 ]" @click="!tab.disabled && handleTabClick(tab.id, $event)">
                 <span class="flex items-center gap-1.5">
@@ -138,7 +138,7 @@
                   <span class="font-semibold">{{ tab.label }}</span>
                   <span v-if="tab.count !== undefined && tab.count !== null"
                     class="px-1.5 py-0.5 rounded-full text-[10px] font-bold transition-colors" :class="activeTab === tab.id
-                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                      ? 'bg-theme-primary/10 dark:bg-theme-primary/15 text-theme-primary '
                       : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'">
                     {{ tab.count }}
                   </span>
@@ -153,7 +153,7 @@
 
               <!-- Animated Sliding Active Indicator Bar -->
               <span aria-hidden="true"
-                class="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-emerald-500 dark:bg-emerald-400 rounded-t-sm z-10"
+                class="pointer-events-none absolute bottom-0 left-0 h-0.5 bg-theme-primary rounded-t-sm z-10"
                 :class="tabIndicatorReady ? 'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''"
                 :style="tabIndicatorStyle" />
             </div>
@@ -217,7 +217,7 @@
                         <UiTooltip :content="action.tooltip || (!action.label ? action.label : undefined)"
                           position="top">
                           <button type="button" :disabled="action.disabled"
-                            class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary disabled:cursor-not-allowed disabled:opacity-50"
                             :class="getActionButtonClass(action)">
                             <Icon v-if="action.icon" :name="action.icon" />
                             <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
@@ -230,7 +230,7 @@
                         position="top">
                         <button type="button" :disabled="action.disabled"
                           @click="action.onclick ? action.onclick($event) : (action.onClick ? action.onClick($event) : undefined)"
-                          class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                          class="inline-flex h-7 items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary disabled:cursor-not-allowed disabled:opacity-50"
                           :class="getActionButtonClass(action)">
                           <Icon v-if="action.icon" :name="action.icon" />
                           <span v-if="action.label" class="leading-none text-xs">{{ action.label }}</span>
@@ -240,7 +240,7 @@
 
                     <!-- Close Stack button -->
                     <button v-if="stackShowCloseButton" type="button" @click="emit('close-stack')"
-                      class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                      class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:text-gray-650 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary">
                       <Icon name="cancel-01" />
                     </button>
                   </div>
@@ -462,7 +462,7 @@ const visibleStackActions = computed(() => {
 
 function getActionButtonClass(action: ModalAction) {
   if (action.variant === 'primary') {
-    return 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-xs active:bg-emerald-800'
+    return 'px-3 gap-1.5 rounded-lg text-xs font-semibold bg-theme-primary hover:bg-theme-primary-hover text-white cursor-pointer shadow-xs active:bg-theme-primary-hover'
   }
   if (action.label) {
     return 'px-2.5 gap-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-theme-input dark:hover:bg-theme-hover dark:text-slate-200 border border-slate-200/80 dark:border-theme-border cursor-pointer'

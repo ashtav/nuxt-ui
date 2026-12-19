@@ -32,7 +32,7 @@
       <!-- Editor Container -->
       <div
         ref="containerRef"
-        class="flex flex-col rounded-lg border bg-theme-input border-theme-input focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500"
+        class="flex flex-col rounded-lg border bg-theme-input border-theme-input focus-within:ring-2 focus-within:ring-theme-primary focus-within:border-theme-primary"
         :style="heroStyle"
         :class="[
           isFullscreen
@@ -48,21 +48,21 @@
           <button type="button" @click="execCmd('bold')" title="Bold"
             class="p-1 rounded cursor-pointer transition-colors flex items-center justify-center"
             :class="activeStates.bold
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-bold'
+              ? 'bg-theme-primary/10 text-theme-primary dark:bg-theme-primary/15 font-bold'
               : 'hover:bg-slate-200 dark:hover:bg-theme-hover text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
             <Icon name="text-bold" class="text-sm" />
           </button>
           <button type="button" @click="execCmd('italic')" title="Italic"
             class="p-1 rounded cursor-pointer transition-colors flex items-center justify-center"
             :class="activeStates.italic
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-bold'
+              ? 'bg-theme-primary/10 text-theme-primary dark:bg-theme-primary/15 font-bold'
               : 'hover:bg-slate-200 dark:hover:bg-theme-hover text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
             <Icon name="text-italic" class="text-sm" />
           </button>
           <button type="button" @click="execCmd('underline')" title="Underline"
             class="p-1 rounded cursor-pointer transition-colors flex items-center justify-center"
             :class="activeStates.underline
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-bold'
+              ? 'bg-theme-primary/10 text-theme-primary dark:bg-theme-primary/15 font-bold'
               : 'hover:bg-slate-200 dark:hover:bg-theme-hover text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
             <Icon name="text-underline" class="text-sm" />
           </button>
@@ -72,14 +72,14 @@
           <button type="button" @click="execCmd('insertUnorderedList')" title="Bullet List"
             class="p-1 rounded cursor-pointer transition-colors flex items-center justify-center"
             :class="activeStates.bulletList
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-bold'
+              ? 'bg-theme-primary/10 text-theme-primary dark:bg-theme-primary/15 font-bold'
               : 'hover:bg-slate-200 dark:hover:bg-theme-hover text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
             <Icon name="left-to-right-list-bullet" class="text-sm" />
           </button>
           <button type="button" @click="execCmd('insertOrderedList')" title="Numbered List"
             class="p-1 rounded cursor-pointer transition-colors flex items-center justify-center"
             :class="activeStates.orderedList
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 font-bold'
+              ? 'bg-theme-primary/10 text-theme-primary dark:bg-theme-primary/15 font-bold'
               : 'hover:bg-slate-200 dark:hover:bg-theme-hover text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
             <Icon name="left-to-right-list-number" class="text-sm" />
           </button>

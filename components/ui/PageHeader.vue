@@ -78,8 +78,8 @@
     </div>
   </div>
 
-  <!-- FAB: Teleported to body, fixed bottom-right, mobile only (hidden md+) -->
-  <Teleport to="body" v-if="isMounted">
+  <!-- FAB: Teleported to body, fixed bottom-right, mobile only (hidden md+), KeepAlive-aware -->
+  <Teleport to="body" v-if="isMounted && isActive">
     <template v-for="(action, index) in fabActions" :key="`fab-${index}`">
       <button v-if="action.show !== false" type="button" :disabled="action.disabled || action.loading"
         @click="action.onClick" :title="action.label" :class="[
@@ -100,12 +100,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onActivated, onDeactivated } from 'vue'
 import type { PropType } from 'vue'
 
 const isMounted = ref(false)
+const isActive = ref(true)
 onMounted(() => {
   isMounted.value = true
+})
+onActivated(() => {
+  isActive.value = true
+})
+onDeactivated(() => {
+  isActive.value = false
 })
 
 export interface HeaderAction {

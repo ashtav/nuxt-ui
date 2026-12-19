@@ -19,19 +19,19 @@
         class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-theme-card border shadow-md text-xs font-semibold transition-all duration-200"
         :class="[
           isDone
-            ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 scale-100'
+            ? 'border-theme-primary/40 text-theme-primary scale-100'
             : isReadyToRefresh || isBusy
-              ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400 scale-105'
+              ? 'border-theme-primary/40 text-theme-primary scale-105'
               : 'border-slate-200 dark:border-theme-border text-slate-500 dark:text-slate-400 scale-95'
         ]"
       >
         <!-- Done Checkmark -->
-        <svg v-if="isDone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-emerald-500 shrink-0">
+        <svg v-if="isDone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-theme-primary shrink-0">
           <path d="M20 6 9 17l-5-5" />
         </svg>
 
         <!-- Spinning Loader -->
-        <svg v-else-if="isBusy" class="animate-spin h-3.5 w-3.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24">
+        <svg v-else-if="isBusy" class="animate-spin h-3.5 w-3.5 text-theme-primary shrink-0" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
@@ -50,7 +50,7 @@
               stroke-linecap="round"
               :stroke-dasharray="50.26"
               :stroke-dashoffset="50.26 * (1 - pullRatio)"
-              class="text-emerald-500 transition-[stroke-dashoffset] duration-75"
+              class="text-theme-primary transition-[stroke-dashoffset] duration-75"
             />
           </svg>
         </span>

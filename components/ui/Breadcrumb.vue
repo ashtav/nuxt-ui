@@ -10,7 +10,7 @@
       <NuxtLink
         v-if="item.to && idx < items.length - 1"
         :to="item.to"
-        class="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium transition-colors"
+        class="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-theme-primary font-medium transition-colors"
       >
         <Icon v-if="item.icon" :name="item.icon" class="text-xs shrink-0" />
         <span>{{ item.label }}</span>

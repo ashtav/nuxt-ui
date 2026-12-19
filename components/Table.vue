@@ -219,7 +219,7 @@
                                     :aria-expanded="isRowExpanded(item, index)"
                                     title="Toggle details">
                                     <Icon name="arrow-right-01" class="text-xs transition-transform duration-200"
-                                        :class="{ 'rotate-90 text-emerald-500': isRowExpanded(item, index) }" />
+                                        :class="{ 'rotate-90 text-theme-primary': isRowExpanded(item, index) }" />
                                 </button>
                             </div>
 

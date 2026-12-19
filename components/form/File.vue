@@ -23,7 +23,7 @@
         displayError
           ? 'border-red-500 bg-red-50/20 dark:bg-red-950/15'
           : isDragging
-            ? 'border-theme-primary bg-emerald-50/40 dark:bg-emerald-950/25 scale-[1.01]'
+            ? 'border-theme-primary bg-theme-primary/10 dark:bg-theme-primary/15 scale-[1.01]'
             : 'border-slate-300 dark:border-theme-border bg-slate-50/60 dark:bg-theme-input/50 hover:border-theme-primary/70 hover:bg-slate-50 dark:hover:bg-theme-hover/40'
       ]"
     >
@@ -36,7 +36,7 @@
       />
       <div
         v-else
-        class="h-10 w-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/40"
+        class="h-10 w-10 rounded-xl bg-theme-primary/10 dark:bg-theme-primary/15 text-theme-primary flex items-center justify-center border border-theme-primary/30 "
       >
         <Icon name="cloud-upload" class="text-xl" />
       </div>
@@ -70,7 +70,7 @@
         :class="[
           displayError
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input bg-theme-input focus:ring-emerald-500 focus:border-emerald-500',
+            : 'border-theme-input bg-theme-input focus:ring-theme-primary focus:border-theme-primary',
           hasValue ? 'pr-32' : 'pr-[100px]'
         ]" @click="triggerFileSelect" />
 
@@ -85,7 +85,7 @@
 
         <!-- Minimalist Select File Button -->
         <button type="button" :disabled="loading" @click="triggerFileSelect"
-          class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-650 hover:text-emerald-600 dark:text-slate-350 dark:hover:text-emerald-450 hover:bg-slate-100 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-theme-border cursor-pointer">
+          class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-650 hover:text-theme-primary dark:text-slate-350 dark:hover:text-emerald-450 hover:bg-slate-100 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-theme-border cursor-pointer">
           <Icon name="file-attachment" size="xs" class="shrink-0 text-slate-400 dark:text-slate-500" />
           <span>Select file</span>
         </button>

@@ -42,7 +42,7 @@
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">3. Configuring Theme, Radius, Surface &amp; Border Colors</h2>
       </div>
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-        The built-in <code class="font-mono text-xs">nuxtUi</code> module injects your CSS variables directly into the SSR <code class="font-mono text-xs">&lt;head&gt;</code> so there is <strong>zero Flash of Unstyled Content (FOUC)</strong>. You can customize primary colors, master border radius, default light/dark mode, and every surface/border token for both Light and Dark modes.
+        The built-in <code class="font-mono text-xs">nuxtUi</code> module injects high-specificity (<code class="font-mono text-xs">html:root</code> / <code class="font-mono text-xs">html.dark</code>) CSS variables directly into the SSR <code class="font-mono text-xs">&lt;head&gt;</code> so there is <strong>zero Flash of Unstyled Content (FOUC)</strong> and all <code class="font-mono text-xs">Form*</code> &amp; <code class="font-mono text-xs">Ui*</code> components automatically inherit your primary brand color. Keys inside <code class="font-mono text-xs">light</code> and <code class="font-mono text-xs">dark</code> accept both <code class="font-mono text-xs">kebab-case</code> and <code class="font-mono text-xs">camelCase</code>.
       </p>
       <DocCodeBlock :code="themeConfigCode" title="nuxt.config.ts — nuxtUi options" />
 
@@ -63,7 +63,7 @@
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primary</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#047857'</td><td class="px-4 py-2.5">Primary brand accent color (<code class="font-mono">--primary</code>).</td></tr>
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primaryHover</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#065f46'</td><td class="px-4 py-2.5">Hover state for primary buttons &amp; links (<code class="font-mono">--primary-hover</code>).</td></tr>
             <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">primarySoft</td><td class="px-4 py-2.5 font-mono text-slate-500">string</td><td class="px-4 py-2.5 font-mono">'#ecfdf5'</td><td class="px-4 py-2.5">Soft tinted background for active pills &amp; badges (<code class="font-mono">--primary-soft</code>).</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-emerald-600 dark:text-emerald-400">light / dark</td><td class="px-4 py-2.5 font-mono text-slate-500">Record&lt;string, string&gt;</td><td class="px-4 py-2.5 font-mono">{}</td><td class="px-4 py-2.5">Override any CSS variable for <code class="font-mono">:root</code> (light) or <code class="font-mono">html.dark</code> (dark).</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-theme-primary">light / dark</td><td class="px-4 py-2.5 font-mono text-slate-500">Record&lt;string, string&gt;</td><td class="px-4 py-2.5 font-mono">{}</td><td class="px-4 py-2.5">Override any CSS variable for <code class="font-mono">html:root</code> (light) or <code class="font-mono">html.dark</code> (dark). Supports both <code class="font-mono">kebab-case</code> and <code class="font-mono">camelCase</code> keys.</td></tr>
           </tbody>
         </table>
       </div>
@@ -119,10 +119,16 @@
 <script setup lang="ts">
 definePageMeta({ title: 'Documentation' })
 
-const setupCode = `// nuxt.config.ts
+const setupCode = `// Install via yarn / npm (recommended for lockfile reproducibility):
+// yarn add https://github.com/ashtav/nuxt-ui.git
+
+// nuxt.config.ts
 export default defineNuxtConfig({
-  extends: ['github:ashtav/nuxt-ui']
-})`
+  extends: ['nuxt-ui'] // or 'github:ashtav/nuxt-ui'
+})
+
+// Note: If your app has a custom tailwind.config.js, include:
+// content: [..., './node_modules/nuxt-ui/components/**/*.{vue,js,ts}']`
 
 const appVueCode = `<template>
   <NuxtLayout>

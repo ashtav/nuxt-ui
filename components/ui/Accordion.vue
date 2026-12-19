@@ -20,13 +20,13 @@
         @click="toggle(getItemKey(item, idx))"
       >
         <span class="flex items-center gap-2.5 min-w-0">
-          <Icon v-if="item.icon" :name="item.icon" class="text-base text-emerald-500 shrink-0" />
+          <Icon v-if="item.icon" :name="item.icon" class="text-base text-theme-primary shrink-0" />
           <span class="text-sm font-semibold text-slate-900 dark:text-white truncate">{{ item.title }}</span>
         </span>
         <Icon
           name="arrow-down-01"
           class="text-sm text-slate-400 transition-transform duration-200 shrink-0"
-          :class="isOpen(getItemKey(item, idx)) ? 'rotate-180 text-emerald-500' : ''"
+          :class="isOpen(getItemKey(item, idx)) ? 'rotate-180 text-theme-primary' : ''"
         />
       </button>
 

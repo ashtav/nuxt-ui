@@ -15,7 +15,7 @@
       <input v-model="confirmState.typedValue" type="text" autocomplete="off" spellcheck="false"
         :disabled="confirmState.loading"
         :placeholder="confirmState.confirmValuePlaceholder || 'Type matching text...'"
-        class="flex h-10 w-full rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50" />
+        class="flex h-10 w-full rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 transition-all focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary disabled:cursor-not-allowed disabled:opacity-50" />
     </div>
 
     <!-- Prompt input, hanya muncul kalau promptInput di-set true -->
@@ -25,10 +25,10 @@
       </label>
       <textarea v-if="confirmState.inputMode === 'textarea'" v-model="confirmState.typedValue" rows="3"
         :placeholder="confirmState.promptInputPlaceholder || 'Type a reason...'" :disabled="confirmState.loading"
-        class="flex w-full rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 resize-y" />
+        class="flex w-full rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 transition-all focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary disabled:cursor-not-allowed disabled:opacity-50 resize-y" />
       <input v-else v-model="confirmState.typedValue" type="text" autocomplete="off"
         :placeholder="confirmState.promptInputPlaceholder || 'Type a reason...'" :disabled="confirmState.loading"
-        class="flex h-10 w-full rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50" />
+        class="flex h-10 w-full rounded-lg border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-input px-3 py-2 text-sm text-slate-900 dark:text-slate-100 transition-all focus:outline-none focus:ring-2 focus:ring-theme-primary focus:border-theme-primary disabled:cursor-not-allowed disabled:opacity-50" />
     </div>
 
     <!-- Checkbox option, hanya muncul kalau checkbox di-set true -->
@@ -44,10 +44,10 @@
             v-model="confirmState.checkboxValue"
             type="checkbox"
             :disabled="confirmState.loading"
-            class="peer absolute inset-0 h-4 w-4 shrink-0 appearance-none rounded-[4px] border transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:cursor-not-allowed cursor-pointer"
+            class="peer absolute inset-0 h-4 w-4 shrink-0 appearance-none rounded-[4px] border transition-all focus:outline-none focus:ring-2 focus:ring-theme-primary disabled:cursor-not-allowed cursor-pointer"
             :class="[
               confirmState.checkboxValue
-                ? 'border-emerald-500 bg-emerald-500'
+                ? 'border-theme-primary bg-theme-primary'
                 : 'border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-theme-app hover:border-slate-400 dark:hover:border-slate-500'
             ]"
           />

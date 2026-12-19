@@ -58,7 +58,7 @@
               icon="paint-brush-04"
               :class="[
                 isFilterOpen ? 'bg-slate-200/70 dark:bg-theme-hover' : '',
-                currentFilterId !== 'normal' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''
+                currentFilterId !== 'normal' ? 'text-theme-primary font-bold' : ''
               ]"
               :disabled="isProcessing"
               @click="isFilterOpen = !isFilterOpen"
@@ -88,7 +88,7 @@
               <div
                 class="relative w-12 h-12 rounded-lg overflow-hidden border-2 transition-all bg-slate-900 dark:bg-theme-card"
                 :class="currentFilterId === filter.id
-                  ? 'border-emerald-500 ring-2 ring-emerald-500/30 shadow-sm'
+                  ? 'border-theme-primary ring-2 ring-theme-primary/30 shadow-sm'
                   : 'border-slate-200 dark:border-theme-border group-hover:border-slate-300 dark:group-hover:border-slate-600'"
               >
                 <img
@@ -102,7 +102,7 @@
               <span
                 class="text-[11px] leading-tight transition-colors whitespace-nowrap"
                 :class="currentFilterId === filter.id
-                  ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                  ? 'font-semibold text-theme-primary '
                   : 'font-normal text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200'"
               >
                 {{ filter.name }}

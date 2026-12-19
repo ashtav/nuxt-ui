@@ -69,7 +69,7 @@
                 <span class="text-xs font-bold text-slate-900 dark:text-white">Calendar Settings</span>
                 <button
                   type="button"
-                  class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  class="text-[11px] font-medium text-theme-primary hover:underline cursor-pointer"
                   @click="resetSettings"
                 >
                   Reset
@@ -163,9 +163,9 @@
                 class="h-7 w-7 mx-auto rounded-full text-[11px] flex items-center justify-center transition-colors cursor-pointer relative"
                 :class="[
                   cell.dateStr === currentDate.format('YYYY-MM-DD')
-                    ? 'bg-emerald-500 text-white font-bold shadow-xs'
+                    ? 'bg-theme-primary text-white font-bold shadow-xs'
                     : cell.isToday
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold'
+                      ? 'bg-theme-primary/15 text-theme-primary font-bold'
                       : cell.isCurrentMonth
                         ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-theme-hover'
                         : 'text-slate-400/60 dark:text-slate-600'
@@ -175,7 +175,7 @@
                 {{ cell.day }}
                 <span
                   v-if="hasEventsOn(cell.dateStr) && cell.dateStr !== currentDate.format('YYYY-MM-DD')"
-                  class="absolute bottom-0.5 w-1 h-1 rounded-full bg-emerald-500"
+                  class="absolute bottom-0.5 w-1 h-1 rounded-full bg-theme-primary"
                 />
               </button>
             </div>
@@ -187,7 +187,7 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calendars</span>
               <button
                 type="button"
-                class="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                class="text-[11px] text-theme-primary hover:underline cursor-pointer"
                 @click="toggleAllCategories"
               >
                 {{ activeCategories.length === categories.length ? 'None' : 'All' }}
@@ -249,7 +249,7 @@
                 <span
                   class="w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center"
                   :class="cell.isToday
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-theme-primary text-white'
                     : cell.isCurrentMonth
                       ? 'text-slate-700 dark:text-slate-200'
                       : 'text-slate-400 dark:text-slate-600'"
@@ -294,7 +294,7 @@
                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ day.dayName }}</div>
                 <div
                   class="mt-0.5 w-7 h-7 mx-auto rounded-full text-xs font-bold flex items-center justify-center"
-                  :class="day.isToday ? 'bg-emerald-500 text-white' : 'text-slate-800 dark:text-slate-200'"
+                  :class="day.isToday ? 'bg-theme-primary text-white' : 'text-slate-800 dark:text-slate-200'"
                 >
                   {{ day.dayNum }}
                 </div>
@@ -330,7 +330,7 @@
                 <div
                   v-for="h in hours"
                   :key="h"
-                  class="border-b border-slate-100 dark:border-theme-border/60 hover:bg-emerald-500/5 transition-colors cursor-pointer"
+                  class="border-b border-slate-100 dark:border-theme-border/60 hover:bg-theme-primary/5 transition-colors cursor-pointer"
                   :style="{ height: `${slotHeight}px` }"
                   @click="emit('slot-click', { date: day.dateStr, hour: h })"
                 />

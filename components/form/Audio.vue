@@ -21,8 +21,8 @@
         :class="[
           displayError
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input bg-theme-input focus:ring-emerald-500 focus:border-emerald-500',
-          isLocalFileOrRecording ? 'bg-slate-50/50 dark:bg-theme-hover cursor-default font-medium text-emerald-700 dark:text-emerald-400' : ''
+            : 'border-theme-input bg-theme-input focus:ring-theme-primary focus:border-theme-primary',
+          isLocalFileOrRecording ? 'bg-slate-50/50 dark:bg-theme-hover cursor-default font-medium text-theme-primary ' : ''
         ]"
         :style="inputPaddingRightStyle" />
 
@@ -34,9 +34,9 @@
           <div class="flex items-center gap-2 min-w-0 pr-2">
             <span class="relative flex h-2 w-2 shrink-0">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-theme-primary"></span>
             </span>
-            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate">
+            <span class="text-xs font-medium text-theme-primary truncate">
               Playing: <span class="text-slate-700 dark:text-slate-300 font-normal">{{ formattedPlaybackTime }}</span>
             </span>
           </div>
@@ -49,7 +49,7 @@
           <!-- Sleek progress bar at bottom spanning full width -->
           <div class="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-100 dark:bg-theme-border overflow-hidden">
             <div
-              class="h-full bg-emerald-500 transition-all duration-100 ease-linear"
+              class="h-full bg-theme-primary transition-all duration-100 ease-linear"
               :style="{ width: `${playbackProgress}%` }"
             ></div>
           </div>
@@ -96,7 +96,7 @@
             :class="[
               isPlaying
                 ? 'text-red-600 dark:text-red-400 bg-white dark:bg-theme-card hover:bg-red-50 dark:hover:bg-red-950/50 border-red-200 dark:border-red-800/60 shadow-xs'
-                : 'text-slate-600 hover:text-emerald-600 dark:text-slate-300 dark:hover:text-emerald-400 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover border-slate-200 dark:border-theme-border'
+                : 'text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover border-slate-200 dark:border-theme-border'
             ]"
             :title="isPlaying ? 'Stop playback' : 'Play recorded audio'"
           >
@@ -122,7 +122,7 @@
             type="button"
             :disabled="loading"
             @click="triggerFileSelect"
-            class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-600 hover:text-emerald-600 dark:text-slate-300 dark:hover:text-emerald-400 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
+            class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
             title="Select audio file from local device"
           >
             <Icon name="file-attachment" size="xs" class="shrink-0 text-slate-400 dark:text-slate-500" />
@@ -136,7 +136,7 @@
             type="button"
             :disabled="loading"
             @click="startRecording"
-            class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-600 hover:text-emerald-600 dark:text-slate-300 dark:hover:text-emerald-400 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
+            class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
             title="Record audio via microphone"
           >
             <Icon name="mic-01" class="shrink-0 text-slate-400 dark:text-slate-500" />

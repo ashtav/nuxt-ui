@@ -15,7 +15,7 @@
           readonly ? 'cursor-default select-none focus:ring-0 focus:border-theme-input' : '',
           error
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input bg-theme-input focus:ring-emerald-500 focus:border-emerald-500'
+            : 'border-theme-input bg-theme-input focus:ring-theme-primary focus:border-theme-primary'
         ]">
         <div class="flex items-center gap-2 truncate flex-1 min-w-0">
           <svg v-if="!readonly" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -31,7 +31,7 @@
               <span class="text-slate-400">–</span>
               <span>{{ rangeEnd }}</span>
               <span v-if="formattedDuration"
-                class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1 py-0.2 rounded">
+                class="text-[10px] font-bold text-theme-primary bg-theme-primary/10 dark:bg-theme-primary/15 px-1 py-0.2 rounded">
                 {{ formattedDuration }}
               </span>
             </span>
@@ -51,7 +51,7 @@
         <!-- Clear or Chevron -->
         <div v-if="!readonly" class="flex items-center gap-1.5 shrink-0 ml-1.5">
           <button v-if="clearable && hasValue && !disabled" type="button" @click.stop="clearTime"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-emerald-500 flex items-center justify-center">
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-theme-primary flex items-center justify-center">
             <Icon name="cancel-01" class="text-xs" />
           </button>
           <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -90,7 +90,7 @@
                 <button type="button" @click="setTab('start')"
                   class="flex flex-col items-start px-2.5 py-1.5 rounded-lg transition-all cursor-pointer" :class="[
                     activeRangeTab === 'start'
-                      ? 'bg-theme-card text-emerald-600 dark:text-emerald-400 shadow-xs ring-1 ring-emerald-500/40'
+                      ? 'bg-theme-card text-theme-primary shadow-xs ring-1 ring-theme-primary/40'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   ]">
                   <span class="text-[9px] uppercase tracking-wider font-bold text-slate-400">Start</span>
@@ -100,7 +100,7 @@
                 <button type="button" @click="setTab('end')"
                   class="flex flex-col items-start px-2.5 py-1.5 rounded-lg transition-all cursor-pointer" :class="[
                     activeRangeTab === 'end'
-                      ? 'bg-theme-card text-emerald-600 dark:text-emerald-400 shadow-xs ring-1 ring-emerald-500/40'
+                      ? 'bg-theme-card text-theme-primary shadow-xs ring-1 ring-theme-primary/40'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   ]">
                   <span class="text-[9px] uppercase tracking-wider font-bold text-slate-400">End</span>
@@ -113,11 +113,11 @@
             <div v-else class="mb-3 flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-theme-app border border-theme-border/60">
               <div class="flex items-baseline gap-1 font-mono">
                 <span class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ pad(currentEditingHour) }}</span>
-                <span class="text-xl font-bold text-emerald-500 animate-pulse">:</span>
+                <span class="text-xl font-bold text-theme-primary animate-pulse">:</span>
                 <span class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ pad(currentEditingMinute) }}</span>
               </div>
               <button type="button" @click="setNow"
-                class="px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/60 hover:bg-emerald-200/80 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer">
+                class="px-2.5 py-1 text-[11px] font-semibold text-theme-primary bg-theme-primary/10 dark:bg-theme-primary/15 hover:bg-emerald-200/80 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer">
                 Now
               </button>
             </div>
@@ -137,7 +137,7 @@
               >
                 <!-- Fixed Center Selection Band -->
                 <div
-                  class="pointer-events-none absolute inset-x-1.5 h-[32px] rounded-lg bg-emerald-500/12 dark:bg-emerald-500/18 border border-emerald-500/30 z-10"
+                  class="pointer-events-none absolute inset-x-1.5 h-[32px] rounded-lg bg-theme-primary/12 /18 border border-theme-primary/30 z-10"
                   :class="isMobileSheet ? 'top-[96px]' : 'top-[64px]'"
                 />
 
@@ -159,7 +159,7 @@
                     class="w-full h-[32px] snap-center flex items-center justify-center font-mono transition-all duration-150 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
                     :class="[
                       Math.round(hourScrollIndex) === idx
-                        ? (isMobileSheet ? 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400')
+                        ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
                         : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200')
                     ]"
                   >
@@ -187,7 +187,7 @@
                     class="w-full h-[32px] snap-center flex items-center justify-center font-mono transition-all duration-150 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
                     :class="[
                       Math.round(minuteScrollIndex) === idx
-                        ? (isMobileSheet ? 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400')
+                        ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
                         : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200')
                     ]"
                   >

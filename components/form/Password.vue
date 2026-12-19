@@ -95,7 +95,7 @@
             class="h-8 w-8 shrink-0 flex items-center justify-center bg-theme-card hover:bg-theme-hover border border-theme-border rounded-lg transition-all focus:outline-none cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title="Copy Password" :disabled="!modelValue">
             <Icon :name="copiedState ? 'tick-02' : 'copy-02'" size="xs"
-              :class="copiedState ? 'text-emerald-500' : 'text-slate-500 dark:text-slate-400'" />
+              :class="copiedState ? 'text-theme-primary' : 'text-slate-500 dark:text-slate-400'" />
           </button>
         </div>
           </div>

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex items-center justify-center font-black select-none tracking-tighter text-white bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 shadow-md shadow-emerald-500/25 ring-1 ring-white/20 transition-all duration-300"
+    class="flex items-center justify-center font-black select-none tracking-tighter text-white bg-gradient-to-tr from-theme-primary via-emerald-500 to-teal-400 shadow-md shadow-theme-primary/25 ring-1 ring-white/20 transition-all duration-300"
     :class="[sizeClasses, rounded]"
   >
     <span class="leading-none transform -translate-y-[0.5px] font-sans">{{ letter }}</span>

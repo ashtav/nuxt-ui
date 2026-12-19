@@ -21,10 +21,10 @@
       <slot name="badge" :value="numericValue">
         <span
           v-if="showValueBadge"
-          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-2xs shrink-0"
+          class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-theme-primary/10 dark:bg-theme-primary/15 text-theme-primary border border-theme-primary/30 shadow-2xs shrink-0"
         >
           <span>{{ formattedValue }}</span>
-          <span v-if="unit" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{{ unit }}</span>
+          <span v-if="unit" class="text-[11px] font-medium text-theme-primary ">{{ unit }}</span>
         </span>
       </slot>
     </div>
@@ -97,7 +97,7 @@
       <div class="relative w-full h-1 rounded-full bg-slate-200 dark:bg-theme-input overflow-hidden pointer-events-none">
         <!-- Active Progress Fill -->
         <div
-          class="absolute top-0 bottom-0 bg-emerald-500 dark:bg-emerald-500 rounded-full"
+          class="absolute top-0 bottom-0 bg-theme-primary rounded-full"
           :style="isRangeMode
             ? { left: `${rangeStartPct}%`, width: `${Math.max(0, rangeEndPct - rangeStartPct)}%` }
             : { left: '0%', width: `${progressPercentage}%` }"
@@ -107,8 +107,8 @@
       <!-- Custom Visual Thumb(s) with Halo Glow & Floating Tooltip -->
       <template v-if="isRangeMode">
         <div
-          class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-theme-card border-2 border-emerald-500 dark:border-emerald-400 transition-[transform,box-shadow] duration-150 pointer-events-none"
-          :class="activeThumb === 'start' ? 'scale-125 ring-4 ring-emerald-500/25 shadow-md shadow-emerald-500/30 z-30' : 'shadow-xs'"
+          class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-theme-card border-2 border-theme-primary transition-[transform,box-shadow] duration-150 pointer-events-none"
+          :class="activeThumb === 'start' ? 'scale-125 ring-4 ring-theme-primary/25 shadow-md shadow-theme-primary/30 z-30' : 'shadow-xs'"
           :style="{ left: getThumbLeft(rangeStartPct) }"
         >
           <span
@@ -121,8 +121,8 @@
           </span>
         </div>
         <div
-          class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-theme-card border-2 border-emerald-500 dark:border-emerald-400 transition-[transform,box-shadow] duration-150 pointer-events-none"
-          :class="activeThumb === 'end' ? 'scale-125 ring-4 ring-emerald-500/25 shadow-md shadow-emerald-500/30 z-30' : 'shadow-xs'"
+          class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-theme-card border-2 border-theme-primary transition-[transform,box-shadow] duration-150 pointer-events-none"
+          :class="activeThumb === 'end' ? 'scale-125 ring-4 ring-theme-primary/25 shadow-md shadow-theme-primary/30 z-30' : 'shadow-xs'"
           :style="{ left: getThumbLeft(rangeEndPct) }"
         >
           <span
@@ -137,8 +137,8 @@
       </template>
       <div
         v-else
-        class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-theme-card border-2 border-emerald-500 dark:border-emerald-400 transition-[transform,box-shadow] duration-150 pointer-events-none"
-        :class="activeThumb === 'single' ? 'scale-125 ring-4 ring-emerald-500/25 shadow-md shadow-emerald-500/30 z-30' : 'shadow-xs group-hover:scale-110'"
+        class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white dark:bg-theme-card border-2 border-theme-primary transition-[transform,box-shadow] duration-150 pointer-events-none"
+        :class="activeThumb === 'single' ? 'scale-125 ring-4 ring-theme-primary/25 shadow-md shadow-theme-primary/30 z-30' : 'shadow-xs group-hover:scale-110'"
         :style="{ left: getThumbLeft(progressPercentage) }"
       >
         <span
@@ -161,9 +161,9 @@
         v-for="(tick, idx) in tickItems"
         :key="tick.value"
         type="button"
-        class="absolute top-0 cursor-pointer transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 text-center whitespace-nowrap select-none"
+        class="absolute top-0 cursor-pointer transition-colors hover:text-theme-primary text-center whitespace-nowrap select-none"
         :style="getTickStyle(tick, idx)"
-        :class="isTickActive(tick.value) ? 'text-emerald-600 dark:text-emerald-400 font-bold' : ''"
+        :class="isTickActive(tick.value) ? 'text-theme-primary font-bold' : ''"
         @click="setValue(tick.value)"
       >
         <span>{{ tick.label ?? tick.value }}</span>

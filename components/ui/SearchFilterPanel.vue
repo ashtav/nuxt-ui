@@ -7,7 +7,7 @@
         <!-- Per Page Dropdown -->
         <UiDropdownMenu v-if="showPerPage" :options="perPageDropdownOptions" align="left" width="w-28">
           <button type="button"
-            class="h-9 px-2.5 flex items-center gap-1.5 text-xs bg-slate-100 focus:bg-white dark:bg-theme-input dark:focus:bg-theme-hover border border-transparent dark:border-theme-border focus:border-emerald-500/35 rounded-lg outline-none text-slate-700 dark:text-slate-300 transition-all hover:bg-slate-200 dark:hover:bg-theme-hover cursor-pointer whitespace-nowrap shrink-0 select-none">
+            class="h-9 px-2.5 flex items-center gap-1.5 text-xs bg-slate-100 focus:bg-white dark:bg-theme-input dark:focus:bg-theme-hover border border-transparent dark:border-theme-border focus:border-theme-primary/35 rounded-lg outline-none text-slate-700 dark:text-slate-300 transition-all hover:bg-slate-200 dark:hover:bg-theme-hover cursor-pointer whitespace-nowrap shrink-0 select-none">
             <span>{{ perPage }} / page</span>
             <Icon name="arrow-down-01" class="text-[10px] text-slate-400 dark:text-slate-500" />
           </button>
@@ -23,7 +23,7 @@
             </span>
             <input :value="searchQuery" @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
               type="text" name="search" autocomplete="off" :placeholder="searchPlaceholder"
-              class="w-full h-9 pl-9 pr-9 py-0 text-xs bg-slate-100 focus:bg-white dark:bg-theme-input dark:focus:bg-theme-hover border border-transparent dark:border-theme-border focus:border-emerald-500/35 rounded-lg outline-none text-slate-850 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-200" />
+              class="w-full h-9 pl-9 pr-9 py-0 text-xs bg-slate-100 focus:bg-white dark:bg-theme-input dark:focus:bg-theme-hover border border-transparent dark:border-theme-border focus:border-theme-primary/35 rounded-lg outline-none text-slate-850 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 transition-all duration-200" />
             <button v-if="searchQuery" @click="emit('update:searchQuery', '')"
               class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-655 dark:text-slate-500 dark:hover:text-slate-355 transition-colors cursor-pointer"
               type="button" title="Clear search">

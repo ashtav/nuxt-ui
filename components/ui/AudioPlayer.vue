@@ -4,7 +4,7 @@
     v-if="minimal"
     tabindex="0"
     @keydown="handleKeydown"
-    class="w-full rounded-2xl px-3 py-2.5 bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border flex items-center gap-3 select-none transition-all shadow-sm hover:border-slate-300 dark:hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+    class="w-full rounded-2xl px-3 py-2.5 bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border flex items-center gap-3 select-none transition-all shadow-sm hover:border-slate-300 dark:hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-theme-primary/30"
   >
     <audio
       ref="audioRef"
@@ -24,8 +24,8 @@
     <!-- Play/Pause Pill Button -->
     <button
       type="button"
-      class="w-9 h-9 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      :class="isPlaying ? 'shadow-md shadow-emerald-500/30 ring-4 ring-emerald-500/15' : 'shadow-xs'"
+      class="w-9 h-9 rounded-full bg-theme-primary hover:bg-theme-primary-hover text-white flex items-center justify-center shrink-0 transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      :class="isPlaying ? 'shadow-md shadow-theme-primary/30 ring-4 ring-theme-primary/15' : 'shadow-xs'"
       :disabled="isLoading || !src || isPlayDisabled"
       :title="isPlaying ? (allowPause ? 'Pause' : 'Playing') : 'Play'"
       @click="togglePlay"
@@ -58,17 +58,17 @@
         <div class="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-theme-input relative overflow-hidden">
           <div
             v-if="seekable && hoverPercent !== null"
-            class="absolute inset-y-0 left-0 bg-emerald-500/20 rounded-full pointer-events-none"
+            class="absolute inset-y-0 left-0 bg-theme-primary/20 rounded-full pointer-events-none"
             :style="{ width: `${hoverPercent}%` }"
           />
           <div
-            class="relative h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+            class="relative h-full bg-gradient-to-r from-theme-primary to-teal-400 rounded-full"
             :style="{ width: progressPercent > 0 ? (seekable ? `calc((100% - 12px) * ${progressPercent / 100} + 6px)` : `${progressPercent}%`) : '0px' }"
           />
         </div>
         <div
           v-if="seekable"
-          class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white border-2 border-emerald-500 shadow-sm pointer-events-none transition-transform duration-150"
+          class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white border-2 border-theme-primary shadow-sm pointer-events-none transition-transform duration-150"
           :class="isSeeking ? 'scale-125' : 'scale-0 group-hover:scale-100'"
           :style="{ left: `calc((100% - 12px) * ${progressPercent / 100})` }"
         />
@@ -91,7 +91,7 @@
         class="px-2 py-0.5 rounded-md text-[10px] font-semibold"
         :class="isLimitReached
           ? 'bg-rose-500/10 text-rose-500'
-          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'"
+          : 'bg-theme-primary/10 text-theme-primary '"
       >
         {{ remainingPlays }}/{{ maxPlays }}
       </span>
@@ -122,12 +122,12 @@
     v-else
     tabindex="0"
     @keydown="handleKeydown"
-    class="relative overflow-hidden bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border rounded-2xl select-none transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-500/30 flex flex-col"
+    class="relative overflow-hidden bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border rounded-2xl select-none transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-theme-primary/30 flex flex-col"
     :class="compact ? 'p-3.5 gap-2.5' : 'p-4 gap-3'"
   >
     <!-- Subtle ambient emerald glow when playing -->
     <div
-      class="pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl transition-opacity duration-500"
+      class="pointer-events-none absolute -top-12 -left-12 w-36 h-36 rounded-full bg-theme-primary/15 blur-2xl transition-opacity duration-500"
       :class="isPlaying ? 'opacity-100' : 'opacity-0'"
     />
 
@@ -153,8 +153,8 @@
         <div
           class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300"
           :class="isPlaying
-            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25'
-            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'"
+            ? 'bg-theme-primary text-white shadow-md shadow-theme-primary/25'
+            : 'bg-theme-primary/10 text-theme-primary border border-theme-primary/20'"
         >
           <!-- Animated 3-bar Equalizer when playing -->
           <div v-if="isPlaying" class="flex items-end gap-[2.5px] h-3.5">
@@ -180,7 +180,7 @@
           class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
           :class="isLimitReached
             ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
-            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'"
+            : 'bg-theme-primary/10 text-theme-primary border-theme-primary/20'"
         >
           {{ isLimitReached ? 'Limit reached' : `${remainingPlays} of ${maxPlays} left` }}
         </span>
@@ -221,18 +221,18 @@
         >
           <div
             v-if="seekable && hoverPercent !== null"
-            class="absolute inset-y-0 left-0 bg-emerald-500/20 rounded-full pointer-events-none"
+            class="absolute inset-y-0 left-0 bg-theme-primary/20 rounded-full pointer-events-none"
             :style="{ width: `${hoverPercent}%` }"
           />
           <div
-            class="relative h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+            class="relative h-full bg-gradient-to-r from-theme-primary to-teal-400 rounded-full"
             :style="{ width: progressPercent > 0 ? (seekable ? `calc((100% - 14px) * ${progressPercent / 100} + 7px)` : `${progressPercent}%`) : '0px' }"
           />
         </div>
 
         <div
           v-if="seekable"
-          class="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-emerald-500 shadow-sm pointer-events-none transition-transform duration-150"
+          class="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-theme-primary shadow-sm pointer-events-none transition-transform duration-150"
           :class="isSeeking ? 'scale-125' : 'scale-90 group-hover:scale-110'"
           :style="{ left: `calc((100% - 14px) * ${progressPercent / 100})` }"
         />
@@ -276,8 +276,8 @@
 
         <button
           type="button"
-          class="w-10 h-10 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          :class="isPlaying ? 'shadow-lg shadow-emerald-500/30 ring-4 ring-emerald-500/15' : 'shadow-sm'"
+          class="w-10 h-10 rounded-full bg-theme-primary hover:bg-theme-primary-hover text-white flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          :class="isPlaying ? 'shadow-lg shadow-theme-primary/30 ring-4 ring-theme-primary/15' : 'shadow-sm'"
           :disabled="isLoading || !src || isPlayDisabled"
           :title="isPlaying ? (allowPause ? 'Pause' : 'Playing') : 'Play'"
           @click="togglePlay"
@@ -316,7 +316,7 @@
             step="0.05"
             :value="isMuted ? 0 : volume"
             @input="onVolumeInput"
-            class="hidden sm:block w-14 h-1 accent-emerald-500 cursor-pointer rounded-full"
+            class="hidden sm:block w-14 h-1 accent-theme-primary cursor-pointer rounded-full"
             aria-label="Volume"
           />
         </template>

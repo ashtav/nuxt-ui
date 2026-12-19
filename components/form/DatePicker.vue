@@ -22,7 +22,7 @@
           readonly ? 'cursor-default select-none focus:ring-0 focus:border-theme-input' : '',
           error
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input bg-theme-input focus:ring-emerald-500 focus:border-emerald-500'
+            : 'border-theme-input bg-theme-input focus:ring-theme-primary focus:border-theme-primary'
         ]">
         <span class="truncate" :class="!displayText && 'text-slate-400 dark:text-slate-500'">
           {{ displayText || placeholder }}
@@ -76,7 +76,7 @@
 
               <button type="button" @click="showYearSelector = !showYearSelector"
                 :class="isMobileSheet ? 'text-sm px-2.5 py-1' : 'text-xs px-2 py-0.5'"
-                class="font-semibold text-slate-800 dark:text-slate-100 hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors rounded hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1 cursor-pointer">
+                class="font-semibold text-slate-800 dark:text-slate-100 hover:text-theme-primary transition-colors rounded hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1 cursor-pointer">
                 <span>{{ showYearSelector ? viewYear : (effectiveMode === 'month' ? viewYear : monthLabel) }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"
@@ -111,7 +111,7 @@
                     <span class="py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Min</span>
                   </div>
                   <div class="relative grid grid-cols-2 time-wheel-mask h-[192px]">
-                    <div class="pointer-events-none absolute inset-x-1.5 top-[80px] h-[32px] rounded-lg bg-emerald-500/12 dark:bg-emerald-500/18 border border-emerald-500/30 z-10" />
+                    <div class="pointer-events-none absolute inset-x-1.5 top-[80px] h-[32px] rounded-lg bg-theme-primary/12 /18 border border-theme-primary/30 z-10" />
                     <!-- Hours Wheel -->
                     <div
                       ref="timeHoursRef"
@@ -125,7 +125,7 @@
                         @click="selectWheelHour(h - 1)"
                         class="w-full h-[32px] snap-center flex items-center justify-center font-mono cursor-pointer"
                         :class="Math.round(hourScrollIndex) === (h - 1)
-                          ? (isMobileSheet ? 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400')
+                          ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
                           : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400')"
                       >
                         <span class="inline-block will-change-transform" :style="getTimeWheelItemStyle(h - 1, hourScrollIndex)">
@@ -146,7 +146,7 @@
                         @click="selectWheelMinute(m - 1)"
                         class="w-full h-[32px] snap-center flex items-center justify-center font-mono cursor-pointer"
                         :class="Math.round(minuteScrollIndex) === (m - 1)
-                          ? (isMobileSheet ? 'text-xl font-extrabold text-emerald-600 dark:text-emerald-400' : 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400')
+                          ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
                           : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400')"
                       >
                         <span class="inline-block will-change-transform" :style="getTimeWheelItemStyle(m - 1, minuteScrollIndex)">
@@ -164,7 +164,7 @@
                     class="text-center transition-colors font-medium"
                     :class="[
                       isMobileSheet ? 'py-3 text-sm' : 'py-2 text-[13px]',
-                      year === viewYear ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
+                      year === viewYear ? 'bg-theme-primary text-white font-semibold dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
                     ]">
                     {{ year }}
                   </button>
@@ -178,16 +178,16 @@
                     class="py-2.5 text-center text-xs transition-colors font-medium flex flex-col items-center justify-center relative disabled:cursor-not-allowed"
                     :class="[
                       isMonthSelected(idx)
-                        ? 'bg-emerald-600 text-white font-semibold dark:bg-emerald-500 dark:text-white z-10 shadow-xs'
+                        ? 'bg-theme-primary text-white font-semibold dark:text-white z-10 shadow-xs'
                         : isMonthDisabled(idx)
                           ? 'bg-slate-50 dark:bg-theme-app/50 text-slate-300 dark:text-slate-600'
                           : isCurrentMonth(idx)
-                            ? 'bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-600 dark:text-emerald-400 font-semibold hover:bg-emerald-100/60 dark:hover:bg-emerald-950/50'
+                            ? 'bg-theme-primary/10 dark:bg-theme-primary/15 text-theme-primary font-semibold hover:bg-theme-primary/10 dark:hover:bg-emerald-950/50'
                             : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
                     ]">
                     <span>{{ mName }}</span>
                     <span v-if="isCurrentMonth(idx) && !isMonthSelected(idx)"
-                      class="absolute bottom-1 w-1 h-1 rounded-full bg-emerald-500"></span>
+                      class="absolute bottom-1 w-1 h-1 rounded-full bg-theme-primary"></span>
                   </button>
                 </div>
 
@@ -219,7 +219,7 @@
               :class="isMobileSheet ? '-mx-4 px-4' : '-mx-2.5 px-2.5'"
               class="mt-2 rounded-none border-y border-theme-border flex items-center justify-between gap-3 py-2 bg-slate-50/75 dark:bg-theme-app/60">
               <button type="button" @click="toggleTimeSelector"
-                class="font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors">
+                class="font-semibold text-slate-500 dark:text-slate-400 hover:text-theme-primary uppercase tracking-wider text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors">
                 <svg v-if="showTimeSelector" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 sm:h-3.5 sm:w-3.5">
                   <path d="m15 18-6-6 6-6" />
@@ -237,9 +237,9 @@
                   <button type="button" @click="toggleTimeSelector" @wheel.prevent="handleHourWheel"
                     :class="[
                       isMobileSheet ? 'w-12 h-9 text-sm' : 'w-10 h-7 text-xs',
-                      showTimeSelector ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400' : 'border-theme-input text-slate-700 dark:text-slate-200'
+                      showTimeSelector ? 'border-theme-primary text-theme-primary ' : 'border-theme-input text-slate-700 dark:text-slate-200'
                     ]"
-                    class="flex items-center justify-center bg-theme-input border rounded-lg font-mono font-bold cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors">
+                    class="flex items-center justify-center bg-theme-input border rounded-lg font-mono font-bold cursor-pointer hover:border-theme-primary dark:hover:border-theme-primary transition-colors">
                     {{ pad(selectedHour) }}
                   </button>
                 </UiTooltip>
@@ -249,9 +249,9 @@
                   <button type="button" @click="toggleTimeSelector" @wheel.prevent="handleMinuteWheel"
                     :class="[
                       isMobileSheet ? 'w-12 h-9 text-sm' : 'w-10 h-7 text-xs',
-                      showTimeSelector ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400' : 'border-theme-input text-slate-700 dark:text-slate-200'
+                      showTimeSelector ? 'border-theme-primary text-theme-primary ' : 'border-theme-input text-slate-700 dark:text-slate-200'
                     ]"
-                    class="flex items-center justify-center bg-theme-input border rounded-lg font-mono font-bold cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-500 transition-colors">
+                    class="flex items-center justify-center bg-theme-input border rounded-lg font-mono font-bold cursor-pointer hover:border-theme-primary dark:hover:border-theme-primary transition-colors">
                     {{ pad(selectedMinute) }}
                   </button>
                 </UiTooltip>
@@ -262,7 +262,7 @@
             <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'" class="flex gap-2 mt-2 pt-1">
               <button v-if="props.showToday" type="button" @click="handleTodayClick"
                 :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
-                class="flex-1 text-center font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-theme-hover rounded-lg transition-colors cursor-pointer">
+                class="flex-1 text-center font-semibold text-theme-primary hover:bg-theme-primary/10 dark:hover:bg-theme-hover rounded-lg transition-colors cursor-pointer">
                 Today
               </button>
               <button v-if="props.clearable" type="button" @click="clearSelection"
@@ -272,7 +272,7 @@
               </button>
               <button v-if="props.confirm || props.mode === 'multiple'" type="button" @click="closeDropdown"
                 :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
-                class="flex-1 text-center font-semibold bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors cursor-pointer">
+                class="flex-1 text-center font-semibold bg-theme-primary hover:bg-theme-primary-hover text-white rounded-lg transition-colors cursor-pointer">
                 Apply
               </button>
             </div>
@@ -316,10 +316,10 @@ interface Props {
   minDate?: string | Date
   maxDate?: string | Date
   /**
-   * 'single'   -> pick exactly one date
-   * 'range'    -> pick a contiguous start/end range
+   * 'single' -> pick exactly one date
+   * 'range' -> pick a contiguous start/end range
    * 'multiple' -> pick any number of separate, non-contiguous dates (e.g. 1, 5, 8)
-   * 'month'    -> pick a specific Year & Month ('YYYY-MM')
+   * 'month' -> pick a specific Year & Month ('YYYY-MM')
    */
   mode?: 'single' | 'range' | 'multiple' | 'month'
   range?: boolean
@@ -373,8 +373,8 @@ const effectiveMode = computed<'single' | 'range' | 'multiple' | 'month'>(() => 
 })
 
 // modelValue shape depends on `mode`:
-// - single   -> string ('YYYY-MM-DD') | null
-// - range    -> { start: string | null, end: string | null }
+// - single -> string ('YYYY-MM-DD') | null
+// - range -> { start: string | null, end: string | null }
 // - multiple -> string[]
 const modelValue = defineModel<string | string[] | DateRangeValue | null>({
   default: null
@@ -1013,20 +1013,20 @@ const dayClasses = (cell: CalendarCell) => {
   }
 
   if (isSelected || isRangeStart || isRangeEnd) {
-    classes.push('!bg-emerald-600 !text-white dark:!bg-emerald-500 dark:!text-white font-semibold shadow-xs')
+    classes.push('!bg-theme-primary !text-white dark:!bg-theme-primary dark:!text-white font-semibold shadow-xs')
     if (isRangeStart) {
       classes.push(isMobileSheet.value ? '!rounded-l-lg !rounded-r-none' : '!rounded-l !rounded-r-none')
     } else if (isRangeEnd) {
       classes.push(isMobileSheet.value ? '!rounded-r-lg !rounded-l-none' : '!rounded-r !rounded-l-none')
     }
   } else if (isInRange) {
-    classes.push('bg-emerald-500/20 text-emerald-950 dark:bg-emerald-500/25 dark:text-emerald-200 !rounded-none font-semibold')
+    classes.push('bg-theme-primary/20 text-emerald-950 /25 dark:text-emerald-200 !rounded-none font-semibold')
   } else if (!cell.disabled) {
     classes.push('hover:bg-slate-100 dark:hover:bg-theme-hover')
   }
 
   if (isSameDay(d, today) && !isSelected && !isRangeStart && !isRangeEnd) {
-    classes.push('ring-1 ring-inset ring-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold')
+    classes.push('ring-1 ring-inset ring-theme-primary text-theme-primary font-bold')
   }
 
   return classes.join(' ')

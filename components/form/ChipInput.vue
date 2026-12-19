@@ -13,7 +13,7 @@
       :class="[
         error
           ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-          : 'border-theme-input focus-within:ring-emerald-500 focus-within:border-emerald-500'
+          : 'border-theme-input focus-within:ring-theme-primary focus-within:border-theme-primary'
       ]"
       @click="focusInput"
     >

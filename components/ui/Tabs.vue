@@ -13,7 +13,7 @@
       class="pointer-events-none absolute left-0"
       :class="[
         variant === 'underline'
-          ? 'bottom-0 h-0.5 bg-emerald-500 dark:bg-emerald-400 rounded-t-sm z-10'
+          ? 'bottom-0 h-0.5 bg-theme-primary rounded-t-sm z-10'
           : 'top-0 rounded-lg bg-slate-100 dark:bg-theme-hover z-0',
         mobilePillReady ? 'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''
       ]"
@@ -29,7 +29,7 @@
       :class="[
         variant === 'underline' ? 'py-2.5' : 'py-1.5',
         modelValue === option.value
-          ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+          ? 'text-theme-primary font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200'
       ]"
     >
@@ -38,7 +38,7 @@
         v-if="getTabCount(option) !== null"
         class="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none transition-colors"
         :class="modelValue === option.value
-          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+          ? 'bg-theme-primary/10 dark:bg-theme-primary/15 text-theme-primary '
           : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'"
       >
         {{ getTabCount(option) }}
@@ -63,7 +63,7 @@
       class="pointer-events-none absolute left-0"
       :class="[
         variant === 'underline'
-          ? 'bottom-0 h-0.5 bg-emerald-500 dark:bg-emerald-400 rounded-t-sm z-10'
+          ? 'bottom-0 h-0.5 bg-theme-primary rounded-t-sm z-10'
           : 'top-0 rounded-lg bg-slate-100 dark:bg-theme-hover z-0',
         desktopPillReady ? 'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]' : ''
       ]"
@@ -80,7 +80,7 @@
       :class="[
         variant === 'underline' ? 'py-2.5' : 'py-1.5',
         modelValue === option.value
-          ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+          ? 'text-theme-primary font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200',
         idx >= visibleCount ? 'invisible absolute top-0 left-0 pointer-events-none -z-10' : 'relative z-10'
       ]"
@@ -90,7 +90,7 @@
         v-if="getTabCount(option) !== null"
         class="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none transition-colors"
         :class="modelValue === option.value
-          ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+          ? 'bg-theme-primary/10 dark:bg-theme-primary/15 text-theme-primary '
           : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'"
       >
         {{ getTabCount(option) }}
@@ -109,7 +109,7 @@
           class="px-3 py-1.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
           :class="[
             isDropdownActive
-              ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
+              ? 'text-theme-primary font-semibold'
               : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200'
           ]"
         >

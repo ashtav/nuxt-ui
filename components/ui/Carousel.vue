@@ -78,7 +78,7 @@
         :aria-label="`Go to slide ${idx}`"
         class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
         :class="activeIndex === idx - 1
-          ? 'w-6 bg-emerald-500'
+          ? 'w-6 bg-theme-primary'
           : 'w-1.5 bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500'"
         @click="goTo(idx - 1)"
       />

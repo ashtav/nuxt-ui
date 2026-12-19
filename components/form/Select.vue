@@ -30,7 +30,7 @@
         </span>
         <div class="flex items-center gap-1.5 shrink-0">
           <!-- Loading Spinner -->
-          <svg v-if="loading" class="animate-spin text-emerald-500" :class="arrowSizeClasses"
+          <svg v-if="loading" class="animate-spin text-theme-primary" :class="arrowSizeClasses"
             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -38,7 +38,7 @@
 
           <!-- Clear Button (Suffix X when clearable and value is selected, hidden while loading) -->
           <button v-if="showClearButton && !loading" type="button" @click.stop="clearSelection"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-emerald-500 flex items-center justify-center"
+            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-0.5 rounded transition-colors focus:outline-none focus:ring-1 focus:ring-theme-primary flex items-center justify-center"
             title="Clear" aria-label="Clear selection">
             <Icon name="cancel-01" class="text-xs" />
           </button>
@@ -143,7 +143,7 @@
               </button>
 
               <!-- Loading spinner (server-side mode) -->
-              <svg v-if="loading" class="animate-spin h-4 w-4 shrink-0 text-emerald-500"
+              <svg v-if="loading" class="animate-spin h-4 w-4 shrink-0 text-theme-primary"
                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -174,7 +174,7 @@
                 <!-- Check icon -->
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0"
-                  :class="option.value === modelValue ? (isLight ? 'text-emerald-600' : 'text-emerald-600 dark:text-emerald-400') : 'text-transparent'">
+                  :class="option.value === modelValue ? (isLight ? 'text-theme-primary' : 'text-theme-primary ') : 'text-transparent'">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
 
@@ -190,7 +190,7 @@
                 @click="addCustomOption">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="h-4 w-4 shrink-0 text-emerald-500">
+                  class="h-4 w-4 shrink-0 text-theme-primary">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span class="truncate min-w-0">No result found. Add <strong class="text-slate-900 dark:text-white">"{{ query.trim()

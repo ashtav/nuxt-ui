@@ -38,7 +38,7 @@
       <!-- Loading Overlay -->
       <div v-if="loading"
         class="absolute left-3 flex items-center gap-2 pointer-events-none text-sm text-slate-500 dark:text-slate-400 select-none">
-        <svg class="animate-spin h-4 w-4 shrink-0 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none"
+        <svg class="animate-spin h-4 w-4 shrink-0 text-theme-primary" xmlns="http://www.w3.org/2000/svg" fill="none"
           viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />

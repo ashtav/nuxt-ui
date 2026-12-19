@@ -12,11 +12,11 @@
       <!-- Trigger area (styled like an input but containing chips and an input field) -->
       <div :id="triggerId" ref="triggerRef" role="combobox" :aria-expanded="open" aria-haspopup="listbox"
         @click="handleTriggerClick"
-        class="flex min-h-[44px] sm:min-h-[38px] w-full items-start gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-all focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-theme-input cursor-text"
+        class="flex min-h-[44px] sm:min-h-[38px] w-full items-start gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-all focus-within:ring-2 focus-within:ring-theme-primary focus-within:border-theme-primary bg-theme-input cursor-text"
         :class="[
           error
             ? 'border-red-500 dark:border-red-500 focus-within:ring-red-500 focus-within:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : 'border-theme-input focus-within:ring-emerald-500 focus-within:border-emerald-500',
+            : 'border-theme-input focus-within:ring-theme-primary focus-within:border-theme-primary',
           disabled && 'cursor-not-allowed opacity-50 pointer-events-none'
         ]">
 
@@ -46,7 +46,7 @@
         <!-- Actions (pinned top-right) -->
         <div class="flex items-center gap-1.5 shrink-0 h-6 pl-1">
           <!-- Loading Spinner -->
-          <svg v-if="loading" class="animate-spin h-4 w-4 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <svg v-if="loading" class="animate-spin h-4 w-4 text-theme-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
@@ -104,7 +104,7 @@
                 @click="addCustomOption">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                  class="h-4 w-4 shrink-0 text-emerald-500">
+                  class="h-4 w-4 shrink-0 text-theme-primary">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span>Add <strong class="text-slate-900 dark:text-white">"{{ validation === 'email' ? query.trim().toLowerCase() : query.trim() }}"</strong></span>

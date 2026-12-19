@@ -9,7 +9,7 @@
         </span>
       </div>
       <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-2xl">
-        Responsive page header with icon, title, subtitle, action buttons, dropdown action menus, notification badges, and automatic mobile Floating Action Button (<code class="text-xs bg-slate-100 dark:bg-theme-card px-1.5 py-0.5 rounded">fab: true</code>).
+        Responsive page header with icon, title, subtitle, action buttons, dropdown action menus, notification badges, and automatic mobile Floating Action Button (<code class="text-xs bg-slate-100 dark:bg-theme-card px-1.5 py-0.5 rounded">fab: true</code>). Teleported FABs are <strong>KeepAlive-aware</strong> (<code class="text-xs bg-slate-100 dark:bg-theme-card px-1.5 py-0.5 rounded">onActivated</code> / <code class="text-xs bg-slate-100 dark:bg-theme-card px-1.5 py-0.5 rounded">onDeactivated</code>), so they automatically hide when navigating away from cached pages.
       </p>
     </div>
 
@@ -53,7 +53,7 @@
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-theme-border text-slate-700 dark:text-slate-300">
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">title / subtitle / icon</td><td class="px-4 py-3 font-mono text-slate-500">string</td><td class="px-4 py-3">Page title, optional subtitle, and desktop leading icon.</td></tr>
-            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">actions</td><td class="px-4 py-3 font-mono text-slate-500">HeaderAction[]</td><td class="px-4 py-3">Action buttons supporting variant, icon, badge, children (dropdown), and fab (mobile FAB).</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-theme-primary">actions</td><td class="px-4 py-3 font-mono text-slate-500">HeaderAction[]</td><td class="px-4 py-3">Action buttons supporting variant, icon, badge, children (dropdown), and <code class="font-mono">fab</code> (KeepAlive-safe mobile FAB teleported to <code class="font-mono">body</code>).</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">#title / #subtitle / #actions</td><td class="px-4 py-3 font-mono text-slate-500">slots</td><td class="px-4 py-3">Custom slots to override default header layout.</td></tr>
           </tbody>
         </table>

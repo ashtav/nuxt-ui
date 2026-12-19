@@ -1,7 +1,7 @@
 <template>
   <div
     class="rounded-2xl border border-slate-200/90 dark:border-theme-border bg-white dark:bg-theme-card overflow-hidden transition-all"
-    :class="hoverable ? 'hover:border-emerald-500/40 hover:shadow-md' : 'shadow-2xs'"
+    :class="hoverable ? 'hover:border-theme-primary/40 hover:shadow-md' : 'shadow-2xs'"
   >
     <!-- Header -->
     <div

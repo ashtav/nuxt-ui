@@ -108,7 +108,7 @@
                 </span>
                 <!-- Checked Suffix Indicator -->
                 <Icon v-if="item.checked" name="tick-02"
-                  class="text-sm text-emerald-600 dark:text-emerald-400 shrink-0"
+                  class="text-sm text-theme-primary shrink-0"
                   :class="(item.badge || (item.shortcut && item.shortcut.length > 0)) ? 'ml-2' : 'ml-auto'" />
               </button>
             </template>

@@ -91,10 +91,14 @@ export default defineNuxtModule<NuxtUiOptions>({
     if (options.primaryHover) rootVars.push(`--primary-hover: ${options.primaryHover};`)
     if (options.primarySoft) rootVars.push(`--primary-soft: ${options.primarySoft};`)
 
+    const toCssVar = (key: string) => {
+      if (key.startsWith('--')) return key
+      return `--${key.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`
+    }
+
     if (options.light) {
       for (const [key, val] of Object.entries(options.light)) {
-        const varName = key.startsWith('--') ? key : `--${key}`
-        rootVars.push(`${varName}: ${val};`)
+        rootVars.push(`${toCssVar(key)}: ${val};`)
       }
     }
 
@@ -102,14 +106,13 @@ export default defineNuxtModule<NuxtUiOptions>({
     if (options.primary) darkVars.push(`--primary: ${options.primary};`)
     if (options.dark) {
       for (const [key, val] of Object.entries(options.dark)) {
-        const varName = key.startsWith('--') ? key : `--${key}`
-        darkVars.push(`${varName}: ${val};`)
+        darkVars.push(`${toCssVar(key)}: ${val};`)
       }
     }
 
     const cssContent = [
-      rootVars.length ? `:root { ${rootVars.join(' ')} }` : '',
-      darkVars.length ? `html.dark, .dark { ${darkVars.join(' ')} }` : ''
+      rootVars.length ? `html:root { ${rootVars.join(' ')} }` : '',
+      darkVars.length ? `html.dark { ${darkVars.join(' ')} }` : ''
     ].filter(Boolean).join('\n')
 
     nuxt.options.app.head = nuxt.options.app.head || {}

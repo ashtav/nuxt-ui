@@ -14,7 +14,7 @@
         class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
         <!-- Circular Loading Indicator -->
         <svg v-if="loading" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-          class="h-4 w-4 animate-spin text-emerald-500 dark:text-emerald-400">
+          class="h-4 w-4 animate-spin text-theme-primary ">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z" />
         </svg>
@@ -29,7 +29,7 @@
         :class="[
           error
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
-            : (borderClass || 'border-theme-input') + ' bg-theme-input focus:ring-emerald-500 focus:border-emerald-500',
+            : (borderClass || 'border-theme-input') + ' bg-theme-input focus:ring-theme-primary focus:border-theme-primary',
           (prefixIcon || loading) ? 'pl-9' : 'pl-3',
           modelValue ? 'pr-9' : 'pr-3'
         ]" />

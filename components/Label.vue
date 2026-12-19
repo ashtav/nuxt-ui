@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import UiLabel from '~/components/ui/Label.vue'
+import UiLabel from './ui/Label.vue'
 
 defineProps<{
   text?: string

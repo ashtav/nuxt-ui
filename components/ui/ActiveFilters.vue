@@ -46,7 +46,7 @@ const emit = defineEmits<{
 
 const getVariantClasses = (variant: string) => {
   const styles: Record<string, string> = {
-    emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-theme-card dark:text-emerald-400 dark:border-theme-border shadow-2xs',
+    emerald: 'bg-theme-primary/10 text-theme-primary border-theme-primary/30 dark:bg-theme-card dark:border-theme-border shadow-2xs',
     blue: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-theme-card dark:text-blue-400 dark:border-theme-border shadow-2xs',
     purple: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-theme-card dark:text-purple-400 dark:border-theme-border shadow-2xs',
     slate: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-theme-card dark:text-slate-300 dark:border-theme-border shadow-2xs',
@@ -58,7 +58,7 @@ const getVariantClasses = (variant: string) => {
 
 const getButtonClasses = (variant: string) => {
   const styles: Record<string, string> = {
-    emerald: 'text-emerald-600 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-200',
+    emerald: 'text-theme-primary hover:text-theme-primary dark:hover:text-emerald-200',
     blue: 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200',
     purple: 'text-purple-600 hover:text-purple-800 dark:text-purple-400 dark:hover:text-purple-200',
     slate: 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200',
