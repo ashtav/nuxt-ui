@@ -121,7 +121,9 @@ const maxWidthClass = computed(() => {
 })
 
 const isPullEnabled = computed(() => Boolean(props.pullToRefresh && props.onRefresh))
-const isBusy = computed(() => Boolean(isInternalRefreshing.value || props.refreshing))
+// Visual indicator only shows when refresh was triggered via pull-to-refresh (never during initial page load)
+const isBusy = computed(() => isInternalRefreshing.value)
+const isLoadingBlocked = computed(() => Boolean(isInternalRefreshing.value || props.refreshing))
 const pullRatio = computed(() => Math.min(1, Math.max(0, pullDistance.value / THRESHOLD)))
 const isReadyToRefresh = computed(() => pullDistance.value >= THRESHOLD)
 
@@ -177,7 +179,7 @@ const isBlockedByOverlay = (target: EventTarget | null): boolean => {
 }
 
 const handleTouchStart = (e: TouchEvent) => {
-  if (!isPullEnabled.value || isBusy.value || isDone.value) return
+  if (!isPullEnabled.value || isLoadingBlocked.value || isDone.value) return
   if (e.touches.length !== 1 || window.scrollY > 2) return
   if (isBlockedByOverlay(e.target) || hasScrolledAncestor(e.target)) return
 
@@ -191,7 +193,7 @@ const handleTouchStart = (e: TouchEvent) => {
 }
 
 const handleTouchMove = (e: TouchEvent) => {
-  if (!touchTracking || isBusy.value) return
+  if (!touchTracking || isLoadingBlocked.value) return
   const touch = e.touches[0]
   if (!touch) return
 
