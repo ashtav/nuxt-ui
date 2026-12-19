@@ -194,7 +194,7 @@
                         <div
                             class="dtable__row border-b border-theme-border last:border-b-0 hover:bg-slate-100/70 dark:hover:bg-theme-card transition-colors"
                             :class="[
-                                { '!bg-slate-100/80 dark:!bg-theme-card': contextMenuItem === item || isSelected(item), 'cursor-pointer': hasRowClickListener },
+                                { '!bg-slate-100/80 dark:!bg-theme-card': contextMenuItem === item || isSelected(item), 'cursor-pointer': hasRowClickListener, 'dtable__row--has-responsive': !!$slots.responsive },
                                 props.rowClass ? props.rowClass(item) : ''
                             ]"
                             :data-row-index="index"
@@ -1532,6 +1532,14 @@ $dt-breakpoint: 768px;
                     border-radius: 0;
                     margin-bottom: 0;
                 }
+
+                &--has-responsive {
+                    padding: 0;
+                    background-color: transparent !important;
+                    border: none;
+                    border-radius: 0;
+                    margin-bottom: 0.75rem;
+                }
             }
         }
     }
@@ -1852,7 +1860,7 @@ $dt-breakpoint: 768px;
 
 // Dark mode: mobile card rows
 @media (max-width: 767px) {
-    :global(.dark) .dtable--responsive .dtable__row:not(.dtable__row--head):not(.dtable__row--empty):not(.dtable__row--skeleton) {
+    :global(.dark) .dtable--responsive .dtable__row:not(.dtable__row--head):not(.dtable__row--empty):not(.dtable__row--skeleton):not(.dtable__row--has-responsive) {
         background-color: var(--bg-card);
         border-color: var(--border-default);
     }
