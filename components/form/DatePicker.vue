@@ -56,13 +56,13 @@
             class="fixed z-[10050] border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card"
             :class="isMobileSheet
               ? 'inset-x-3 bottom-3 mx-auto max-w-md rounded-2xl shadow-2xl p-4 pb-5 overscroll-contain'
-              : 'rounded-xl shadow-lg p-2.5'"
+              : 'rounded-lg shadow-lg p-2.5'"
             :style="isMobileSheet ? undefined : popoverStyle">
             <!-- Mobile Sheet Handle -->
-            <div v-if="isMobileSheet" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
+            <div v-if="isMobileSheet && !showYearSelector" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
             <!-- Navigation -->
-            <div v-if="!showTimeSelector" class="flex items-center justify-between mb-2">
-              <button v-if="!showYearSelector" type="button"
+            <div v-if="!showTimeSelector && !showYearSelector" class="flex items-center justify-between mb-2">
+              <button type="button"
                 @click="effectiveMode === 'month' ? goToPrevYear() : goToPrevMonth()"
                 :disabled="effectiveMode === 'month' ? isPrevYearDisabled : isPrevDisabled"
                 :class="isMobileSheet ? 'h-9 w-9' : 'h-6 w-6'"
@@ -72,20 +72,19 @@
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </button>
-              <div v-else :class="isMobileSheet ? 'w-9 h-9' : 'w-6 h-6'"></div>
 
               <button type="button" @click="showYearSelector = !showYearSelector"
-                :class="isMobileSheet ? 'text-sm px-2.5 py-1' : 'text-xs px-2 py-0.5'"
-                class="font-semibold text-slate-800 dark:text-slate-100 hover:text-theme-primary transition-colors rounded hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1 cursor-pointer">
-                <span>{{ showYearSelector ? viewYear : (effectiveMode === 'month' ? viewYear : monthLabel) }}</span>
+                :class="isMobileSheet ? 'text-sm px-3 py-1' : 'text-xs px-2.5 py-0.5'"
+                class="font-semibold text-slate-800 dark:text-slate-100 hover:text-theme-primary transition-colors rounded-full hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1 cursor-pointer">
+                <span>{{ effectiveMode === 'month' ? viewYear : monthLabel }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"
-                  :class="[isMobileSheet ? 'h-4 w-4' : 'h-3 w-3', showYearSelector ? 'rotate-180' : '']">
+                  :class="isMobileSheet ? 'h-4 w-4' : 'h-3 w-3'">
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
 
-              <button v-if="!showYearSelector" type="button"
+              <button type="button"
                 @click="effectiveMode === 'month' ? goToNextYear() : goToNextMonth()"
                 :disabled="effectiveMode === 'month' ? isNextYearDisabled : isNextDisabled"
                 :class="isMobileSheet ? 'h-9 w-9' : 'h-6 w-6'"
@@ -95,12 +94,12 @@
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </button>
-              <div v-else :class="isMobileSheet ? 'w-9 h-9' : 'w-6 h-6'"></div>
             </div>
 
             <!-- Unified Calendar Body (Smooth height transition for month switches & Year/Month selector) -->
             <div
               class="overflow-hidden transition-[height] duration-200 ease-out"
+              :class="showYearSelector ? (isMobileSheet ? '-mx-4 -mt-4 rounded-t-2xl' : '-mx-2.5 -mt-2.5 rounded-t-lg') : ''"
               :style="calendarBodyHeight !== null ? { height: `${calendarBodyHeight}px` } : undefined"
             >
               <div ref="calendarBodyInnerRef">
@@ -116,6 +115,7 @@
                     <div
                       ref="timeHoursRef"
                       @scroll="handleTimeWheelHourScroll"
+                      @wheel.prevent="handleTimeWheelHourMouseWheel"
                       class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-[80px]"
                     >
                       <button
@@ -137,6 +137,7 @@
                     <div
                       ref="timeMinutesRef"
                       @scroll="handleTimeWheelMinuteScroll"
+                      @wheel.prevent="handleTimeWheelMinuteMouseWheel"
                       class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-[80px] border-l border-theme-border/60"
                     >
                       <button
@@ -157,17 +158,39 @@
                   </div>
                 </div>
 
-                <!-- Year Selector Grid (Tight Grid Border) -->
-                <div v-else-if="showYearSelector" ref="yearContainerRef"
-                  class="relative grid grid-cols-4 gap-px bg-slate-200 dark:bg-theme-border rounded-lg border border-slate-200 dark:border-theme-border overflow-hidden max-h-[190px] overflow-y-auto scrollbar-thin">
-                  <button v-for="year in yearsList" :key="year" type="button" :data-active-year="year === viewYear ? 'true' : undefined" @click="selectYear(year)"
-                    class="text-center transition-colors font-medium"
-                    :class="[
-                      isMobileSheet ? 'py-3 text-sm' : 'py-2 text-[13px]',
-                      year === viewYear ? 'bg-theme-primary text-white font-semibold dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
-                    ]">
-                    {{ year }}
+                <!-- Year Selector Grid (Edge-to-edge full grid with floating top-center toggle) -->
+                <div v-else-if="showYearSelector" class="relative border-b border-theme-border">
+                  <!-- Floating Absolute Top-Center Year Toggle -->
+                  <button
+                    type="button"
+                    @click="showYearSelector = false"
+                    :class="isMobileSheet ? 'top-2.5 text-sm px-3 py-1' : 'top-2 text-xs px-2.5 py-1'"
+                    class="absolute left-1/2 -translate-x-1/2 z-20 rounded-full font-semibold text-slate-800 dark:text-slate-100 hover:text-theme-primary bg-white/85 dark:bg-theme-card/90 backdrop-blur-md border border-theme-primary shadow-xs flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <span>{{ viewYear }}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rotate-180"
+                      :class="isMobileSheet ? 'h-4 w-4' : 'h-3 w-3'">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
                   </button>
+
+                  <div
+                    ref="yearContainerRef"
+                    class="dp-year-scroll bg-white dark:bg-theme-card overflow-y-auto"
+                    :class="isMobileSheet ? 'pt-11 pb-6 max-h-[250px]' : 'pt-10 pb-5 max-h-[232px]'"
+                  >
+                    <div class="grid grid-cols-4 gap-px bg-slate-200 dark:bg-theme-border border-t border-slate-200 dark:border-theme-border">
+                      <button v-for="year in yearsList" :key="year" type="button" :data-active-year="year === viewYear ? 'true' : undefined" @click="selectYear(year)"
+                        class="text-center transition-colors font-medium cursor-pointer"
+                        :class="[
+                          isMobileSheet ? 'py-3 text-sm' : 'py-2 text-[13px]',
+                          year === viewYear ? 'bg-theme-primary text-white font-semibold dark:text-white' : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-theme-hover'
+                        ]">
+                        {{ year }}
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Month Selector Grid (mode === 'month') with 1px Grid Border Matrix -->
@@ -259,7 +282,12 @@
             </div>
 
             <!-- Footer -->
-            <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'" class="flex gap-2 mt-2 pt-1">
+            <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'"
+              :class="[
+                isMobileSheet ? '-mx-4 px-4' : '-mx-2.5 px-2.5',
+                (!showYearSelector && !props.showTime) ? 'mt-2 pt-2 border-t border-theme-border' : 'pt-2'
+              ]"
+              class="flex gap-2">
               <button v-if="props.showToday" type="button" @click="handleTodayClick"
                 :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
                 class="flex-1 text-center font-semibold text-theme-primary hover:bg-theme-primary/10 dark:hover:bg-theme-hover rounded-lg transition-colors cursor-pointer">
@@ -270,7 +298,7 @@
                 class="flex-1 text-center font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover border border-theme-border rounded-lg transition-colors cursor-pointer">
                 Clear
               </button>
-              <button v-if="props.confirm || props.mode === 'multiple'" type="button" @click="closeDropdown"
+              <button v-if="hasApplyButton" type="button" @click="applySelection"
                 :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
                 class="flex-1 text-center font-semibold bg-theme-primary hover:bg-theme-primary-hover text-white rounded-lg transition-colors cursor-pointer">
                 Apply
@@ -494,7 +522,37 @@ const parseTimeFromModelValue = (val: any) => {
   selectedMinute.value = current.getMinutes()
 }
 
+type DatePickerValue = string | string[] | DateRangeValue | null
+
+const hasApplyButton = computed(() => props.confirm || effectiveMode.value === 'multiple')
+
+const cloneDateValue = (val: DatePickerValue): DatePickerValue => {
+  if (Array.isArray(val)) return [...val]
+  if (val && typeof val === 'object') return { ...val }
+  return val ?? null
+}
+
+const draftValue = ref<DatePickerValue>(cloneDateValue(modelValue.value))
+
+const activeValue = computed<DatePickerValue>(() =>
+  hasApplyButton.value ? draftValue.value : modelValue.value
+)
+
+const commitValue = (val: DatePickerValue, forceCommit = false) => {
+  if (hasApplyButton.value && !forceCommit) {
+    draftValue.value = cloneDateValue(val)
+    return
+  }
+  const cloned = cloneDateValue(val)
+  draftValue.value = cloneDateValue(cloned)
+  modelValue.value = cloned
+  emit('change', cloneDateValue(cloned))
+}
+
 watch(modelValue, (newVal) => {
+  if (!open.value) {
+    draftValue.value = cloneDateValue(newVal)
+  }
   parseTimeFromModelValue(newVal)
 }, { immediate: true })
 
@@ -513,12 +571,11 @@ const getLocalDatePart = (val: any): string => {
 
 const updateModelWithTime = () => {
   if (effectiveMode.value === 'single') {
-    const datePart = getLocalDatePart(modelValue.value)
+    const datePart = getLocalDatePart(activeValue.value)
     const val = props.showTime
       ? toISODateTimeString(datePart, selectedHour.value, selectedMinute.value)
       : datePart
-    modelValue.value = val
-    emit('change', val)
+    commitValue(val)
   }
 }
 
@@ -624,6 +681,25 @@ const selectWheelMinute = (m: number) => {
   timeMinutesRef.value?.scrollTo({ top: m * TIME_WHEEL_ROW_HEIGHT, behavior: 'smooth' })
 }
 
+// Step exactly 1 item per mouse wheel notch (prevents Windows 100px wheel jump)
+const handleTimeWheelHourMouseWheel = (e: WheelEvent) => {
+  if (e.deltaY === 0) return
+  const dir = e.deltaY > 0 ? 1 : -1
+  const nextHour = Math.max(0, Math.min(23, selectedHour.value + dir))
+  if (nextHour !== selectedHour.value) {
+    selectWheelHour(nextHour)
+  }
+}
+
+const handleTimeWheelMinuteMouseWheel = (e: WheelEvent) => {
+  if (e.deltaY === 0) return
+  const dir = e.deltaY > 0 ? 1 : -1
+  const nextMin = Math.max(0, Math.min(59, selectedMinute.value + dir))
+  if (nextMin !== selectedMinute.value) {
+    selectWheelMinute(nextMin)
+  }
+}
+
 const minDate = computed(() => {
   const val = props.minDate !== undefined ? props.minDate : props.min
   return toDate(val) ? startOfDay(toDate(val)!) : null
@@ -635,16 +711,16 @@ const maxDate = computed(() => {
 
 // ---------- selection state, normalised regardless of mode ----------
 const singleDate = computed<Date | null>(() =>
-  effectiveMode.value === 'single' && typeof modelValue.value === 'string' && modelValue.value ? parseISO(modelValue.value) : null
+  effectiveMode.value === 'single' && typeof activeValue.value === 'string' && activeValue.value ? parseISO(activeValue.value) : null
 )
 const rangeValue = computed<DateRangeValue>(() => {
-  if (effectiveMode.value === 'range' && modelValue.value && typeof modelValue.value === 'object' && !Array.isArray(modelValue.value)) {
-    return modelValue.value as DateRangeValue
+  if (effectiveMode.value === 'range' && activeValue.value && typeof activeValue.value === 'object' && !Array.isArray(activeValue.value)) {
+    return activeValue.value as DateRangeValue
   }
   return { start: null, end: null }
 })
 const multipleDates = computed<string[]>(() =>
-  effectiveMode.value === 'multiple' && Array.isArray(modelValue.value) ? (modelValue.value as string[]) : []
+  effectiveMode.value === 'multiple' && Array.isArray(activeValue.value) ? (activeValue.value as string[]) : []
 )
 
 const handleDayHover = (cell: CalendarCell) => {
@@ -713,8 +789,8 @@ const isCurrentMonth = (monthIndex: number) => {
 }
 
 const isMonthSelected = (monthIndex: number) => {
-  if (effectiveMode.value !== 'month' || typeof modelValue.value !== 'string' || !modelValue.value) return false
-  const parts = modelValue.value.slice(0, 7).split('-')
+  if (effectiveMode.value !== 'month' || typeof activeValue.value !== 'string' || !activeValue.value) return false
+  const parts = activeValue.value.slice(0, 7).split('-')
   if (parts.length < 2) return false
   return Number(parts[0]) === viewYear.value && Number(parts[1]) === monthIndex + 1
 }
@@ -735,8 +811,7 @@ const isMonthDisabled = (monthIndex: number) => {
 
 const handleMonthClick = (monthIndex: number) => {
   const val = `${viewYear.value}-${pad(monthIndex + 1)}`
-  modelValue.value = val
-  emit('change', val)
+  commitValue(val)
   if (!props.confirm) {
     closeDropdown()
   }
@@ -1036,6 +1111,21 @@ const dayClasses = (cell: CalendarCell) => {
 const formatShort = (iso: string) =>
   parseISO(iso).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })
 
+const extractTimeFromValue = (val: unknown): { hour: number; minute: number } | null => {
+  if (typeof val !== 'string' || !val) return null
+  if (val.includes('T') || val.includes('Z') || val.includes('+') || (val.includes('-') && val.length > 10)) {
+    const d = new Date(val)
+    if (!isNaN(d.getTime())) {
+      return { hour: d.getHours(), minute: d.getMinutes() }
+    }
+  }
+  const matches = val.match(/[\sT](\d{2}):(\d{2})/)
+  if (matches) {
+    return { hour: parseInt(matches[1] ?? '0'), minute: parseInt(matches[2] ?? '0') }
+  }
+  return null
+}
+
 const displayText = computed(() => {
   if (effectiveMode.value === 'month') {
     if (!modelValue.value || typeof modelValue.value !== 'string') return ''
@@ -1050,15 +1140,23 @@ const displayText = computed(() => {
     return modelValue.value
   }
   if (effectiveMode.value === 'single') {
-    if (!singleDate.value) return ''
-    const dateStr = formatShort(toISO(singleDate.value))
+    if (typeof modelValue.value !== 'string' || !modelValue.value) return ''
+    const committedDate = parseISO(modelValue.value)
+    const dateStr = formatShort(toISO(committedDate))
     if (props.showTime) {
-      return `${dateStr} ${pad(selectedHour.value)}:${pad(selectedMinute.value)}`
+      const t = extractTimeFromValue(modelValue.value)
+      const h = t ? t.hour : selectedHour.value
+      const m = t ? t.minute : selectedMinute.value
+      return `${dateStr} ${pad(h)}:${pad(m)}`
     }
     return dateStr
   }
   if (effectiveMode.value === 'range') {
-    const { start, end } = rangeValue.value
+    const committedRange =
+      modelValue.value && typeof modelValue.value === 'object' && !Array.isArray(modelValue.value)
+        ? (modelValue.value as DateRangeValue)
+        : { start: null, end: null }
+    const { start, end } = committedRange
     if (start && end) {
       if (start === end) return formatShort(start)
       return `${formatShort(start)} - ${formatShort(end)}`
@@ -1067,7 +1165,7 @@ const displayText = computed(() => {
     return ''
   }
   // multiple
-  const dates = multipleDates.value
+  const dates = Array.isArray(modelValue.value) ? (modelValue.value as string[]) : []
   if (dates.length === 0) return ''
   if (dates.length <= 2) return [...dates].sort().map(formatShort).join(', ')
   return `${dates.length} dates selected`
@@ -1084,6 +1182,8 @@ const toggleOpen = () => {
 }
 const openDropdown = () => {
   if (props.disabled || props.readonly) return
+  draftValue.value = cloneDateValue(modelValue.value)
+  parseTimeFromModelValue(modelValue.value)
   showYearSelector.value = false
   showTimeSelector.value = false
   updatePopoverPosition()
@@ -1134,6 +1234,13 @@ const closeDropdown = () => {
   nextTick(() => triggerRef.value?.focus())
 }
 
+const applySelection = () => {
+  if (hasApplyButton.value) {
+    commitValue(draftValue.value, true)
+  }
+  closeDropdown()
+}
+
 const handleDayClick = (cell: CalendarCell) => {
   if (cell.disabled) return
 
@@ -1141,8 +1248,7 @@ const handleDayClick = (cell: CalendarCell) => {
     const val = props.showTime
       ? toISODateTimeString(cell.iso, selectedHour.value, selectedMinute.value)
       : cell.iso
-    modelValue.value = val
-    emit('change', val)
+    commitValue(val)
     if (!props.confirm) {
       closeDropdown()
     }
@@ -1154,8 +1260,7 @@ const handleDayClick = (cell: CalendarCell) => {
     if (set.has(cell.iso)) set.delete(cell.iso)
     else set.add(cell.iso)
     const next = Array.from(set).sort()
-    modelValue.value = next
-    emit('change', next)
+    commitValue(next)
     return
   }
 
@@ -1177,8 +1282,7 @@ const handleDayClick = (cell: CalendarCell) => {
     hoverDate.value = null
   }
 
-  modelValue.value = next
-  emit('change', next)
+  commitValue(next)
 
   if (!props.confirm && next.start && next.end) {
     closeDropdown()
@@ -1188,14 +1292,11 @@ const handleDayClick = (cell: CalendarCell) => {
 const clearSelection = () => {
   hoverDate.value = null
   if (effectiveMode.value === 'month' || effectiveMode.value === 'single') {
-    modelValue.value = null
-    emit('change', null)
+    commitValue(null, true)
   } else if (effectiveMode.value === 'multiple') {
-    modelValue.value = []
-    emit('change', [])
+    commitValue([], true)
   } else {
-    modelValue.value = { start: null, end: null }
-    emit('change', { start: null, end: null })
+    commitValue({ start: null, end: null }, true)
   }
 }
 
@@ -1216,6 +1317,14 @@ const handleTodayClick = () => {
   if (effectiveMode.value === 'month') {
     handleMonthClick(t.getMonth())
     return
+  }
+
+  if (props.showTime && effectiveMode.value === 'single') {
+    selectedHour.value = t.getHours()
+    selectedMinute.value = t.getMinutes()
+    if (showTimeSelector.value) {
+      scrollTimeWheelToActive(true)
+    }
   }
 
   handleDayClick({
@@ -1283,5 +1392,45 @@ defineExpose({
 .time-wheel-mask {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, black 24%, black 76%, transparent 100%);
+}
+
+.dp-year-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+}
+
+.dp-year-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dp-year-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dp-year-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+
+.dp-year-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.7);
+}
+
+:global(.dark) .dp-year-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.45) rgba(15, 23, 42, 0.35);
+}
+
+:global(.dark) .dp-year-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.35);
+}
+
+:global(.dark) .dp-year-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.45);
+}
+
+:global(.dark) .dp-year-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.7);
 }
 </style>

@@ -121,8 +121,8 @@ a.underline,
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 5px;
+  height: 5px;
 }
 
 html::-webkit-scrollbar-track,
@@ -139,8 +139,8 @@ body::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+  border: none;
+  background-clip: border-box;
 }
 
 html::-webkit-scrollbar-thumb:hover,

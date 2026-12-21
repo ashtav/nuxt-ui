@@ -4,7 +4,7 @@
     v-if="minimal"
     tabindex="0"
     @keydown="handleKeydown"
-    class="w-full rounded-2xl px-3 py-2.5 bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border flex items-center gap-3 select-none transition-all shadow-sm hover:border-slate-300 dark:hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-theme-primary/30"
+    class="w-full rounded-2xl px-3 py-2.5 bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border flex items-center gap-3 select-none transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary/30"
   >
     <audio
       ref="audioRef"
@@ -122,7 +122,7 @@
     v-else
     tabindex="0"
     @keydown="handleKeydown"
-    class="relative overflow-hidden bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border rounded-2xl select-none transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-theme-primary/30 flex flex-col"
+    class="relative overflow-hidden bg-white dark:bg-theme-card border border-slate-200/90 dark:border-theme-border rounded-2xl select-none transition-colors focus:outline-none focus:ring-2 focus:ring-theme-primary/30 flex flex-col"
     :class="compact ? 'p-3.5 gap-2.5' : 'p-4 gap-3'"
   >
     <!-- Subtle ambient emerald glow when playing -->

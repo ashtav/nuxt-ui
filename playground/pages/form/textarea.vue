@@ -38,6 +38,7 @@
                   :hint="playground.hint"
                   :rows="Number(playground.rows) || 3"
                   :resize="playground.resize"
+                  :autoResize="playground.autoResize"
                   :maxLength="playground.maxLength ? Number(playground.maxLength) : undefined"
                   :showCount="playground.showCount"
                   :required="playground.required"
@@ -79,6 +80,7 @@
             <div class="pt-2 border-t border-slate-100 dark:border-theme-border/60">
               <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-2">State Toggles</span>
               <div class="grid grid-cols-2 gap-3">
+                <FormSwitch v-model="playground.autoResize" label="Auto Resize" />
                 <FormSwitch v-model="playground.showCount" label="Show Count" />
                 <FormSwitch v-model="playground.required" label="Required (*)" />
                 <FormSwitch v-model="playground.disabled" label="Disabled" />
@@ -164,7 +166,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed } from 'vue'
+import { reactive, computed, watch } from 'vue'
 
 definePageMeta({ title: 'FormTextarea Showcase' })
 
@@ -175,6 +177,7 @@ const defaultPlayground = () => ({
   hint: 'Supports markdown or plain text',
   rows: '3',
   resize: 'vertical' as 'none' | 'vertical',
+  autoResize: false,
   maxLength: '200',
   showCount: true,
   required: false,
@@ -185,6 +188,15 @@ const defaultPlayground = () => ({
 
 const playground = reactive(defaultPlayground())
 const resetPlayground = () => Object.assign(playground, defaultPlayground())
+
+watch(
+  () => playground.autoResize,
+  (enabled) => {
+    if (enabled && playground.maxLength === '200') {
+      playground.maxLength = ''
+    }
+  }
+)
 
 const resizeOptions = [
   { label: 'Vertical', value: 'vertical' },
@@ -203,6 +215,7 @@ const generatedCode = computed(() => {
   if (playground.hint) attrs.push(`hint="${playground.hint}"`)
   if (Number(playground.rows) !== 3) attrs.push(`:rows="${playground.rows}"`)
   if (playground.resize !== 'vertical') attrs.push(`resize="${playground.resize}"`)
+  if (playground.autoResize) attrs.push('autoResize')
   if (playground.maxLength) attrs.push(`:maxLength="${playground.maxLength}"`)
   if (playground.showCount) attrs.push('showCount')
   if (playground.required) attrs.push('required')
@@ -221,6 +234,7 @@ const apiProps = [
   { name: 'label / hint', type: 'string', default: "''", description: 'Field label and helper text.' },
   { name: 'rows', type: 'string | number', default: '3', description: 'Visible row height of the textarea.' },
   { name: 'resize', type: "'none' | 'vertical'", default: "'vertical'", description: 'Controls vertical resize handle behavior.' },
+  { name: 'autoResize', type: 'boolean', default: 'false', description: 'Automatically adjusts textarea height to fit its text content.' },
   { name: 'maxLength / showCount', type: 'number / boolean', default: 'undefined / false', description: 'Caps character count and displays live counter.' },
   { name: 'grow', type: 'boolean', default: 'false', description: 'Expands textarea to fill available vertical flex space.' },
   { name: 'required / error', type: 'boolean / string | boolean', default: 'false', description: 'Marks field required (*) and displays validation error.' }

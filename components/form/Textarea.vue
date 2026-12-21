@@ -15,7 +15,7 @@
         class="flex w-full rounded-lg border px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         :class="[
           grow ? 'flex-1 min-h-[220px] resize-none' : 'min-h-[108px]',
-          resizeClass,
+          autoResize && !grow ? 'overflow-hidden resize-none' : resizeClass,
           error
             ? 'border-red-500 dark:border-red-500 focus:ring-red-500 focus:border-red-500 bg-red-50/10 dark:bg-red-950/10'
             : 'border-theme-input bg-theme-input focus:ring-theme-primary focus:border-theme-primary'
@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, nextTick, useId } from 'vue'
+import { computed, ref, nextTick, useId, watch, onMounted } from 'vue'
 import { useFormAutofocus } from '../../composables/useFormAutofocus'
 
 // Avoid inheriting attributes on the outer wrapper div
@@ -58,6 +58,7 @@ interface Props {
   required?: boolean
   rows?: string | number
   resize?: 'none' | 'vertical'
+  autoResize?: boolean
   autoFocus?: boolean
   autofocus?: boolean
   error?: string | boolean
@@ -72,6 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
   required: false,
   rows: 3,
   resize: 'vertical',
+  autoResize: false,
   autoFocus: false,
   autofocus: false,
   error: false,
@@ -85,6 +87,31 @@ const inputRef = ref<HTMLTextAreaElement | null>(null)
 const inputId = useId()
 
 useFormAutofocus(inputRef, () => props.autofocus || props.autoFocus)
+
+const adjustHeight = () => {
+  const el = inputRef.value
+  if (!el) return
+  if (!props.autoResize || props.grow) {
+    el.style.height = ''
+    return
+  }
+  el.style.height = 'auto'
+  const borderHeight = el.offsetHeight - el.clientHeight
+  el.style.height = `${el.scrollHeight + borderHeight}px`
+}
+
+onMounted(() => {
+  if (props.autoResize) {
+    adjustHeight()
+  }
+})
+
+watch(
+  [modelValue, () => props.autoResize, () => props.rows, () => props.grow],
+  () => {
+    nextTick(() => adjustHeight())
+  }
+)
 
 // Normalise formatters into an array of strings
 const activeFormatters = computed<string[]>(() => {
@@ -170,9 +197,12 @@ const handleInput = (event: Event) => {
   const formattedValue = applyFormat(originalValue)
   modelValue.value = formattedValue
 
-  // Schedule cursor position restoration
+  // Schedule cursor position restoration and auto-resize adjustment
   nextTick(() => {
     input.value = formattedValue
+    if (props.autoResize) {
+      adjustHeight()
+    }
     if (selectionStart !== null) {
       if (isNumericOrCurrency.value) {
         // Track the cursor position by counting digits before the cursor

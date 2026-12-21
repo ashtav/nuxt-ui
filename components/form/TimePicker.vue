@@ -26,13 +26,13 @@
 
           <!-- Range Display -->
           <template v-if="mode === 'range'">
-            <span v-if="rangeStart && rangeEnd" class="truncate font-medium flex items-center gap-1.5 text-xs">
-              <span>{{ rangeStart }}</span>
+            <span v-if="committedValues.start && committedValues.end" class="truncate font-medium flex items-center gap-1.5 text-xs">
+              <span>{{ committedValues.start }}</span>
               <span class="text-slate-400">–</span>
-              <span>{{ rangeEnd }}</span>
-              <span v-if="formattedDuration"
+              <span>{{ committedValues.end }}</span>
+              <span v-if="committedValues.duration"
                 class="text-[10px] font-bold text-theme-primary bg-theme-primary/10 dark:bg-theme-primary/15 px-1 py-0.2 rounded">
-                {{ formattedDuration }}
+                {{ committedValues.duration }}
               </span>
             </span>
             <span v-else class="truncate text-slate-400 dark:text-slate-500">
@@ -42,8 +42,8 @@
 
           <!-- Single Display -->
           <template v-else>
-            <span class="truncate" :class="!singleValue && 'text-slate-400 dark:text-slate-500'">
-              {{ singleValue || placeholder || 'Select time...' }}
+            <span class="truncate" :class="!committedValues.single && 'text-slate-400 dark:text-slate-500'">
+              {{ committedValues.single || placeholder || 'Select time...' }}
             </span>
           </template>
         </div>
@@ -80,65 +80,28 @@
           :leave-from-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
           :leave-to-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'">
           <div v-if="open" ref="popoverRef" :style="isMobileSheet ? undefined : popoverStyle"
-            class="fixed z-[9999] rounded-2xl border border-theme-border bg-theme-card shadow-2xl select-none"
-            :class="isMobileSheet ? 'inset-x-3 bottom-3 mx-auto max-w-md p-4 pb-5' : 'w-[264px] p-3'">
+            class="fixed z-[9999] border border-theme-border bg-theme-card shadow-2xl select-none"
+            :class="isMobileSheet ? 'rounded-2xl inset-x-3 bottom-3 mx-auto max-w-md p-4 pb-5' : 'rounded-lg w-[264px] p-3'">
             <!-- Mobile Sheet Handle -->
             <div v-if="isMobileSheet" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
-            <!-- 1. Range Mode Header Tabs -->
-            <div v-if="mode === 'range'" class="mb-3">
-              <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100/90 dark:bg-theme-app rounded-xl border border-theme-border/60">
-                <button type="button" @click="setTab('start')"
-                  class="flex flex-col items-start px-2.5 py-1.5 rounded-lg transition-all cursor-pointer" :class="[
-                    activeRangeTab === 'start'
-                      ? 'bg-theme-card text-theme-primary shadow-xs ring-1 ring-theme-primary/40'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                  ]">
-                  <span class="text-[9px] uppercase tracking-wider font-bold text-slate-400">Start</span>
-                  <span class="text-sm font-mono font-extrabold tracking-tight">{{ rangeStart || '09:00' }}</span>
-                </button>
 
-                <button type="button" @click="setTab('end')"
-                  class="flex flex-col items-start px-2.5 py-1.5 rounded-lg transition-all cursor-pointer" :class="[
-                    activeRangeTab === 'end'
-                      ? 'bg-theme-card text-theme-primary shadow-xs ring-1 ring-theme-primary/40'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                  ]">
-                  <span class="text-[9px] uppercase tracking-wider font-bold text-slate-400">End</span>
-                  <span class="text-sm font-mono font-extrabold tracking-tight">{{ rangeEnd || '10:30' }}</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Single Mode Hero Digital Display -->
-            <div v-else class="mb-3 flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-theme-app border border-theme-border/60">
-              <div class="flex items-baseline gap-1 font-mono">
-                <span class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ pad(currentEditingHour) }}</span>
-                <span class="text-xl font-bold text-theme-primary animate-pulse">:</span>
-                <span class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ pad(currentEditingMinute) }}</span>
-              </div>
-              <button type="button" @click="setNow"
-                class="px-2.5 py-1 text-[11px] font-semibold text-theme-primary bg-theme-primary/10 dark:bg-theme-primary/15 hover:bg-emerald-200/80 dark:hover:bg-emerald-900/60 rounded-lg transition-colors cursor-pointer">
-                Now
-              </button>
-            </div>
-
-            <!-- Unified Cupertino Dual-Wheel Picker (Split by vertical border, fixed center selector) -->
-            <div class="relative rounded-xl bg-slate-50/90 dark:bg-theme-app/70 border border-theme-border/70 overflow-hidden">
+            <!-- Unified Cupertino Dual-Wheel Picker (Matched to DatePicker time wheel) -->
+            <div class="bg-transparent overflow-hidden">
               <!-- Column Headers -->
-              <div class="grid grid-cols-2 divide-x divide-theme-border/60 border-b border-theme-border/50 bg-slate-100/60 dark:bg-theme-card/40">
+              <div class="grid grid-cols-2 divide-x divide-theme-border/60 bg-transparent">
                 <span class="py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Hour</span>
                 <span class="py-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider text-center">Min</span>
               </div>
 
-              <!-- Wheel Viewport: Desktop 5 rows (160px), Mobile 7 rows (224px) -->
+              <!-- Wheel Viewport: Desktop 6 rows (192px), Mobile 7 rows (224px) -->
               <div
                 class="relative grid grid-cols-2 time-wheel-mask"
-                :class="isMobileSheet ? 'h-[224px]' : 'h-[160px]'"
+                :class="isMobileSheet ? 'h-[224px]' : 'h-[192px]'"
               >
                 <!-- Fixed Center Selection Band -->
                 <div
                   class="pointer-events-none absolute inset-x-1.5 h-[32px] rounded-lg bg-theme-primary/12 /18 border border-theme-primary/30 z-10"
-                  :class="isMobileSheet ? 'top-[96px]' : 'top-[64px]'"
+                  :class="isMobileSheet ? 'top-[96px]' : 'top-[80px]'"
                 />
 
                 <!-- Hours Wheel -->
@@ -147,7 +110,7 @@
                   @scroll="handleHourWheelScroll"
                   @wheel.prevent="handleHourMouseWheel"
                   class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  :class="isMobileSheet ? 'py-[96px]' : 'py-[64px]'"
+                  :class="isMobileSheet ? 'py-[96px]' : 'py-[80px]'"
                 >
                   <button
                     v-for="(h, idx) in hoursList"
@@ -156,12 +119,10 @@
                     :disabled="isHourDisabled(h)"
                     type="button"
                     @click="selectHourAndCenter(h, idx)"
-                    class="w-full h-[32px] snap-center flex items-center justify-center font-mono transition-all duration-150 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
-                    :class="[
-                      Math.round(hourScrollIndex) === idx
-                        ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
-                        : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200')
-                    ]"
+                    class="w-full h-[32px] snap-center flex items-center justify-center font-mono cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
+                    :class="Math.round(hourScrollIndex) === idx
+                      ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
+                      : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400')"
                   >
                     <span class="inline-block will-change-transform" :style="getWheelItemStyle(idx, hourScrollIndex)">
                       {{ pad(h) }}
@@ -175,7 +136,7 @@
                   @scroll="handleMinuteWheelScroll"
                   @wheel.prevent="handleMinuteMouseWheel"
                   class="h-full overflow-y-auto overflow-x-hidden touch-pan-y snap-y snap-mandatory scrollbar-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-l border-theme-border/60"
-                  :class="isMobileSheet ? 'py-[96px]' : 'py-[64px]'"
+                  :class="isMobileSheet ? 'py-[96px]' : 'py-[80px]'"
                 >
                   <button
                     v-for="(m, idx) in minutesList"
@@ -184,12 +145,10 @@
                     :disabled="isMinuteDisabled(m)"
                     type="button"
                     @click="selectMinuteAndCenter(m, idx)"
-                    class="w-full h-[32px] snap-center flex items-center justify-center font-mono transition-all duration-150 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
-                    :class="[
-                      Math.round(minuteScrollIndex) === idx
-                        ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
-                        : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200')
-                    ]"
+                    class="w-full h-[32px] snap-center flex items-center justify-center font-mono cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed"
+                    :class="Math.round(minuteScrollIndex) === idx
+                      ? (isMobileSheet ? 'text-xl font-extrabold text-theme-primary ' : 'text-sm font-extrabold text-theme-primary ')
+                      : (isMobileSheet ? 'text-lg font-medium text-slate-500 dark:text-slate-400' : 'text-xs font-medium text-slate-500 dark:text-slate-400')"
                   >
                     <span class="inline-block will-change-transform" :style="getWheelItemStyle(idx, minuteScrollIndex)">
                       {{ pad(m) }}
@@ -199,26 +158,79 @@
               </div>
             </div>
 
-            <!-- Footer Actions -->
-            <div class="pt-1 mt-2.5 flex items-center justify-between gap-2">
-              <div v-if="!isMobileSheet || (mode === 'range' && formattedDuration)" class="text-[11px] text-slate-400 font-medium truncate">
-                <span v-if="mode === 'range' && formattedDuration" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-theme-app text-slate-600 dark:text-slate-300 font-mono text-[10px]">
-                  {{ formattedDuration }}
+            <!-- Range Mode Switch Tabs (placed above footer like DatePicker) -->
+            <div v-if="mode === 'range'" class="mt-2">
+              <div class="relative grid grid-cols-2 gap-1.5 p-1 bg-slate-100/90 dark:bg-theme-app rounded-xl border border-theme-border/60">
+                <!-- Elastic rubber sliding indicator -->
+                <span
+                  aria-hidden="true"
+                  class="timepicker-range-pill pointer-events-none absolute top-1 bottom-1 rounded-lg bg-theme-card shadow-xs ring-1 ring-theme-primary/40"
+                  :class="activeRangeTab === 'end' ? 'is-end' : 'is-start'"
+                />
+
+                <button type="button" @click="setTab('start')"
+                  class="relative z-10 flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer" :class="[
+                    activeRangeTab === 'start'
+                      ? 'text-theme-primary'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  ]">
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Start</span>
+                  <span class="text-xs font-mono font-extrabold tracking-tight">{{ rangeStart || '09:00' }}</span>
+                </button>
+
+                <button type="button" @click="setTab('end')"
+                  class="relative z-10 flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors duration-200 cursor-pointer" :class="[
+                    activeRangeTab === 'end'
+                      ? 'text-theme-primary'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+                  ]">
+                  <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">End</span>
+                  <span class="text-xs font-mono font-extrabold tracking-tight">{{ rangeEnd || '10:30' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Selected Time Bar (Single mode, placed above footer like DatePicker) -->
+            <div v-if="mode !== 'range'"
+              :class="isMobileSheet ? '-mx-4 px-4' : '-mx-3 px-3'"
+              class="mt-2 rounded-none border-y border-theme-border flex items-center justify-between gap-3 py-2 bg-slate-50/75 dark:bg-theme-app/60">
+              <button type="button" @click="setNow"
+                class="px-2.5 py-1 text-[11px] font-semibold text-theme-primary bg-theme-primary/10 dark:bg-theme-primary/15 hover:bg-theme-primary/20 dark:hover:bg-theme-primary/25 rounded-lg transition-colors cursor-pointer">
+                Now
+              </button>
+              <div class="flex items-center gap-1 select-none">
+                <span
+                  :class="isMobileSheet ? 'w-12 h-9 text-sm' : 'w-10 h-7 text-xs'"
+                  class="flex items-center justify-center bg-theme-input border border-theme-input rounded-lg font-mono font-bold text-slate-700 dark:text-slate-200">
+                  {{ pad(currentEditingHour) }}
+                </span>
+                <span class="font-bold text-slate-400 dark:text-slate-600">:</span>
+                <span
+                  :class="isMobileSheet ? 'w-12 h-9 text-sm' : 'w-10 h-7 text-xs'"
+                  class="flex items-center justify-center bg-theme-input border border-theme-input rounded-lg font-mono font-bold text-slate-700 dark:text-slate-200">
+                  {{ pad(currentEditingMinute) }}
                 </span>
               </div>
+            </div>
 
-              <div class="flex items-center gap-2" :class="isMobileSheet ? 'flex-1' : ''">
-                <button type="button" @click="cancelTime"
-                  :class="isMobileSheet ? 'flex-1 py-2.5 text-sm border border-theme-border text-center' : 'px-2.5 py-1 text-xs'"
-                  class="font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover rounded-lg transition cursor-pointer">
-                  Cancel
-                </button>
-                <button type="button" @click="confirmTime"
-                  :class="isMobileSheet ? 'flex-1 py-2.5 text-sm text-center' : 'px-3 py-1 text-xs'"
-                  class="font-semibold text-white bg-theme-primary hover:bg-theme-primary-hover rounded-lg transition shadow-xs cursor-pointer">
-                  Done
-                </button>
-              </div>
+            <!-- Footer Actions (Matched to DatePicker footer) -->
+            <div
+              :class="[
+                isMobileSheet ? '-mx-4 px-4' : '-mx-3 px-3',
+                mode === 'range' ? 'mt-2 pt-2 border-t border-theme-border' : 'pt-2'
+              ]"
+              class="flex gap-2"
+            >
+              <button type="button" @click="cancelTime"
+                :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
+                class="flex-1 text-center font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-theme-hover border border-theme-border rounded-lg transition-colors cursor-pointer">
+                Cancel
+              </button>
+              <button type="button" @click="confirmTime"
+                :class="isMobileSheet ? 'py-2.5 text-sm' : 'py-1.5 text-xs'"
+                class="flex-1 text-center font-semibold bg-theme-primary hover:bg-theme-primary-hover text-white rounded-lg transition-colors cursor-pointer">
+                Done
+              </button>
             </div>
           </div>
         </Transition>
@@ -503,18 +515,10 @@ const formatSelectedDisplay = computed(() => {
   return `${pad(currentEditingHour.value)}:${pad(currentEditingMinute.value)}`
 })
 
-const hasValue = computed(() => {
-  if (props.mode === 'range') {
-    return Boolean(rangeStart.value && rangeEnd.value)
-  }
-  return Boolean(singleValue.value)
-})
-
-// Calculate duration in hours & minutes
-const formattedDuration = computed(() => {
-  if (!rangeStart.value || !rangeEnd.value) return ''
-  const [sh = 0, sm = 0] = rangeStart.value.split(':').map(Number)
-  const [eh = 0, em = 0] = rangeEnd.value.split(':').map(Number)
+const formatDurationBetween = (startStr: string, endStr: string) => {
+  if (!startStr || !endStr) return ''
+  const [sh = 0, sm = 0] = startStr.split(':').map(Number)
+  const [eh = 0, em = 0] = endStr.split(':').map(Number)
   const totalMin = (eh * 60 + em) - (sh * 60 + sm)
   if (totalMin <= 0) return ''
   const hours = Math.floor(totalMin / 60)
@@ -522,6 +526,42 @@ const formattedDuration = computed(() => {
   if (hours > 0 && mins > 0) return `${hours}h ${mins}m`
   if (hours > 0) return `${hours}h`
   return `${mins}m`
+}
+
+// Committed values from modelValue (input display only updates after clicking Done or Clear)
+const committedValues = computed(() => {
+  const val = props.modelValue
+  if (props.mode === 'range') {
+    let start = ''
+    let end = ''
+    if (typeof val === 'object' && val !== null) {
+      if (Array.isArray(val)) {
+        start = val[0] || ''
+        end = val[1] || ''
+      } else {
+        start = val.start || ''
+        end = val.end || ''
+      }
+    } else if (typeof val === 'string' && val.includes('-')) {
+      const parts = val.split('-').map((s) => s.trim())
+      start = parts[0] || ''
+      end = parts[1] || ''
+    }
+    return { single: '', start, end, duration: formatDurationBetween(start, end) }
+  }
+  return { single: typeof val === 'string' ? val : '', start: '', end: '', duration: '' }
+})
+
+const hasValue = computed(() => {
+  if (props.mode === 'range') {
+    return Boolean(committedValues.value.start && committedValues.value.end)
+  }
+  return Boolean(committedValues.value.single)
+})
+
+// Draft duration in hours & minutes (shown inside popover while editing)
+const formattedDuration = computed(() => {
+  return formatDurationBetween(rangeStart.value, rangeEnd.value)
 })
 
 const scrollToActive = (smooth = false) => {
@@ -680,7 +720,7 @@ const setNow = () => {
 }
 
 // Popover positioning
-const popoverStyle = ref<{ top: string; left: string }>({ top: '0px', left: '0px' })
+const popoverStyle = ref<{ top?: string; bottom?: string; left: string }>({ top: '0px', left: '0px' })
 const isMobileViewport = ref(false)
 const isMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
 
@@ -691,22 +731,35 @@ const updatePopoverPosition = () => {
   if (!triggerRef.value || isMobileSheet.value) return
   const rect = triggerRef.value.getBoundingClientRect()
   const gap = 4
-  const popoverHeight = 240
-  const popoverWidth = 241
+  const margin = 12
+  const popoverWidth = popoverRef.value?.offsetWidth || 264
+  const popoverHeight = popoverRef.value?.offsetHeight || (props.mode === 'range' ? 350 : 320)
 
-  let top = rect.bottom + gap
-  if (top + popoverHeight > window.innerHeight && rect.top - popoverHeight - gap > 0) {
-    top = rect.top - popoverHeight - gap
-  }
+  const spaceBelow = window.innerHeight - rect.bottom - margin
+  const spaceAbove = rect.top - margin
+  const placeAbove = spaceBelow < popoverHeight && spaceAbove >= spaceBelow
 
-  let left = rect.left
-  if (left + popoverWidth > window.innerWidth) {
-    left = window.innerWidth - popoverWidth - 12
-  }
+  const maxLeft = Math.max(margin, window.innerWidth - popoverWidth - margin)
+  const left = Math.min(Math.max(margin, rect.left), maxLeft)
 
-  popoverStyle.value = {
-    top: `${Math.round(top)}px`,
-    left: `${Math.round(left)}px`,
+  if (placeAbove) {
+    const bottom = Math.min(
+      window.innerHeight - rect.top + gap,
+      Math.max(margin, window.innerHeight - popoverHeight - margin)
+    )
+    popoverStyle.value = {
+      left: `${Math.round(left)}px`,
+      bottom: `${Math.round(bottom)}px`,
+      top: 'auto',
+    }
+  } else {
+    const maxTop = Math.max(margin, window.innerHeight - popoverHeight - margin)
+    const top = Math.min(rect.bottom + gap, maxTop)
+    popoverStyle.value = {
+      left: `${Math.round(left)}px`,
+      top: `${Math.round(top)}px`,
+      bottom: 'auto',
+    }
   }
 }
 
@@ -838,6 +891,31 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', updatePopoverPosition, true)
 })
 </script>
+
+<style scoped>
+.timepicker-range-pill.is-start {
+  left: 4px;
+  right: calc(50% + 3px);
+  transition:
+    left 0.28s cubic-bezier(0.34, 1.35, 0.64, 1),
+    right 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+.timepicker-range-pill.is-end {
+  left: calc(50% + 3px);
+  right: 4px;
+  transition:
+    right 0.28s cubic-bezier(0.34, 1.35, 0.64, 1),
+    left 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timepicker-range-pill.is-start,
+  .timepicker-range-pill.is-end {
+    transition: none;
+  }
+}
+</style>
 
 <style scoped>
 .time-wheel-mask {

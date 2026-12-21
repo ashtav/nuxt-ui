@@ -1,6 +1,7 @@
 <template>
   <div v-if="loadingState.open"
-    class="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
+    class="fixed inset-0 z-[999999] flex flex-col items-center justify-center animate-[fadeIn_0.2s_ease-out]"
+    :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)' }">
     <div
       class="bg-white dark:bg-theme-card border border-slate-200 dark:border-theme-border p-6 rounded-2xl shadow-2xl flex flex-col items-center min-w-[240px] max-w-[320px] mx-4 text-center space-y-4">
       <!-- Spinner -->
