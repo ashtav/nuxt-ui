@@ -1,39 +1,40 @@
 <template>
-  <Teleport to="body" :disabled="!isMounted">
-    <!-- Backdrop (separate Transition so it fades independently) -->
-    <Transition enter-active-class="transition ease-out duration-300" enter-from-class="opacity-0"
+  <Teleport :to="teleportTarget" :disabled="!isMounted || (isStackedChild && !parentModal?.panelRef.value)">
+    <!-- Backdrop (separate Transition so it fades independently; omitted for inner stacked modals) -->
+    <Transition v-if="!isStackedChild" enter-active-class="transition ease-out duration-300" enter-from-class="opacity-0"
       enter-to-class="opacity-100" leave-active-class="transition ease-in duration-300" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
       <div v-if="open" class="fixed inset-0"
         :class="isSheetDragging ? '!transition-none' : ''"
-        :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)', zIndex: backdropZIndex, ...((isSheetDragging || isSheetDismissing) ? backdropDragStyle : {}) }"
+        :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)', zIndex: effectiveBackdropZIndex, ...((isSheetDragging || isSheetDismissing) ? backdropDragStyle : {}) }"
         @click="handleBackdropClick" @wheel.prevent @touchmove.prevent />
     </Transition>
 
     <!-- Panel container: always in DOM so its child Transition can animate freely -->
-    <div class="fixed inset-0 pointer-events-none"
-      :class="[wrapperPositionClasses, expandable ? 'transition-all duration-300 ease-in-out' : '']"
-      :style="{ zIndex: panelZIndex }">
+    <div class="pointer-events-none"
+      :class="[isStackedChild ? 'absolute inset-0' : 'fixed inset-0', wrapperPositionClasses, expandable ? 'transition-all duration-300 ease-in-out' : '']"
+      :style="{ zIndex: isStackedChild ? (30 + stackLevel * 10) : effectivePanelZIndex }">
       <Transition appear :enter-active-class="panelTransition.enterActive" :enter-from-class="panelTransition.enterFrom"
         :enter-to-class="panelTransition.enterTo" :leave-active-class="panelTransition.leaveActive"
         :leave-from-class="panelTransition.leaveFrom" :leave-to-class="panelTransition.leaveTo"
         @after-leave="handleAfterLeave">
         <div v-if="open" ref="panelRef" tabindex="-1" role="dialog" aria-modal="true"
           :aria-labelledby="title ? titleId : undefined" :aria-describedby="description ? descId : undefined"
-          :style="(variant === 'bottom' && !isExpanded) ? sheetDragStyle : undefined"
-          class="pointer-events-auto z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none"
+          :style="(!isStackedChild && variant === 'bottom' && !isExpanded) ? sheetDragStyle : undefined"
+          class="pointer-events-auto z-10 w-full bg-white dark:bg-theme-card shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none will-change-transform"
           :class="[
+            isStackedChild ? 'border-l border-theme-border' : 'border border-theme-border',
             isMobileFullscreen ? 'fixed inset-0 sm:relative sm:inset-auto' : 'relative',
             panelClasses,
             sizeClasses,
-            (variant === 'bottom' && !isExpanded && !isSheetDragging) ? 'transition-transform duration-200 ease-out will-change-transform' : '',
+            (!isStackedChild && variant === 'bottom' && !isExpanded && !isSheetDragging) ? 'transition-transform duration-200 ease-out' : '',
             expandable ? 'transition-all duration-300 ease-in-out' : '',
             isShaking ? 'modal-shake' : ''
           ]"
           v-bind="$attrs">
-          <!-- Base Content Layer (Cupertino depth: steps back to the left and dims when stack layer is active) -->
+          <!-- Base Content Layer (Cupertino depth: steps back to the left and dims when a child stack layer is active) -->
           <div class="flex-1 flex flex-col min-h-0 w-full transition-all duration-300 ease-out origin-left" :class="{
-            '-translate-x-8 scale-[0.98] opacity-50 pointer-events-none filter brightness-90 transform': !!$slots.stack
+            '-translate-x-8 scale-[0.98] opacity-50 pointer-events-none filter brightness-90 transform': !!$slots.stack || activeChildStacks.length > 0
           }">
             <!-- Draggable Mobile bottom-sheet grabber pill -->
             <div v-if="variant === 'bottom' && !isExpanded"
@@ -179,13 +180,13 @@
               @touchmove="onSheetBodyTouchMove"
               @touchend="onSheetBodyTouchEnd"
               @touchcancel="onSheetBodyTouchEnd">
-              <slot />
+              <slot :close="close" />
             </div>
 
             <!-- Footer -->
             <div v-if="$slots.footer"
               :class="[footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
-              <slot name="footer" />
+              <slot name="footer" :close="close" />
             </div>
           </div>
 
@@ -284,7 +285,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch, type InjectionKey, type Ref } from 'vue'
 import UiTooltip from './Tooltip.vue'
 import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
 
@@ -353,6 +354,8 @@ interface Props {
   stackBlank?: boolean
   stackBodyClass?: string
   stackFooterClass?: string
+  /** Render this UiModal as an inner slide-in stack layer inside an ancestor UiModal (supports unlimited nesting) */
+  stacked?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -374,7 +377,8 @@ const props = withDefaults(defineProps<Props>(), {
   stackDescription: '',
   stackActions: () => [],
   stackShowCloseButton: true,
-  stackBlank: false
+  stackBlank: false,
+  stacked: false
 })
 
 const emit = defineEmits<{
@@ -492,12 +496,55 @@ function getActionButtonClass(action: ModalAction) {
   return 'w-7 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-theme-hover cursor-pointer'
 }
 
+interface ModalStackContext {
+  panelRef: Ref<HTMLDivElement | null>
+  registerChildStack: (id: string, closeFn: () => void) => void
+  unregisterChildStack: (id: string) => void
+  level: number
+}
+
+const MODAL_STACK_KEY: InjectionKey<ModalStackContext> = Symbol.for('ui-modal-stack')
+
 const panelRef = ref<HTMLDivElement | null>(null)
 const titleId = useId()
 const descId = useId()
 
+const parentModal = inject(MODAL_STACK_KEY, null)
+const isStackedChild = computed(() => props.stacked && !!parentModal)
+const stackLevel = computed(() => (isStackedChild.value ? parentModal!.level + 1 : 0))
+const teleportTarget = computed(() => (isStackedChild.value ? parentModal!.panelRef.value : 'body'))
+
+const activeChildStacks = ref<string[]>([])
+const childStackClosers = new Map<string, () => void>()
+
+const registerChildStack = (id: string, closeFn: () => void) => {
+  if (!activeChildStacks.value.includes(id)) {
+    activeChildStacks.value.push(id)
+  }
+  childStackClosers.set(id, closeFn)
+}
+
+const unregisterChildStack = (id: string) => {
+  const idx = activeChildStacks.value.indexOf(id)
+  if (idx !== -1) {
+    activeChildStacks.value.splice(idx, 1)
+  }
+  childStackClosers.delete(id)
+}
+
+provide(MODAL_STACK_KEY, {
+  panelRef: isStackedChild.value ? parentModal!.panelRef : panelRef,
+  registerChildStack,
+  unregisterChildStack,
+  level: isStackedChild.value ? parentModal!.level + 1 : 0,
+})
+
+const modalStackOrder = ref(0)
+const effectiveBackdropZIndex = computed(() => props.backdropZIndex + modalStackOrder.value * 20)
+const effectivePanelZIndex = computed(() => props.panelZIndex + modalStackOrder.value * 20)
+
 const isExpanded = ref(false)
-const isMobileFullscreen = computed(() => props.fullscreenOnMobile && props.variant !== 'bottom')
+const isMobileFullscreen = computed(() => !isStackedChild.value && props.fullscreenOnMobile && props.variant !== 'bottom')
 
 const {
   isDragging: isSheetDragging,
@@ -510,7 +557,7 @@ const {
   onBodyTouchMove: onSheetBodyTouchMove,
   onBodyTouchEnd: onSheetBodyTouchEnd,
 } = useBottomSheetDrag({
-  enabled: () => props.variant === 'bottom' && !isExpanded.value && props.open && !props.persistent,
+  enabled: () => !isStackedChild.value && props.variant === 'bottom' && !isExpanded.value && open.value && props.closeOnBackdrop,
   panelRef,
   scrollRef: bodyRef,
   onDismiss: () => handleBackdropClick(),
@@ -522,6 +569,9 @@ const toggleExpand = () => {
 
 
 const wrapperPositionClasses = computed(() => {
+  if (isStackedChild.value) {
+    return ''
+  }
   if (props.variant === 'right') {
     return isExpanded.value ? 'flex justify-end p-0' : 'flex justify-end xl:p-[10px]'
   }
@@ -538,6 +588,9 @@ const wrapperPositionClasses = computed(() => {
 })
 
 const panelClasses = computed(() => {
+  if (isStackedChild.value) {
+    return 'h-full max-h-full rounded-l-xl shadow-2xl'
+  }
   if (props.variant === 'right') {
     if (isExpanded.value) {
       return 'h-full max-h-full sm:max-h-screen rounded-none border-0'
@@ -563,6 +616,16 @@ const panelClasses = computed(() => {
 })
 
 const panelTransition = computed(() => {
+  if (isStackedChild.value) {
+    return {
+      enterActive: 'transition-all ease-out duration-300 transform',
+      enterFrom: 'translate-x-full opacity-0 shadow-2xl',
+      enterTo: 'translate-x-0 opacity-100 shadow-2xl',
+      leaveActive: 'transition-all ease-in duration-200 transform',
+      leaveFrom: 'translate-x-0 opacity-100 shadow-2xl',
+      leaveTo: 'translate-x-full opacity-0 shadow-2xl'
+    }
+  }
   if (props.variant === 'right') {
     return {
       enterActive: 'transform transition ease-out duration-300',
@@ -594,6 +657,9 @@ const panelTransition = computed(() => {
 })
 
 const sizeClasses = computed(() => {
+  if (isStackedChild.value) {
+    return ''
+  }
   if (isExpanded.value) {
     return 'max-w-[100vw] rounded-none'
   }
@@ -645,6 +711,7 @@ const pushModalStack = () => {
   if (!stack.includes(titleId)) {
     stack.push(titleId)
   }
+  modalStackOrder.value = Math.max(0, stack.indexOf(titleId))
 }
 
 const removeModalStack = () => {
@@ -684,16 +751,27 @@ const close = () => {
   }
 }
 
-const handleBackdropClick = () => {
-  if (props.loading || !props.closeOnBackdrop) {
-    triggerShake()
-    return
+const closeTopmostOrSelf = () => {
+  if (activeChildStacks.value.length > 0) {
+    const topId = activeChildStacks.value[activeChildStacks.value.length - 1]
+    if (topId) {
+      childStackClosers.get(topId)?.()
+      return
+    }
   }
   if (slots.stack) {
     emit('close-stack')
     return
   }
   close()
+}
+
+const handleBackdropClick = () => {
+  if (props.loading || !props.closeOnBackdrop) {
+    triggerShake()
+    return
+  }
+  closeTopmostOrSelf()
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
@@ -792,28 +870,36 @@ watch(
       previouslyFocusedEl = document.activeElement as HTMLElement | null
       isExpanded.value = false
       pushModalStack()
+      if (isStackedChild.value) {
+        parentModal!.registerChildStack(titleId, closeTopmostOrSelf)
+      }
       document.addEventListener('keydown', handleKeydown)
 
-      const activeCount = getActiveModalsCount()
-      if (activeCount === 0) {
-        lockScroll()
+      if (!isStackedChild.value) {
+        const activeCount = getActiveModalsCount()
+        if (activeCount === 0) {
+          lockScroll()
+        }
+        incrementActiveModals()
       }
-      incrementActiveModals()
 
       nextTick(() => {
-        if (window.innerWidth < 768) {
+        if (window.innerWidth < 768 || isStackedChild.value) {
           panelRef.value?.focus({ preventScroll: true })
           return
         }
         const focusables = getFocusableElements()
         if (focusables.length > 0) {
-          focusables[0]?.focus()
+          focusables[0]?.focus({ preventScroll: true })
         } else {
-          panelRef.value?.focus()
+          panelRef.value?.focus({ preventScroll: true })
         }
       })
     } else if (oldVal) {
       removeModalStack()
+      if (isStackedChild.value) {
+        parentModal!.unregisterChildStack(titleId)
+      }
       document.removeEventListener('keydown', handleKeydown)
       // unlockScroll & focus restore are deferred to handleAfterLeave so page scrollbar doesn't pop in while modal is animating out
     }
@@ -822,12 +908,14 @@ watch(
 
 const handleAfterLeave = () => {
   if (!open.value) {
-    decrementActiveModals()
-    if (getActiveModalsCount() === 0) {
-      unlockScroll()
+    if (!isStackedChild.value) {
+      decrementActiveModals()
+      if (getActiveModalsCount() === 0) {
+        unlockScroll()
+      }
     }
     if (previouslyFocusedEl && typeof previouslyFocusedEl.focus === 'function') {
-      previouslyFocusedEl.focus()
+      previouslyFocusedEl.focus({ preventScroll: true })
       previouslyFocusedEl = null
     }
   }
@@ -838,22 +926,30 @@ onMounted(() => {
     previouslyFocusedEl = document.activeElement as HTMLElement | null
     isExpanded.value = false
     pushModalStack()
-    document.addEventListener('keydown', handleKeydown)
-    const activeCount = getActiveModalsCount()
-    if (activeCount === 0) {
-      lockScroll()
+    if (isStackedChild.value) {
+      parentModal!.registerChildStack(titleId, closeTopmostOrSelf)
     }
-    incrementActiveModals()
+    document.addEventListener('keydown', handleKeydown)
+    if (!isStackedChild.value) {
+      const activeCount = getActiveModalsCount()
+      if (activeCount === 0) {
+        lockScroll()
+      }
+      incrementActiveModals()
+    }
   }
 })
 
 onBeforeUnmount(() => {
   if (shakeTimeout) clearTimeout(shakeTimeout)
   removeModalStack()
+  if (isStackedChild.value) {
+    parentModal!.unregisterChildStack(titleId)
+  }
   if (typeof document !== 'undefined') {
     document.removeEventListener('keydown', handleKeydown)
   }
-  if (open.value) {
+  if (open.value && !isStackedChild.value) {
     decrementActiveModals()
     if (getActiveModalsCount() === 0) {
       unlockScroll()

@@ -140,6 +140,15 @@
             Open Persistent Modal
           </UiButton>
         </DocExampleCard>
+
+        <!-- Example 4: Unlimited Nested Stacks (stacked prop) -->
+        <DocExampleCard title="4. Unlimited Nested Stacks (stacked)"
+          description="Nest <UiModal stacked> inside another <UiModal> for infinite Cupertino slide-in layers with full header, actions, and footer per level."
+          :code="exampleCodes.nestedStack">
+          <UiButton variant="secondary" icon="layers-02" @click="nestedStackModal.open = true">
+            Open Multi-Stack (3 Levels)
+          </UiButton>
+        </DocExampleCard>
       </div>
 
       <!-- Tabbed Modal -->
@@ -248,12 +257,64 @@
           </p>
         </div>
         <template #footer>
-          <UiButton variant="ghost" :disabled="persistentModal.loading" @click="persistentModal.open = false">Cancel
-          </UiButton>
-          <UiButton variant="primary" :loading="persistentModal.loading" @click="simulateDeploy">
-            {{ persistentModal.loading ? 'Deploying...' : 'Deploy Now' }}
+          <UiButton variant="ghost" :disabled="persistentModal.loading" @click="persistentModal.open = false">Cancel</UiButton>
+          <UiButton variant="primary" :loading="persistentModal.loading" :disabled="persistentModal.confirmText !== 'DEPLOY'" @click="simulateDeploy">
+            Deploy Now
           </UiButton>
         </template>
+      </UiModal>
+
+      <!-- Unlimited Nested Stacks Modal -->
+      <UiModal v-model:open="nestedStackModal.open" variant="right" title="Order #INV-2048"
+        description="Root modal — open unlimited nested stack layers">
+        <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+          <p>Base layer content. Click below to push Level 1 on top.</p>
+          <UiButton variant="primary" icon="layers-01" @click="nestedStackModal.level1 = true">
+            Open Level 1 (Payment)
+          </UiButton>
+        </div>
+
+        <!-- Level 1 -->
+        <UiModal v-model:open="nestedStackModal.level1" stacked title="Level 1 · Payment Breakdown"
+          description="Transaction #TRX-99412" :actions="stackModalActions">
+          <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+            <div class="flex justify-between py-2 border-b border-theme-border">
+              <span class="text-slate-400">Subtotal</span>
+              <span class="font-semibold text-slate-900 dark:text-white">Rp 1.250.000</span>
+            </div>
+            <UiButton variant="primary" icon="layers-01" @click="nestedStackModal.level2 = true">
+              Open Level 2 (Receipt)
+            </UiButton>
+          </div>
+          <template #footer="{ close }">
+            <UiButton variant="ghost" @click="close">Back</UiButton>
+          </template>
+
+          <!-- Level 2 -->
+          <UiModal v-model:open="nestedStackModal.level2" stacked title="Level 2 · Receipt #991"
+            description="Verified Virtual Account payment">
+            <div class="space-y-4 text-sm text-slate-600 dark:text-slate-300">
+              <p>Each stacked level gets its own header, actions, body, and footer.</p>
+              <UiButton variant="primary" icon="layers-01" @click="nestedStackModal.level3 = true">
+                Open Level 3 (Audit Log)
+              </UiButton>
+            </div>
+            <template #footer="{ close }">
+              <UiButton variant="ghost" @click="close">Back</UiButton>
+            </template>
+
+            <!-- Level 3 -->
+            <UiModal v-model:open="nestedStackModal.level3" stacked title="Level 3 · Audit Log"
+              description="Press Esc or Back to unwind layer by layer">
+              <div class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <p>You can keep nesting &lt;UiModal stacked&gt; as deep as needed.</p>
+              </div>
+              <template #footer="{ close }">
+                <UiButton variant="primary" @click="close">Done</UiButton>
+              </template>
+            </UiModal>
+          </UiModal>
+        </UiModal>
       </UiModal>
     </section>
 
@@ -330,6 +391,7 @@ const demoForm = reactive({
 
 const tabsModal = reactive({ open: false, activeTab: 'overview' })
 const stackModal = reactive({ open: false, showStack: false, blank: false })
+const nestedStackModal = reactive({ open: false, level1: false, level2: false, level3: false })
 const persistentModal = reactive({ open: false, loading: false, confirmText: '' })
 
 const simulateDeploy = () => {
@@ -370,7 +432,8 @@ const generatedCode = computed(() => {
 const exampleCodes = {
   tabs: `<UiModal\n  v-model:open="isOpen"\n  v-model:activeTab="activeTab"\n  title="Member Profile"\n  :tabs="[{ id: 'overview', label: 'Overview', icon: 'user' }, ...]"\n  :actions="[\n    { icon: 'pencil-edit-02', tooltip: 'Edit', onClick: handleEdit },\n    { icon: 'more-vertical', tooltip: 'More', options: [{ label: 'Export PDF', onClick: handleExport }] }\n  ]"\n>\n  ...\n</UiModal>`,
   stack: `<UiModal\n  v-model:open="isOpen"\n  variant="right"\n  title="Order #INV-2048"\n  stack-title="Payment Breakdown"\n  stack-description="Transaction #TRX-99412"\n  :stack-actions="[{ icon: 'printer', tooltip: 'Print', onClick: handlePrint }]"\n  :stack-blank="false"\n  @close-stack="showStack = false"\n>\n  <UiButton @click="showStack = true">Open Stack</UiButton>\n  <template v-if="showStack" #stack>\n    <!-- Focus purely on body content -->\n    <p>Subtotal: Rp 1.250.000</p>\n  </template>\n  <template v-if="showStack" #stack-footer="{ close }">\n    <UiButton @click="close">Back</UiButton>\n  </template>\n</UiModal>`,
-  persistent: `<UiModal\n  v-model:open="isOpen"\n  title="Confirm Production Deploy"\n  :close-on-backdrop="false"\n  :close-on-esc="false"\n  :loading="isSaving"\n>\n  <FormInput v-model="confirmText" label="Type DEPLOY" />\n  <template #footer>\n    <UiButton variant="ghost" :disabled="isSaving" @click="isOpen = false">Cancel</UiButton>\n    <UiButton variant="primary" :loading="isSaving" @click="handleDeploy">Deploy Now</UiButton>\n  </template>\n</UiModal>`
+  persistent: `<UiModal\n  v-model:open="isOpen"\n  title="Confirm Production Deploy"\n  :close-on-backdrop="false"\n  :close-on-esc="false"\n  :loading="isSaving"\n>\n  <FormInput v-model="confirmText" label="Type DEPLOY" />\n  <template #footer>\n    <UiButton variant="ghost" :disabled="isSaving" @click="isOpen = false">Cancel</UiButton>\n    <UiButton variant="primary" :loading="isSaving" @click="handleDeploy">Deploy Now</UiButton>\n  </template>\n</UiModal>`,
+  nestedStack: `<UiModal v-model:open="isOpen" variant="right" title="Order #INV-2048">\n  <UiButton @click="level1 = true">Open Level 1</UiButton>\n\n  <UiModal v-model:open="level1" stacked title="Payment Breakdown">\n    <UiButton @click="level2 = true">Open Level 2</UiButton>\n\n    <UiModal v-model:open="level2" stacked title="Receipt #991">\n      <p>Unlimited nested levels...</p>\n    </UiModal>\n  </UiModal>\n</UiModal>`
 }
 
 const apiProps = [
@@ -385,6 +448,7 @@ const apiProps = [
   { name: 'stackTitle / stackDescription', type: 'string', default: "''", description: 'Built-in header title and description for the #stack slide-in sheet.' },
   { name: 'stackActions / stackShowCloseButton', type: 'ModalAction[] / boolean', default: '[] / true', description: 'Header action buttons (including dropdowns) and X close button for #stack.' },
   { name: 'stackBlank', type: 'boolean', default: 'false', description: 'Renders #stack as a raw blank container without built-in header, body padding, or footer.' },
+  { name: 'stacked', type: 'boolean', default: 'false', description: 'Renders this UiModal as an unlimited inner Cupertino slide-in stack layer inside an ancestor UiModal.' },
   { name: '#footer / #stack / #stack-footer', type: 'slots', default: '-', description: 'Sticky modal footer, Cupertino slide-in stacked sheet, and optional stack footer.' }
 ]
 </script>
