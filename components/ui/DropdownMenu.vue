@@ -70,6 +70,7 @@
 
                       <!-- Child Option Button -->
                       <button v-else type="button" :disabled="child.disabled" :class="getItemButtonClass(child)"
+                        :aria-checked="child.switch ? isSwitchChecked(child) : undefined"
                         @click="handleItemClick($event, child)">
                         <img v-if="child.flagUrl" :src="child.flagUrl" :class="flagImageClass" />
                         <Icon v-else-if="child.icon" :name="child.icon" :class="getItemIconClass(child)" />
@@ -77,6 +78,21 @@
                         <!-- Child Shortcut Text -->
                         <span v-if="child.shortcut && child.shortcut.length > 0" :class="[shortcutClass, 'ml-auto']">
                           {{ formatShortcutText(child.shortcut) }}
+                        </span>
+                        <!-- Child Switch Toggle -->
+                        <span
+                          v-if="child.switch"
+                          aria-hidden="true"
+                          class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200"
+                          :class="[
+                            isSwitchChecked(child) ? 'bg-theme-primary' : 'bg-slate-300 dark:bg-slate-600',
+                            (child.shortcut && child.shortcut.length > 0) ? 'ml-2' : 'ml-auto'
+                          ]"
+                        >
+                          <span
+                            class="inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200"
+                            :class="isSwitchChecked(child) ? 'translate-x-3.5' : 'translate-x-0.5'"
+                          />
                         </span>
                       </button>
                     </template>
@@ -86,6 +102,7 @@
 
               <!-- Standard Dropdown Item (No children) -->
               <button v-else type="button" role="menuitem" :disabled="item.disabled || item.loading" :class="getItemButtonClass(item)"
+                :aria-checked="item.switch ? isSwitchChecked(item) : undefined"
                 @click="handleItemClick($event, item)">
                 <!-- Loading Spinner -->
                 <svg v-if="item.loading" class="animate-spin h-3.5 w-3.5 text-current flex-shrink-0" fill="none"
@@ -106,8 +123,23 @@
                   :class="[shortcutClass, item.badge ? 'ml-2' : 'ml-auto']">
                   {{ formatShortcutText(item.shortcut) }}
                 </span>
+                <!-- Switch Toggle Suffix -->
+                <span
+                  v-if="item.switch"
+                  aria-hidden="true"
+                  class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200"
+                  :class="[
+                    isSwitchChecked(item) ? 'bg-theme-primary' : 'bg-slate-300 dark:bg-slate-600',
+                    (item.badge || (item.shortcut && item.shortcut.length > 0)) ? 'ml-2' : 'ml-auto'
+                  ]"
+                >
+                  <span
+                    class="inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200"
+                    :class="isSwitchChecked(item) ? 'translate-x-3.5' : 'translate-x-0.5'"
+                  />
+                </span>
                 <!-- Checked Suffix Indicator -->
-                <Icon v-if="item.checked" name="tick-02"
+                <Icon v-else-if="item.checked" name="tick-02"
                   class="text-sm text-theme-primary shrink-0"
                   :class="(item.badge || (item.shortcut && item.shortcut.length > 0)) ? 'ml-2' : 'ml-auto'" />
               </button>
@@ -148,6 +180,9 @@ export interface DropdownItem {
   selected?: boolean
   active?: boolean
   checked?: boolean
+  switch?: boolean
+  switchValue?: boolean
+  closeOnClick?: boolean
   heading?: string
   shortcut?: string[]
 }
@@ -462,6 +497,8 @@ const visibleOptions = computed(() => {
   return cleaned
 })
 
+const isSwitchChecked = (item: DropdownItem) => Boolean(item.switchValue ?? item.checked)
+
 const handleItemClick = (e: MouseEvent | KeyboardEvent, item: DropdownItem) => {
   e.stopPropagation?.()
   if (item.disabled || item.loading) return
@@ -473,7 +510,10 @@ const handleItemClick = (e: MouseEvent | KeyboardEvent, item: DropdownItem) => {
   if (item.children && item.children.length > 0) {
     return
   }
-  isOpen.value = false
+  const shouldClose = item.closeOnClick ?? !item.switch
+  if (shouldClose) {
+    isOpen.value = false
+  }
 }
 
 // Keyboard shortcuts (scoped strictly to this dropdown component instance & page lifecycle)

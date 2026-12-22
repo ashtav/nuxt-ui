@@ -5,7 +5,8 @@
       enter-to-class="opacity-100" leave-active-class="transition ease-in duration-300" leave-from-class="opacity-100"
       leave-to-class="opacity-0">
       <div v-if="open" class="fixed inset-0"
-        :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)', zIndex: backdropZIndex }"
+        :class="isSheetDragging ? '!transition-none' : ''"
+        :style="{ backgroundColor: 'rgba(0, 0, 0, 0.7)', zIndex: backdropZIndex, ...((isSheetDragging || isSheetDismissing) ? backdropDragStyle : {}) }"
         @click="handleBackdropClick" @wheel.prevent @touchmove.prevent />
     </Transition>
 
@@ -19,16 +20,30 @@
         @after-leave="handleAfterLeave">
         <div v-if="open" ref="panelRef" tabindex="-1" role="dialog" aria-modal="true"
           :aria-labelledby="title ? titleId : undefined" :aria-describedby="description ? descId : undefined"
+          :style="(variant === 'bottom' && !isExpanded) ? sheetDragStyle : undefined"
           class="pointer-events-auto z-10 w-full bg-white dark:bg-theme-card border border-theme-border shadow-xl flex flex-col overflow-hidden overscroll-contain focus:outline-none"
-          :class="[isMobileFullscreen ? 'fixed inset-0 sm:relative sm:inset-auto' : 'relative', panelClasses, sizeClasses, expandable ? 'transition-all duration-300 ease-in-out' : '', isShaking ? 'modal-shake' : '']"
+          :class="[
+            isMobileFullscreen ? 'fixed inset-0 sm:relative sm:inset-auto' : 'relative',
+            panelClasses,
+            sizeClasses,
+            (variant === 'bottom' && !isExpanded && !isSheetDragging) ? 'transition-transform duration-200 ease-out will-change-transform' : '',
+            expandable ? 'transition-all duration-300 ease-in-out' : '',
+            isShaking ? 'modal-shake' : ''
+          ]"
           v-bind="$attrs">
           <!-- Base Content Layer (Cupertino depth: steps back to the left and dims when stack layer is active) -->
           <div class="flex-1 flex flex-col min-h-0 w-full transition-all duration-300 ease-out origin-left" :class="{
             '-translate-x-8 scale-[0.98] opacity-50 pointer-events-none filter brightness-90 transform': !!$slots.stack
           }">
-            <!-- Mobile bottom-sheet grabber pill -->
-            <div v-if="variant === 'bottom' && !isExpanded" class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0">
-              <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+            <!-- Draggable Mobile bottom-sheet grabber pill -->
+            <div v-if="variant === 'bottom' && !isExpanded"
+              class="sm:hidden flex justify-center pt-2.5 pb-1.5 shrink-0 touch-none cursor-grab active:cursor-grabbing select-none"
+              @touchstart.passive="onSheetHandleTouchStart"
+              @touchmove="onSheetBodyTouchMove"
+              @touchend="onSheetBodyTouchEnd"
+              @touchcancel="onSheetBodyTouchEnd"
+              @mousedown="onSheetHandleMouseDown">
+              <span class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
             </div>
 
             <!-- Header (Symmetrical Title, Actions, and Controls) -->
@@ -159,7 +174,11 @@
 
             <!-- Body -->
             <div ref="bodyRef"
-              :class="[bodyClass || 'px-4 sm:px-6 py-4 overflow-y-auto flex-1 min-h-0 overscroll-contain', !bodyClass && !$slots.footer && variant === 'bottom' ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
+              :class="[bodyClass || 'px-4 sm:px-6 py-4 overflow-y-auto flex-1 min-h-0 overscroll-contain', !bodyClass && !$slots.footer && variant === 'bottom' ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']"
+              @touchstart.passive="onSheetBodyTouchStart"
+              @touchmove="onSheetBodyTouchMove"
+              @touchend="onSheetBodyTouchEnd"
+              @touchcancel="onSheetBodyTouchEnd">
               <slot />
             </div>
 
@@ -267,6 +286,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from 'vue'
 import UiTooltip from './Tooltip.vue'
+import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
 
 defineOptions({
   inheritAttrs: false
@@ -478,6 +498,23 @@ const descId = useId()
 
 const isExpanded = ref(false)
 const isMobileFullscreen = computed(() => props.fullscreenOnMobile && props.variant !== 'bottom')
+
+const {
+  isDragging: isSheetDragging,
+  isDismissingByDrag: isSheetDismissing,
+  sheetDragStyle,
+  backdropDragStyle,
+  onHandleTouchStart: onSheetHandleTouchStart,
+  onHandleMouseDown: onSheetHandleMouseDown,
+  onBodyTouchStart: onSheetBodyTouchStart,
+  onBodyTouchMove: onSheetBodyTouchMove,
+  onBodyTouchEnd: onSheetBodyTouchEnd,
+} = useBottomSheetDrag({
+  enabled: () => props.variant === 'bottom' && !isExpanded.value && props.open && !props.persistent,
+  panelRef,
+  scrollRef: bodyRef,
+  onDismiss: () => handleBackdropClick(),
+})
 
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value

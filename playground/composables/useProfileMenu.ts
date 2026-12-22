@@ -7,11 +7,19 @@ export function useProfileMenu(options: {
 }) {
   const router = useRouter()
   const config = useRuntimeConfig()
+  const { isDark, toggleTheme } = useTheme()
   const appVersion = config.public.appVersion || '1.0.0'
   const buildNumber = config.public.buildNumber || 'local'
 
   return computed(() => [
     { label: 'Profile', icon: 'user', onClick: () => router.push('/templates/profile') },
+    {
+      label: 'Dark Mode',
+      icon: isDark.value ? 'moon-02' : 'sun-03',
+      switch: true,
+      switchValue: isDark.value,
+      onClick: () => toggleTheme()
+    },
     { label: 'Theme Settings', icon: 'settings-02', onClick: options.openThemeSettings },
     {},
     { label: 'Documentation & Guide', icon: 'book-open-01', onClick: () => router.push('/docs') },

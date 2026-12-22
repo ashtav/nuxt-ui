@@ -69,7 +69,9 @@
           enter-to-class="opacity-100" leave-active-class="transition-opacity duration-150 ease-in"
           leave-from-class="opacity-100" leave-to-class="opacity-0">
           <div v-if="open && isMobileSheet" @click="cancelTime" @wheel.prevent @touchmove.prevent
-            class="fixed inset-0 z-[9990] bg-slate-950/60 dark:bg-black/75" />
+            :style="(isSheetDragging || isSheetDismissing) ? backdropDragStyle : undefined"
+            class="fixed inset-0 z-[9990] bg-slate-950/60 dark:bg-black/75"
+            :class="isSheetDragging ? '' : 'transition-opacity duration-200 ease-out'" />
         </Transition>
 
         <Transition
@@ -79,11 +81,27 @@
           :leave-active-class="isMobileSheet ? 'transition ease-in duration-200' : 'transition ease-in duration-75'"
           :leave-from-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
           :leave-to-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'">
-          <div v-if="open" ref="popoverRef" :style="isMobileSheet ? undefined : popoverStyle"
+          <div v-if="open" ref="popoverRef"
+            :style="isMobileSheet ? sheetDragStyle : popoverStyle"
+            @touchstart.passive="onSheetBodyTouchStart"
+            @touchmove="onSheetBodyTouchMove"
+            @touchend="onSheetBodyTouchEnd"
+            @touchcancel="onSheetBodyTouchEnd"
             class="fixed z-[9999] border border-theme-border bg-theme-card shadow-2xl select-none"
-            :class="isMobileSheet ? 'rounded-2xl inset-x-3 bottom-3 mx-auto max-w-md p-4 pb-5' : 'rounded-lg w-[264px] p-3'">
-            <!-- Mobile Sheet Handle -->
-            <div v-if="isMobileSheet" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
+            :class="[
+              isMobileSheet ? 'rounded-2xl inset-x-3 bottom-3 mx-auto max-w-md p-4 will-change-transform' : 'rounded-lg w-[264px] p-3',
+              isMobileSheet && !isSheetDragging ? 'transition-transform duration-200 ease-out' : ''
+            ]">
+            <!-- Draggable Mobile Sheet Handle -->
+            <div v-if="isMobileSheet"
+              class="-mx-4 -mt-4 pt-3 pb-2.5 px-4 flex justify-center touch-none cursor-grab active:cursor-grabbing select-none"
+              @touchstart.stop.passive="onSheetHandleTouchStart"
+              @touchmove.stop="onSheetBodyTouchMove"
+              @touchend.stop="onSheetBodyTouchEnd"
+              @touchcancel.stop="onSheetBodyTouchEnd"
+              @mousedown.stop="onSheetHandleMouseDown">
+              <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
 
             <!-- Unified Cupertino Dual-Wheel Picker (Matched to DatePicker time wheel) -->
             <div class="bg-transparent overflow-hidden">
@@ -217,7 +235,9 @@
             <div
               :class="[
                 isMobileSheet ? '-mx-4 px-4' : '-mx-3 px-3',
-                mode === 'range' ? 'mt-2 pt-2 border-t border-theme-border' : 'pt-2'
+                mode === 'range'
+                  ? (isMobileSheet ? 'mt-2 pt-4 border-t border-theme-border' : 'mt-2 pt-2 border-t border-theme-border')
+                  : (isMobileSheet ? 'pt-4' : 'pt-2')
               ]"
               class="flex gap-2"
             >
@@ -246,6 +266,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick, useId } from 'vue'
+import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
 
 export type TimeRangeValue = { start: string; end: string }
 
@@ -723,6 +744,24 @@ const setNow = () => {
 const popoverStyle = ref<{ top?: string; bottom?: string; left: string }>({ top: '0px', left: '0px' })
 const isMobileViewport = ref(false)
 const isMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
+
+const {
+  isDragging: isSheetDragging,
+  isDismissingByDrag: isSheetDismissing,
+  sheetDragStyle,
+  backdropDragStyle,
+  onHandleTouchStart: onSheetHandleTouchStart,
+  onHandleMouseDown: onSheetHandleMouseDown,
+  onBodyTouchStart: onSheetBodyTouchStart,
+  onBodyTouchMove: onSheetBodyTouchMove,
+  onBodyTouchEnd: onSheetBodyTouchEnd,
+} = useBottomSheetDrag({
+  enabled: () => isMobileSheet.value && open.value,
+  panelRef: popoverRef,
+  shouldIgnoreTarget: (target) =>
+    Boolean(target && (hoursContainerRef.value?.contains(target) || minutesContainerRef.value?.contains(target))),
+  onDismiss: () => cancelTime(),
+})
 
 const updatePopoverPosition = () => {
   if (typeof window !== 'undefined') {

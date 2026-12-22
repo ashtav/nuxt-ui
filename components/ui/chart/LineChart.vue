@@ -15,7 +15,16 @@
       </button>
     </div>
 
-    <div ref="containerRef" class="relative w-full h-72" @mousemove="handleMouseMove" @mouseleave="hoveredIndex = null" @click="handleChartClick">
+    <div
+      ref="containerRef"
+      class="relative w-full h-56 sm:h-72"
+      @mousemove="handleMouseMove"
+      @touchstart.passive="handleMouseMove"
+      @touchmove.passive="handleMouseMove"
+      @mouseleave="hoveredIndex = null"
+      @touchend="hoveredIndex = null"
+      @click="handleChartClick"
+    >
       <ClientOnly>
         <div v-if="!data || data.length === 0" class="w-full h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
           {{ emptyText }}
@@ -81,17 +90,18 @@
           </g>
 
           <!-- X Axis Labels -->
-          <text
-            v-for="(item, idx) in data"
-            :key="'x-' + idx"
-            :x="xScale(idx)"
-            :y="rotateXLabels ? height - padding.bottom + 14 : height - padding.bottom + 20"
-            :text-anchor="rotateXLabels ? 'end' : (idx === 0 ? 'start' : idx === data.length - 1 ? 'end' : 'middle')"
-            :transform="rotateXLabels ? `rotate(-45 ${xScale(idx)} ${height - padding.bottom + 14})` : undefined"
-            class="fill-slate-400 dark:fill-slate-500 font-medium text-[10px] sm:text-[11px]"
-          >
-            {{ item[index] }}
-          </text>
+          <template v-for="(item, idx) in data" :key="'x-' + idx">
+            <text
+              v-if="shouldShowXLabel(idx)"
+              :x="xScale(idx)"
+              :y="rotateXLabels ? height - padding.bottom + 14 : height - padding.bottom + 20"
+              :text-anchor="rotateXLabels ? 'end' : (idx === 0 ? 'start' : idx === data.length - 1 ? 'end' : 'middle')"
+              :transform="rotateXLabels ? `rotate(-45 ${xScale(idx)} ${height - padding.bottom + 14})` : undefined"
+              class="fill-slate-400 dark:fill-slate-500 font-medium text-[10px] sm:text-[11px]"
+            >
+              {{ item[index] }}
+            </text>
+          </template>
 
           <!-- Y Axis Labels -->
           <text
@@ -134,6 +144,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { shouldShowChartXLabel, getPointerClientX } from '../../../utils/chart'
 
 const defaultColors = ['#10b981', '#3b82f6', '#f59e0b', '#f43f5e', '#8b5cf6']
 
@@ -264,10 +275,16 @@ const formatY = (val: number) => {
 
 const formatValue = (val: number) => `${props.yPrefix}${val.toLocaleString('id-ID')}${props.ySuffix}`
 
-const handleMouseMove = (e: MouseEvent) => {
-  if (!containerRef.value || props.data.length === 0) return
+const shouldShowXLabel = (idx: number) => {
+  const chartW = Math.max(1, width.value - padding.value.left - padding.value.right)
+  return shouldShowChartXLabel(idx, props.data.length, chartW, props.rotateXLabels)
+}
+
+const handleMouseMove = (e: MouseEvent | TouchEvent) => {
+  const clientX = getPointerClientX(e)
+  if (clientX === null || !containerRef.value || props.data.length === 0) return
   const rect = containerRef.value.getBoundingClientRect()
-  const relX = e.clientX - rect.left
+  const relX = clientX - rect.left
   let nearest = 0
   let minDist = Infinity
   for (let i = 0; i < props.data.length; i++) {

@@ -42,7 +42,9 @@
           enter-to-class="opacity-100" leave-active-class="transition-opacity duration-150 ease-in"
           leave-from-class="opacity-100" leave-to-class="opacity-0">
           <div v-if="open && isMobileSheet" @click="closeDropdown" @wheel.prevent @touchmove.prevent
-            class="fixed inset-0 z-[10040] bg-slate-950/60 dark:bg-black/75" />
+            :style="(isSheetDragging || isSheetDismissing) ? backdropDragStyle : undefined"
+            class="fixed inset-0 z-[10040] bg-slate-950/60 dark:bg-black/75"
+            :class="isSheetDragging ? '' : 'transition-opacity duration-200 ease-out'" />
         </Transition>
 
         <Transition
@@ -52,14 +54,25 @@
           :leave-active-class="isMobileSheet ? 'transition ease-in duration-200' : 'transition ease-in duration-75'"
           :leave-from-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
           :leave-to-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'">
-          <div v-if="open" ref="popoverRef" @touchstart="handleTouchStart" @touchmove="handleSheetTouchMove" @touchend="handleTouchEnd"
+          <div v-if="open" ref="popoverRef" @touchstart="handleTouchStart" @touchmove="handleSheetTouchMove" @touchend="handleTouchEnd" @touchcancel="onSheetBodyTouchEnd"
             class="fixed z-[10050] border border-slate-200 dark:border-theme-border bg-white dark:bg-theme-card"
-            :class="isMobileSheet
-              ? 'inset-x-3 bottom-3 mx-auto max-w-md rounded-2xl shadow-2xl p-4 pb-5 overscroll-contain'
-              : 'rounded-lg shadow-lg p-2.5'"
-            :style="isMobileSheet ? undefined : popoverStyle">
-            <!-- Mobile Sheet Handle -->
-            <div v-if="isMobileSheet && !showYearSelector" class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
+            :class="[
+              isMobileSheet
+                ? 'inset-x-3 bottom-3 mx-auto max-w-md rounded-2xl shadow-2xl p-4 overscroll-contain will-change-transform'
+                : 'rounded-lg shadow-lg p-2.5',
+              isMobileSheet && !isSheetDragging ? 'transition-transform duration-200 ease-out' : ''
+            ]"
+            :style="isMobileSheet ? sheetDragStyle : popoverStyle">
+            <!-- Draggable Mobile Sheet Handle -->
+            <div v-if="isMobileSheet && !showYearSelector"
+              class="-mx-4 -mt-4 pt-3 pb-2.5 px-4 flex justify-center touch-none cursor-grab active:cursor-grabbing select-none"
+              @touchstart.stop.passive="onSheetHandleTouchStart"
+              @touchmove.stop="onSheetBodyTouchMove"
+              @touchend.stop="onSheetBodyTouchEnd"
+              @touchcancel.stop="onSheetBodyTouchEnd"
+              @mousedown.stop="onSheetHandleMouseDown">
+              <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
             <!-- Navigation -->
             <div v-if="!showTimeSelector && !showYearSelector" class="flex items-center justify-between mb-2">
               <button type="button"
@@ -73,7 +86,7 @@
                 </svg>
               </button>
 
-              <button type="button" @click="showYearSelector = !showYearSelector"
+              <button type="button" @click="openYearSelector"
                 :class="isMobileSheet ? 'text-sm px-3 py-1' : 'text-xs px-2.5 py-0.5'"
                 class="font-semibold text-slate-800 dark:text-slate-100 hover:text-theme-primary transition-colors rounded-full hover:bg-slate-100 dark:hover:bg-theme-hover flex items-center gap-1 cursor-pointer">
                 <span>{{ effectiveMode === 'month' ? viewYear : monthLabel }}</span>
@@ -159,7 +172,9 @@
                 </div>
 
                 <!-- Year Selector Grid (Edge-to-edge full grid with floating top-center toggle) -->
-                <div v-else-if="showYearSelector" class="relative border-b border-theme-border">
+                <div v-else-if="showYearSelector"
+                  :style="isMobileSheet && mobileYearHeight ? { height: `${mobileYearHeight}px` } : undefined"
+                  class="relative border-b border-theme-border">
                   <!-- Floating Absolute Top-Center Year Toggle -->
                   <button
                     type="button"
@@ -178,7 +193,7 @@
                   <div
                     ref="yearContainerRef"
                     class="dp-year-scroll bg-white dark:bg-theme-card overflow-y-auto"
-                    :class="isMobileSheet ? 'pt-11 pb-6 max-h-[250px]' : 'pt-10 pb-5 max-h-[232px]'"
+                    :class="isMobileSheet ? 'pt-11 pb-6 h-full' : 'pt-10 pb-5 max-h-[232px]'"
                   >
                     <div class="grid grid-cols-4 gap-px bg-slate-200 dark:bg-theme-border border-t border-slate-200 dark:border-theme-border">
                       <button v-for="year in yearsList" :key="year" type="button" :data-active-year="year === viewYear ? 'true' : undefined" @click="selectYear(year)"
@@ -283,9 +298,12 @@
 
             <!-- Footer -->
             <div v-if="props.showToday || props.clearable || props.confirm || props.mode === 'multiple'"
+              ref="footerRef"
               :class="[
                 isMobileSheet ? '-mx-4 px-4' : '-mx-2.5 px-2.5',
-                (!showYearSelector && !props.showTime) ? 'mt-2 pt-2 border-t border-theme-border' : 'pt-2'
+                (!showYearSelector && !props.showTime)
+                  ? (isMobileSheet ? 'mt-2 pt-4 border-t border-theme-border' : 'mt-2 pt-2 border-t border-theme-border')
+                  : (isMobileSheet ? 'pt-4' : 'pt-2')
               ]"
               class="flex gap-2">
               <button v-if="props.showToday" type="button" @click="handleTodayClick"
@@ -324,6 +342,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import UiTooltip from '../ui/Tooltip.vue'
+import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
 
 defineOptions({
   inheritAttrs: false
@@ -423,12 +442,45 @@ const TIME_WHEEL_ROW_HEIGHT = 32
 let timeWheelHourTimer: ReturnType<typeof setTimeout> | null = null
 let timeWheelMinuteTimer: ReturnType<typeof setTimeout> | null = null
 const yearContainerRef = ref<HTMLDivElement | null>(null)
+const footerRef = ref<HTMLDivElement | null>(null)
+const mobileYearHeight = ref<number | null>(null)
 const hoverDate = ref<string | null>(null)
+
+const openYearSelector = () => {
+  if (!showYearSelector.value && isMobileSheet.value && popoverRef.value) {
+    const popoverRect = popoverRef.value.getBoundingClientRect()
+    if (footerRef.value) {
+      mobileYearHeight.value = Math.max(220, Math.round(footerRef.value.getBoundingClientRect().top - popoverRect.top))
+    } else {
+      mobileYearHeight.value = Math.max(220, Math.round(popoverRect.height - 16))
+    }
+  }
+  showYearSelector.value = !showYearSelector.value
+}
 
 // ---------- popover positioning ----------
 const popoverStyle = ref<Record<string, string>>({})
 const isMobileViewport = ref(false)
 const isMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
+
+const {
+  isDragging: isSheetDragging,
+  isDismissingByDrag: isSheetDismissing,
+  sheetDragStyle,
+  backdropDragStyle,
+  onHandleTouchStart: onSheetHandleTouchStart,
+  onHandleMouseDown: onSheetHandleMouseDown,
+  onBodyTouchStart: onSheetBodyTouchStart,
+  onBodyTouchMove: onSheetBodyTouchMove,
+  onBodyTouchEnd: onSheetBodyTouchEnd,
+} = useBottomSheetDrag({
+  enabled: () => isMobileSheet.value && open.value,
+  panelRef: popoverRef,
+  scrollRef: yearContainerRef,
+  shouldIgnoreTarget: (target) =>
+    Boolean(target && (timeHoursRef.value?.contains(target) || timeMinutesRef.value?.contains(target))),
+  onDismiss: () => closeDropdown(),
+})
 
 const updatePopoverPosition = () => {
   if (typeof window !== 'undefined') {
@@ -823,6 +875,7 @@ const touchEndX = ref(0)
 const touchEndY = ref(0)
 
 const handleTouchStart = (event: TouchEvent) => {
+  onSheetBodyTouchStart(event)
   if (showYearSelector.value) return
   const touch = event.changedTouches[0]
   if (!touch) return
@@ -832,6 +885,8 @@ const handleTouchStart = (event: TouchEvent) => {
 
 const handleSheetTouchMove = (event: TouchEvent) => {
   if (!isMobileSheet.value) return
+  onSheetBodyTouchMove(event)
+  if (isSheetDragging.value) return
   const target = event.target as HTMLElement | null
   if (
     target &&
@@ -841,11 +896,13 @@ const handleSheetTouchMove = (event: TouchEvent) => {
   ) {
     return
   }
-  event.preventDefault()
+  if (event.cancelable) event.preventDefault()
 }
 
 const handleTouchEnd = (event: TouchEvent) => {
-  if (showYearSelector.value) return
+  const wasDragging = isSheetDragging.value
+  onSheetBodyTouchEnd()
+  if (wasDragging || isSheetDismissing.value || showYearSelector.value) return
   const touch = event.changedTouches[0]
   if (!touch) return
   touchEndX.value = touch.screenX

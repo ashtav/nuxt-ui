@@ -1,9 +1,17 @@
 <template>
-  <div class="relative w-full h-full min-h-[260px] select-none" ref="containerRef" @mousemove="handleMouseMove"
-    @mouseleave="clearHovered" @click="handleChartClick">
+  <div
+    class="relative w-full h-full min-h-[220px] sm:min-h-[260px] select-none"
+    ref="containerRef"
+    @mousemove="handleMouseMove"
+    @touchstart.passive="handleMouseMove"
+    @touchmove.passive="handleMouseMove"
+    @mouseleave="clearHovered"
+    @touchend="clearHovered"
+    @click="handleChartClick"
+  >
     <ClientOnly>
       <!-- Empty State -->
-      <div v-if="!data || data.length === 0" class="w-full h-full min-h-[260px] flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
+      <div v-if="!data || data.length === 0" class="w-full h-full min-h-[220px] sm:min-h-[260px] flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
         {{ emptyText }}
       </div>
 
@@ -79,6 +87,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import dayjs from 'dayjs'
 import { formatIDR } from '../../../utils/format'
+import { shouldShowChartXLabel, getPointerClientX } from '../../../utils/chart'
 
 interface Props {
   data: any[]
@@ -272,12 +281,8 @@ const formatXLabel = (val: string, idx: number) => {
     }
   }
 
-  // 3. Smart collision avoidance:
-  // If step width is cramped (< 46px), only show alternate labels to avoid text overlapping
-  if (step < 46 && idx % 2 !== 0 && idx !== total - 1) {
-    return ''
-  }
-  if (step < 28 && idx % 3 !== 0 && idx !== total - 1) {
+  // 3. Space-aware collision avoidance
+  if (!shouldShowChartXLabel(idx, total, chartWidth, shouldRotateXLabels.value)) {
     return ''
   }
 
@@ -357,10 +362,11 @@ const tooltipStyle = computed(() => {
 })
 
 // Hover interactions computed globally on the container element coordinates
-const handleMouseMove = (event: MouseEvent) => {
-  if (!containerRef.value || points.value.length === 0) return
+const handleMouseMove = (event: MouseEvent | TouchEvent) => {
+  const clientX = getPointerClientX(event)
+  if (clientX === null || !containerRef.value || points.value.length === 0) return
   const rect = containerRef.value.getBoundingClientRect()
-  const mouseX = event.clientX - rect.left
+  const mouseX = clientX - rect.left
 
   let closestIdx = 0
   let minDiff = Infinity

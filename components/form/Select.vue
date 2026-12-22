@@ -67,7 +67,8 @@
           <div
             v-if="open && useMobileSheet"
             class="fixed inset-0 bg-slate-950/60 dark:bg-black/75"
-            :style="{ zIndex: Number(props.zIndex) - 10 }"
+            :class="isSheetDragging ? '' : 'transition-opacity duration-200 ease-out'"
+            :style="{ zIndex: Number(props.zIndex) - 10, ...((isSheetDragging || isSheetDismissing) ? backdropDragStyle : {}) }"
             @click="closeDropdown"
             @wheel.prevent
             @touchmove.prevent
@@ -82,32 +83,44 @@
           :leave-from-class="useMobileSheet ? 'translate-y-0' : 'opacity-100 translate-y-0'"
           :leave-to-class="useMobileSheet ? 'translate-y-full' : 'opacity-0 -translate-y-1'"
         >
-          <div v-if="open" ref="panelRef" :style="useMobileSheet ? mobileSheetStyle : dropdownStyle"
+          <div v-if="open" ref="panelRef" :style="useMobileSheet ? { ...mobileSheetStyle, ...sheetDragStyle } : dropdownStyle"
             class="overflow-hidden border flex flex-col box-border"
             :class="[
               useMobileSheet
-                ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl'
+                ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl will-change-transform'
                 : 'rounded-lg shadow-xl',
+              useMobileSheet && !isSheetDragging ? 'transition-transform duration-200 ease-out' : '',
               isLight
                 ? 'border-slate-200 bg-white text-slate-800 ui-dropdown-theme-light'
                 : 'border-slate-200 dark:border-theme-input bg-theme-card text-slate-900 dark:text-white'
             ]">
 
-            <!-- Mobile Bottom Sheet Header -->
-            <div v-if="useMobileSheet" class="flex items-center justify-between gap-2 px-4 py-3 border-b border-theme-border shrink-0">
-              <span class="text-sm font-bold text-slate-900 dark:text-white truncate">
-                {{ label || placeholder || 'Select Option' }}
-              </span>
-              <button
-                type="button"
-                aria-label="Close options"
-                class="w-8 h-8 rounded-full bg-slate-100 dark:bg-theme-input flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer shrink-0"
-                @click="closeDropdown"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
+            <!-- Draggable Mobile Bottom Sheet Header -->
+            <div v-if="useMobileSheet"
+              class="pt-2.5 pb-3 px-4 border-b border-theme-border shrink-0 select-none touch-none cursor-grab active:cursor-grabbing"
+              @touchstart.passive="onSheetHandleTouchStart"
+              @touchmove="onSheetBodyTouchMove"
+              @touchend="onSheetBodyTouchEnd"
+              @touchcancel="onSheetBodyTouchEnd"
+              @mousedown="onSheetHandleMouseDown">
+              <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-2.5" />
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  {{ label || placeholder || 'Select Option' }}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close options"
+                  class="w-8 h-8 rounded-full bg-slate-100 dark:bg-theme-input flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                  @click.stop="closeDropdown"
+                  @mousedown.stop
+                  @touchstart.stop
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <!-- Search input -->
@@ -152,7 +165,11 @@
 
             <!-- Options list -->
             <ul ref="listRef" role="listbox" class="relative overflow-y-auto overflow-x-hidden flex-1 min-h-0 overscroll-contain"
-              :class="useMobileSheet ? 'p-2 space-y-0.5' : 'p-1'">
+              :class="useMobileSheet ? 'p-2 space-y-0.5' : 'p-1'"
+              @touchstart.passive="onSheetBodyTouchStart"
+              @touchmove="onSheetBodyTouchMove"
+              @touchend="onSheetBodyTouchEnd"
+              @touchcancel="onSheetBodyTouchEnd">
               <li v-if="!loading && displayedOptions.length === 0 && !allowCustom"
                 class="px-3 py-4 text-sm text-slate-500 text-center" :class="!isLight && 'dark:text-slate-400'">
                 {{ emptyText }}
@@ -218,6 +235,7 @@
 import type { CSSProperties } from 'vue'
 import { computed, nextTick, ref, useAttrs, useId, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useFormAutofocus } from '../../composables/useFormAutofocus'
+import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
 
 defineOptions({
   inheritAttrs: false
@@ -395,6 +413,23 @@ useFormAutofocus(triggerRef, () => props.autofocus)
 const searchRef = ref<HTMLInputElement | null>(null)
 const panelRef = ref<HTMLDivElement | null>(null)
 const listRef = ref<HTMLUListElement | null>(null)
+
+const {
+  isDragging: isSheetDragging,
+  isDismissingByDrag: isSheetDismissing,
+  sheetDragStyle,
+  backdropDragStyle,
+  onHandleTouchStart: onSheetHandleTouchStart,
+  onHandleMouseDown: onSheetHandleMouseDown,
+  onBodyTouchStart: onSheetBodyTouchStart,
+  onBodyTouchMove: onSheetBodyTouchMove,
+  onBodyTouchEnd: onSheetBodyTouchEnd,
+} = useBottomSheetDrag({
+  enabled: () => useMobileSheet.value && open.value,
+  panelRef,
+  scrollRef: listRef,
+  onDismiss: () => closeDropdown(),
+})
 
 const open = ref(false)
 const query = ref('')

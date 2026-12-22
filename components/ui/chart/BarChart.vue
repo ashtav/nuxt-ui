@@ -47,9 +47,12 @@
     <div
       v-else
       ref="containerRef"
-      class="relative w-full h-72 select-none"
+      class="relative w-full h-56 sm:h-72 select-none"
       @mousemove="handleMouseMove"
+      @touchstart.passive="handleMouseMove"
+      @touchmove.passive="handleMouseMove"
       @mouseleave="clearHovered"
+      @touchend="clearHovered"
     >
       <ClientOnly>
         <div v-if="!data || data.length === 0" class="w-full h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-500">
@@ -211,6 +214,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, useId } from 'vue'
+import { shouldShowChartXLabel, getPointerClientX } from '../../../utils/chart'
 
 const props = withDefaults(
   defineProps<{
@@ -415,11 +419,7 @@ const barY = (val: number) => {
 }
 
 const shouldShowXLabel = (idx: number) => {
-  if (shouldRotateXLabels.value) return true
-  const maxTicks = Math.max(4, Math.floor(chartWidth.value / 56))
-  if (props.data.length <= maxTicks) return true
-  const step = Math.ceil(props.data.length / maxTicks)
-  return idx % step === 0
+  return shouldShowChartXLabel(idx, props.data.length, chartWidth.value, shouldRotateXLabels.value)
 }
 
 const barPath = (groupIdx: number, catIdx: number, val: number) => {
@@ -496,10 +496,11 @@ const tooltipStyle = computed(() => {
   }
 })
 
-const handleMouseMove = (event: MouseEvent) => {
-  if (!containerRef.value || !props.data.length) return
+const handleMouseMove = (event: MouseEvent | TouchEvent) => {
+  const clientX = getPointerClientX(event)
+  if (clientX === null || !containerRef.value || !props.data.length) return
   const rect = containerRef.value.getBoundingClientRect()
-  const mouseX = event.clientX - rect.left
+  const mouseX = clientX - rect.left
 
   const step = chartWidth.value / props.data.length
   const relativeX = mouseX - padding.value.left
