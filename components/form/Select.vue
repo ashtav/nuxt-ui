@@ -549,7 +549,7 @@ const openDropdown = () => {
   if (props.disabled || props.readonly) return
   updateMobileViewport()
   updateVisualViewport()
-  if (useMobileSheet.value && (!props.searchable || !props.searchAutofocus) && typeof document !== 'undefined') {
+  if (useMobileSheet.value && typeof document !== 'undefined') {
     const activeEl = document.activeElement as HTMLElement | null
     if (activeEl && activeEl !== triggerRef.value && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName)) {
       activeEl.blur()
@@ -568,7 +568,7 @@ const openDropdown = () => {
   updateDropdownPosition()
   nextTick(() => {
     updateDropdownPosition()
-    if (props.searchable && props.searchAutofocus) {
+    if (props.searchable && props.searchAutofocus && !useMobileSheet.value) {
       searchRef.value?.focus({ preventScroll: true })
     }
     scrollToSelected(true)
