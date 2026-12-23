@@ -285,7 +285,7 @@ interface Props {
   mobileSheet?: boolean
   /** Autofocus the trigger button on mount. Defaults to false. */
   autofocus?: boolean
-  /** Autofocus the search input when dropdown/sheet opens. Defaults to true. */
+  /** Autofocus the search input when dropdown/sheet opens. Defaults to false. */
   searchAutofocus?: boolean
 }
 
@@ -311,7 +311,7 @@ const props = withDefaults(defineProps<Props>(), {
   zIndex: '10050',
   mobileSheet: true,
   autofocus: false,
-  searchAutofocus: true
+  searchAutofocus: false
 })
 
 const isLight = computed(() => props.theme === 'light')

@@ -124,6 +124,7 @@ const catalog = [
   { group: 'Form Components', label: 'FormPinInput', icon: 'pin-code', path: '/form/pin-input' },
   { group: 'Form Components', label: 'FormRating', icon: 'star', path: '/form/rating' },
   { group: 'Form Components', label: 'FormColorPicker', icon: 'paint-board', path: '/form/color-picker' },
+  { group: 'UI Components', label: 'UiAppBar', icon: 'layout-top', path: '/ui/app-bar' },
   { group: 'UI Components', label: 'UiModal', icon: 'browser', path: '/ui/modal' },
   { group: 'UI Components', label: 'UiButton', icon: 'cursor-01', path: '/ui/button' },
   { group: 'UI Components', label: 'UiButtonGroup', icon: 'layout-grid', path: '/ui/button-group' },

@@ -198,7 +198,7 @@
             leave-from-class="translate-x-0 opacity-100 shadow-2xl"
             leave-to-class="translate-x-full opacity-0 shadow-2xl">
             <div v-if="$slots.stack"
-              class="absolute inset-0 z-30 bg-white dark:bg-theme-card flex flex-col overflow-hidden shadow-2xl border-l border-theme-border rounded-l-xl">
+              class="absolute inset-0 z-30 bg-white dark:bg-theme-card flex flex-col overflow-hidden shadow-2xl border-l border-theme-border rounded-none sm:rounded-l-xl">
               <!-- Blank mode: full custom control -->
               <template v-if="stackBlank">
                 <slot name="stack" :close="() => emit('close-stack')" />
@@ -589,7 +589,7 @@ const wrapperPositionClasses = computed(() => {
 
 const panelClasses = computed(() => {
   if (isStackedChild.value) {
-    return 'h-full max-h-full rounded-l-xl shadow-2xl'
+    return 'h-full max-h-full rounded-none sm:rounded-l-xl shadow-2xl'
   }
   if (props.variant === 'right') {
     if (isExpanded.value) {

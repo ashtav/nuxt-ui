@@ -285,6 +285,12 @@
               <td class="px-4 py-3">Displays a search filter input inside the dropdown header.</td>
             </tr>
             <tr>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">searchAutofocus</td>
+              <td class="px-4 py-3 font-mono">boolean</td>
+              <td class="px-4 py-3 font-mono">false</td>
+              <td class="px-4 py-3">Autofocuses the search input when the dropdown or bottom sheet opens.</td>
+            </tr>
+            <tr>
               <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">clearable</td>
               <td class="px-4 py-3 font-mono">boolean</td>
               <td class="px-4 py-3 font-mono">false</td>

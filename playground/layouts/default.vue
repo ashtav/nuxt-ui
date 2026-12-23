@@ -152,6 +152,7 @@ const pageTitles: Record<string, string> = {
   '/form/pin-input': 'FormPinInput Showcase',
   '/form/rating': 'FormRating Showcase',
   '/form/color-picker': 'FormColorPicker Showcase',
+  '/ui/app-bar': 'UiAppBar Showcase',
   '/ui/modal': 'UiModal Showcase',
   '/ui/button': 'UiButton Showcase',
   '/ui/tooltip': 'UiTooltip Showcase',

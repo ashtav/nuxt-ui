@@ -370,6 +370,12 @@ const showcaseGroups: ShowcaseGroup[] = [
         description: 'Full-screen glassmorphic blocking loader via ui.loading() with optional cancellable action.'
       },
       {
+        to: '/ui/app-bar',
+        icon: 'layout-top',
+        title: 'UiAppBar',
+        description: 'Mobile-first top app bar with leading back arrow, title, inline expandable search input, and modal-style actions.'
+      },
+      {
         to: '/ui/modal',
         icon: 'browser',
         title: 'UiModal',

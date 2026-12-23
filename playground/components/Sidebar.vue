@@ -273,6 +273,7 @@ const menuGroups: MenuGroup[] = [
     menus: [
       { label: 'UiAccordion', icon: 'menu-collapse', path: '/ui/accordion' },
       { label: 'UiAlert', icon: 'information-circle', path: '/ui/alert' },
+      { label: 'UiAppBar', icon: 'layout-top', path: '/ui/app-bar' },
       { label: 'UiAudioPlayer', icon: 'volume-high', path: '/ui/audio-player' },
       { label: 'UiAvatar', icon: 'user', path: '/ui/avatar' },
       { label: 'UiBadge', icon: 'tag-01', path: '/ui/badge' },

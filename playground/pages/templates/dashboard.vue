@@ -283,26 +283,15 @@
                 Using Storage <strong class="text-slate-900 dark:text-white">5760 MB</strong> of 8 GB
               </div>
 
-              <!-- Multi-segment Progress Bar -->
-              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-theme-input overflow-hidden flex gap-0.5">
-                <div v-for="seg in storageSegments" :key="seg.label"
-                  class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"
-                  :class="seg.barClass" :style="{ width: `${(seg.mb / 8000) * 100}%` }" />
-              </div>
-
-              <!-- Legend -->
-              <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-                <div v-for="seg in storageSegments" :key="seg.label" class="flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full shrink-0" :class="seg.dotClass" />
-                  <span class="font-medium text-slate-700 dark:text-slate-200">{{ seg.label }}</span>
-                  <span class="text-slate-400 dark:text-slate-500 tabular-nums">{{ seg.mb }}MB</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full shrink-0 bg-slate-200 dark:bg-slate-600" />
-                  <span class="font-medium text-slate-700 dark:text-slate-200">Free</span>
-                  <span class="text-slate-400 dark:text-slate-500 tabular-nums">2240MB</span>
-                </div>
-              </div>
+              <!-- Multi-segment Progress Bar via UiProgress -->
+              <UiProgress
+                :segments="storageSegments"
+                :max="8000"
+                size="sm"
+                show-remaining
+                remaining-label="Free"
+                remaining-display="2240MB"
+              />
             </div>
           </UiCard>
 
@@ -589,9 +578,9 @@ const locationMapData = [
 ]
 
 const storageSegments = [
-  { label: 'Regular', mb: 3520, barClass: 'bg-blue-600', dotClass: 'bg-blue-600' },
-  { label: 'System', mb: 1520, barClass: 'bg-sky-500', dotClass: 'bg-sky-500' },
-  { label: 'Shared', mb: 720, barClass: 'bg-emerald-600', dotClass: 'bg-emerald-600' }
+  { label: 'Regular', value: 3520, displayValue: '3520MB', color: 'blue' },
+  { label: 'System', value: 1520, displayValue: '1520MB', color: 'sky' },
+  { label: 'Shared', value: 720, displayValue: '720MB', color: 'emerald' }
 ]
 
 const activityFeed = [

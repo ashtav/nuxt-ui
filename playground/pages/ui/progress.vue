@@ -40,11 +40,13 @@
               <FormSlider v-model="progress" label="Progress Value" :min="0" :max="100" show-tooltip />
             </div>
             <FormSwitch v-model="striped" label="Striped (Dashed)" size="sm" />
+            <FormSwitch v-model="animated" label="Animated Stripes" size="sm" :disabled="!striped" />
           </div>
-          <UiProgress :value="progress" :striped="striped" label="Your Progress..." show-value color="emerald" size="sm" />
+          <UiProgress :value="progress" :striped="striped" :animated="animated" label="Your Progress..." show-value color="emerald" size="sm" />
           <UiProgress
             :value="progress"
             :striped="striped"
+            :animated="animated"
             label="Updating..."
             show-value
             color="blue"
@@ -61,7 +63,7 @@
         :code="codes.indeterminate"
       >
         <div class="w-full max-w-lg space-y-4">
-          <UiProgress indeterminate striped label="Indeterminate (Striped)" color="blue" size="sm" />
+          <UiProgress indeterminate striped animated label="Indeterminate (Striped + Animated)" color="blue" size="sm" />
           <UiProgress indeterminate label="Indeterminate (Solid)" color="emerald" size="sm" />
         </div>
       </DocExampleCard>
@@ -80,6 +82,35 @@
             color="blue"
             clickable
             @step-click="activeMilestone = $event"
+          />
+        </div>
+      </DocExampleCard>
+
+      <!-- 5. Stacked Multi-Segment Bar -->
+      <DocExampleCard
+        title="5. Stacked Multi-Segment Bar"
+        description="Breakdown usage across multiple categories with automatic legend and optional remaining capacity indicator."
+        :code="codes.stacked"
+      >
+        <div class="w-full max-w-lg space-y-3">
+          <div class="flex items-center justify-between gap-4">
+            <div class="text-sm text-slate-600 dark:text-slate-300">
+              Using Storage <strong class="text-slate-900 dark:text-white">5760 MB</strong> of 8 GB
+            </div>
+            <FormSwitch v-model="stackedStriped" label="Striped" size="sm" />
+          </div>
+          <UiProgress
+            :segments="[
+              { label: 'Regular', value: 3520, displayValue: '3520MB', color: 'blue' },
+              { label: 'System', value: 1520, displayValue: '1520MB', color: 'sky' },
+              { label: 'Shared', value: 720, displayValue: '720MB', color: 'emerald' }
+            ]"
+            :max="8000"
+            :striped="stackedStriped"
+            size="sm"
+            show-remaining
+            remaining-label="Free"
+            remaining-display="2240MB"
           />
         </div>
       </DocExampleCard>
@@ -104,7 +135,8 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">variant</td><td class="px-4 py-3 font-mono text-slate-500">'bar' | 'steps' | 'milestone'</td><td class="px-4 py-3 font-mono text-slate-500">'bar'</td><td class="px-4 py-3">Selects linear bar, numbered steps, or milestone tracker.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">value / max / timeRemaining</td><td class="px-4 py-3 font-mono text-slate-500">number / number / string</td><td class="px-4 py-3 font-mono text-slate-500">0 / 100 / ''</td><td class="px-4 py-3">Determinate progress value and optional clock + time remaining text.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">steps / currentStep / clickable</td><td class="px-4 py-3 font-mono text-slate-500">string[] / number / boolean</td><td class="px-4 py-3 font-mono text-slate-500">[] / 0 / false</td><td class="px-4 py-3">Step/milestone labels, active 0-based index, and @step-click interaction.</td></tr>
-            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">striped / indeterminate</td><td class="px-4 py-3 font-mono text-slate-500">boolean</td><td class="px-4 py-3 font-mono text-slate-500">false</td><td class="px-4 py-3">Diagonal animated stripe pattern and continuous unknown-duration mode.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">striped / animated / indeterminate</td><td class="px-4 py-3 font-mono text-slate-500">boolean</td><td class="px-4 py-3 font-mono text-slate-500">false</td><td class="px-4 py-3">Diagonal stripe pattern (also works on stacked segments), optional stripe animation, and continuous unknown-duration mode.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">segments / showLegend / showRemaining</td><td class="px-4 py-3 font-mono text-slate-500">ProgressSegment[] / boolean</td><td class="px-4 py-3 font-mono text-slate-500">[] / true / false</td><td class="px-4 py-3">Renders a stacked multi-segment progress bar with optional legend and remaining free space item.</td></tr>
           </tbody>
         </table>
       </div>
@@ -119,13 +151,16 @@ definePageMeta({ title: 'UiProgress Showcase' })
 
 const progress = ref(50)
 const striped = ref(false)
+const animated = ref(false)
+const stackedStriped = ref(false)
 const activeStep = ref(1)
 const activeMilestone = ref(2)
 
 const codes = {
   steps: `<UiProgress variant="steps" :steps="['Checkout', 'Shipping', 'Payment', 'Confirm']" :current-step="1" clickable @step-click="step = $event" />`,
-  determinate: `<UiProgress :value="50" label="Your Progress..." show-value />\n<UiProgress :value="50" striped label="Updating..." show-value color="blue" time-remaining="30 sec left" />`,
+  determinate: `<UiProgress :value="50" label="Your Progress..." show-value />\n<UiProgress :value="50" striped label="Updating..." show-value color="blue" time-remaining="30 sec left" />\n<UiProgress :value="50" striped animated label="Syncing..." show-value color="emerald" />`,
   indeterminate: `<UiProgress indeterminate label="Your Progress..." color="blue" />`,
-  milestone: `<UiProgress variant="milestone" :steps="['Customer', 'Shipping', 'Payment', 'Confirm', 'Success']" :current-step="2" color="blue" />`
+  milestone: `<UiProgress variant="milestone" :steps="['Customer', 'Shipping', 'Payment', 'Confirm', 'Success']" :current-step="2" color="blue" />`,
+  stacked: `<UiProgress\n  :segments="[\n    { label: 'Regular', value: 3520, displayValue: '3520MB', color: 'blue' },\n    { label: 'System', value: 1520, displayValue: '1520MB', color: 'sky' },\n    { label: 'Shared', value: 720, displayValue: '720MB', color: 'emerald' }\n  ]"\n  :max="8000"\n  striped\n  show-remaining\n  remaining-label="Free"\n  remaining-display="2240MB"\n/>`
 }
 </script>
