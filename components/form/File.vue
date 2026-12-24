@@ -75,17 +75,17 @@
         ]" @click="triggerFileSelect" />
 
       <!-- Suffix Actions -->
-      <div class="absolute right-1 flex items-center gap-1.5">
+      <div class="absolute right-[3px] flex items-center gap-1">
         <!-- Minimalist Delete button -->
         <button v-if="hasValue" type="button" @click="clearFile"
-          class="flex items-center justify-center w-7 h-7 rounded-md text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors border border-transparent focus:outline-none cursor-pointer"
+          class="flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded-md text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors border border-transparent focus:outline-none cursor-pointer"
           title="Remove file">
           <Icon name="delete-02" size="sm" />
         </button>
 
         <!-- Minimalist Select File Button -->
         <button type="button" :disabled="loading" @click="triggerFileSelect"
-          class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-650 hover:text-theme-primary dark:text-slate-350 dark:hover:text-emerald-450 hover:bg-slate-100 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-theme-border cursor-pointer">
+          class="flex items-center justify-center gap-1 px-2.5 h-9 sm:h-7 rounded-md text-slate-650 hover:text-theme-primary dark:text-slate-350 dark:hover:text-emerald-450 hover:bg-slate-100 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-theme-border cursor-pointer">
           <Icon name="file-attachment" size="xs" class="shrink-0 text-slate-400 dark:text-slate-500" />
           <span>Select file</span>
         </button>

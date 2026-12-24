@@ -291,6 +291,7 @@ const menuGroups: MenuGroup[] = [
       { label: 'UiIntro', icon: 'compass-01', path: '/ui/intro' },
       { label: 'UiLoadingOverlay', icon: 'loading-01', path: '/ui/loading-overlay' },
       { label: 'UiModal', icon: 'browser', path: '/ui/modal' },
+      { label: 'UiNavbar', icon: 'layout-01', path: '/ui/navbar' },
       { label: 'UiPopover', icon: 'bubble-chat', path: '/ui/popover' },
       { label: 'UiProgress', icon: 'chart-bar-line', path: '/ui/progress' },
       { label: 'UiSkeleton', icon: 'loading-02', path: '/ui/skeleton' },

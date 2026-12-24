@@ -1,7 +1,10 @@
 <template>
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div
+    v-if="!(hideHeaderRowOnMobile && isMobileViewport)"
+    class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+  >
     <!-- Left side: Icon, Title & Subtitle -->
-    <div>
+    <div :class="hideTitleOnMobile ? 'hidden md:block' : ''">
       <h1 class="text-xl tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
         <span v-if="icon" class="hidden md:inline-flex items-center shrink-0">
           <Icon :name="`hgi-${icon}`" />
@@ -51,10 +54,10 @@
             </UiDropdownMenu>
 
             <!-- Standard Single Button Action -->
-            <!-- fab=true: hidden on mobile (rendered as FAB via Teleport), shown on md+ -->
+            <!-- fab: hidden on mobile (rendered as FAB via Teleport), shown on md+ -->
             <button v-else type="button" :disabled="action.disabled || action.loading" @click="action.onClick" :class="[
               'h-9 rounded-lg transition-all items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2',
-              action.fab ? 'hidden md:flex' : 'flex',
+              isActionFab(action) ? 'hidden md:flex' : 'flex',
               getPaddingClasses(action),
               getVariantClasses(action.variant),
               action.class || ''
@@ -79,22 +82,100 @@
   </div>
 
   <!-- FAB: Teleported to body, fixed bottom-right, mobile only (hidden md+), KeepAlive-aware -->
-  <Teleport to="body" v-if="isMounted && isActive">
-    <template v-for="(action, index) in fabActions" :key="`fab-${index}`">
-      <button v-if="action.show !== false" type="button" :disabled="action.disabled || action.loading"
-        @click="action.onClick" :title="action.label" :class="[
+  <Teleport to="body" v-if="isMounted && isActive && fabActions.length > 0">
+    <!-- Single FAB -->
+    <template v-if="fabActions.length === 1">
+      <button
+        type="button"
+        :disabled="fabActions[0]!.disabled || fabActions[0]!.loading"
+        @click="fabActions[0]!.onClick"
+        :title="fabActions[0]!.label"
+        :aria-label="fabActions[0]!.label"
+        :style="getFabPositionStyle(fabActions[0]!.safeArea !== false)"
+        :class="[
           'md:hidden fixed right-5 z-30 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2',
-          action.safeArea !== false ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))]' : 'bottom-6',
-          getVariantClasses(action.variant),
-          action.class || ''
-        ]">
-        <svg v-if="action.loading" class="animate-spin h-5 w-5 text-current flex-shrink-0" fill="none"
+          getVariantClasses(fabActions[0]!.variant),
+          fabActions[0]!.class || ''
+        ]"
+      >
+        <svg v-if="fabActions[0]!.loading" class="animate-spin h-5 w-5 text-current flex-shrink-0" fill="none"
           viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z" />
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
-        <Icon v-else-if="action.icon" :name="action.icon" class="text-xl flex-shrink-0" />
+        <Icon v-else-if="fabActions[0]!.icon" :name="fabActions[0]!.icon" class="text-xl flex-shrink-0" />
       </button>
+    </template>
+
+    <!-- Multi-Action Speed Dial FAB (radial spread) -->
+    <template v-else>
+      <!-- Subtle Backdrop when expanded -->
+      <Transition
+        enter-active-class="transition-opacity duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-opacity duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="fabExpanded"
+          class="md:hidden fixed inset-0 z-30 bg-slate-950/60 dark:bg-black/75"
+          @click="fabExpanded = false"
+        />
+      </Transition>
+
+      <!-- Speed Dial Anchor Container -->
+      <div
+        class="md:hidden fixed right-5 z-40"
+        :style="getFabPositionStyle(fabSafeArea)"
+      >
+        <!-- Radial Circular Action Buttons -->
+        <button
+          v-for="(action, idx) in fabActions"
+          :key="`fab-dial-${idx}`"
+          type="button"
+          :disabled="action.disabled || action.loading"
+          :title="action.label"
+          :aria-label="action.label"
+          @click="handleDialAction(action, $event)"
+          :style="getDialButtonStyle(idx, fabActions.length)"
+          class="absolute right-1 bottom-1 w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2"
+          :class="[
+            fabExpanded ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-50 pointer-events-none',
+            getVariantClasses(action.variant),
+            action.class || ''
+          ]"
+        >
+          <svg v-if="action.loading" class="animate-spin h-4 w-4 text-current flex-shrink-0" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+          <Icon v-else-if="action.icon" :name="action.icon" class="text-lg flex-shrink-0" />
+          <span
+            v-if="action.badge !== undefined && Number(action.badge) > 0"
+            class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-white"
+          >
+            {{ action.badge }}
+          </span>
+        </button>
+
+        <!-- Main Speed Dial Trigger FAB -->
+        <button
+          type="button"
+          :aria-expanded="fabExpanded"
+          aria-label="Toggle actions"
+          @click="fabExpanded = !fabExpanded"
+          class="relative z-10 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-transform duration-200 active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 bg-theme-primary hover:bg-theme-primary-hover focus:ring-theme-primary text-white"
+        >
+          <Icon
+            :name="fabExpanded ? 'cancel-01' : fabIcon"
+            class="text-xl flex-shrink-0 transition-transform duration-200"
+            :class="fabExpanded ? 'rotate-90' : 'rotate-0'"
+          />
+        </button>
+      </div>
     </template>
   </Teleport>
 </template>
@@ -105,14 +186,30 @@ import type { PropType } from 'vue'
 
 const isMounted = ref(false)
 const isActive = ref(true)
+const fabExpanded = ref(false)
+const isMobileViewport = ref(false)
+let mobileMq: MediaQueryList | null = null
+const onMobileMqChange = (e: MediaQueryListEvent) => {
+  isMobileViewport.value = e.matches
+}
 onMounted(() => {
   isMounted.value = true
+  if (typeof window !== 'undefined') {
+    mobileMq = window.matchMedia('(max-width: 767px)')
+    isMobileViewport.value = mobileMq.matches
+    mobileMq.addEventListener('change', onMobileMqChange)
+  }
+})
+onBeforeUnmount(() => {
+  mobileMq?.removeEventListener('change', onMobileMqChange)
+  registerFab?.(false)
 })
 onActivated(() => {
   isActive.value = true
 })
 onDeactivated(() => {
   isActive.value = false
+  fabExpanded.value = false
 })
 
 export interface HeaderAction {
@@ -148,10 +245,79 @@ const props = defineProps({
   actions: {
     type: Array as PropType<HeaderAction[]>,
     default: () => []
+  },
+  fab: {
+    type: Boolean,
+    default: false
+  },
+  fabIcon: {
+    type: String,
+    default: 'menu-09'
+  },
+  /** Extra bottom offset added on top of default 1.5rem + env(safe-area-inset-bottom) (e.g. 64 or '4rem' when a bottom nav exists) */
+  fabBottom: {
+    type: [String, Number] as PropType<string | number>,
+    default: 0
+  },
+  hideTitleOnMobile: {
+    type: Boolean,
+    default: false
   }
 })
 
-const fabActions = computed(() => props.actions.filter(a => a.fab && a.show !== false))
+const isActionFab = (action: HeaderAction) => action.fab ?? props.fab
+
+const fabActions = computed(() =>
+  props.actions.filter(a => a.show !== false && isActionFab(a))
+)
+
+const hasInlineMobileActions = computed(() =>
+  props.actions.some(a => a.show !== false && ((a.children && a.children.length > 0) || !isActionFab(a)))
+)
+
+const hideHeaderRowOnMobile = computed(() =>
+  props.hideTitleOnMobile && !hasInlineMobileActions.value
+)
+
+const fabSafeArea = computed(() =>
+  fabActions.value.every(a => a.safeArea !== false)
+)
+
+const getFabPositionStyle = (withSafeArea: boolean) => {
+  const extra = typeof props.fabBottom === 'number'
+    ? `${props.fabBottom}px`
+    : (props.fabBottom || '0px')
+  const safeAreaPart = withSafeArea ? ' + env(safe-area-inset-bottom, 0px)' : ''
+  return {
+    bottom: `calc(1.5rem${safeAreaPart} + ${extra})`
+  }
+}
+
+const handleDialAction = (action: HeaderAction, event: MouseEvent) => {
+  fabExpanded.value = false
+  action.onClick?.(event)
+}
+
+// Quarter-circle radial spread from bottom-right (-90 deg straight up to -180 deg straight left)
+const getDialButtonStyle = (idx: number, total: number) => {
+  if (!fabExpanded.value) {
+    return {
+      transform: 'translate3d(0px, 0px, 0px)',
+      transitionDelay: `${(total - 1 - idx) * 25}ms`
+    }
+  }
+  const startAngle = total === 2 ? -95 : -90
+  const endAngle = total === 2 ? -165 : -180
+  const step = total > 1 ? (endAngle - startAngle) / (total - 1) : 0
+  const angleRad = ((startAngle + step * idx) * Math.PI) / 180
+  const radius = total <= 3 ? 78 : 88 + (total - 3) * 10
+  const x = Math.round(Math.cos(angleRad) * radius)
+  const y = Math.round(Math.sin(angleRad) * radius)
+  return {
+    transform: `translate3d(${x}px, ${y}px, 0px)`,
+    transitionDelay: `${idx * 35}ms`
+  }
+}
 
 // Notify parent UiPageContainer so it adds extra mobile bottom padding above the FAB
 const registerFab = inject<((active: boolean) => void) | null>('uiPageContainerRegisterFab', null)
@@ -162,9 +328,6 @@ watch(
   },
   { immediate: true }
 )
-onBeforeUnmount(() => {
-  registerFab?.(false)
-})
 
 const getPaddingClasses = (action: HeaderAction) => {
   const hasIcon = action.icon || action.loading

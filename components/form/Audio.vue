@@ -29,7 +29,7 @@
       <!-- Playback Visualizer Overlay (Only shown when playing) -->
       <Transition name="fade">
         <div v-if="isPlaying"
-          class="absolute inset-y-px inset-x-px bg-white dark:bg-theme-card flex items-center justify-between px-3 pr-10 rounded-lg pointer-events-none z-10 overflow-hidden">
+          class="absolute inset-y-px inset-x-px bg-white dark:bg-theme-card flex items-center justify-between px-3 pr-12 sm:pr-10 rounded-lg pointer-events-none z-10 overflow-hidden">
           <!-- Left: animated indicator & playback time -->
           <div class="flex items-center gap-2 min-w-0 pr-2">
             <span class="relative flex h-2 w-2 shrink-0">
@@ -59,7 +59,7 @@
       <!-- Recording Overlay (wraps the input field) -->
       <Transition name="fade">
         <div v-if="isRecording"
-          class="absolute inset-0 bg-red-50 dark:bg-red-950/80 rounded-lg border border-red-200 dark:border-red-900/60 flex items-center justify-between px-1 ps-3 z-10">
+          class="absolute inset-0 bg-red-50 dark:bg-red-950/80 rounded-lg border border-red-200 dark:border-red-900/60 flex items-center justify-between pl-3 pr-[3px] z-10">
           <div class="flex items-center gap-2 text-red-600 dark:text-red-400 text-xs font-semibold animate-pulse">
             <span class="relative flex h-2.5 w-2.5">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -75,7 +75,7 @@
 
             <!-- Stop Button inside the overlay -->
             <button type="button" @click="stopRecording"
-              class="h-7 px-2.5 flex items-center gap-1.5 rounded-md bg-white dark:bg-theme-card text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-theme-hover text-xs border border-red-200 dark:border-red-900/60 transition-all cursor-pointer focus:outline-none shadow-xs">
+              class="h-9 sm:h-7 px-2.5 flex items-center gap-1.5 rounded-md bg-white dark:bg-theme-card text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-theme-hover text-xs border border-red-200 dark:border-red-900/60 transition-all cursor-pointer focus:outline-none shadow-xs">
               <Icon name="stop" class="shrink-0" />
               <span>Stop</span>
             </button>
@@ -84,7 +84,7 @@
       </Transition>
 
       <!-- Suffix Actions (Only shown when not recording) -->
-      <div v-if="!isRecording" class="absolute right-1 flex items-center z-20">
+      <div v-if="!isRecording" class="absolute right-[3px] flex items-center z-20">
         <TransitionGroup name="btn-action" tag="div" class="relative flex items-center gap-1">
           <!-- Play / Stop Button -->
           <button
@@ -92,7 +92,7 @@
             key="btn-play"
             type="button"
             @click="togglePlayback"
-            class="flex items-center justify-center w-7 h-7 rounded-md transition-all duration-200 border focus:outline-none cursor-pointer shrink-0"
+            class="flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded-md transition-all duration-200 border focus:outline-none cursor-pointer shrink-0"
             :class="[
               isPlaying
                 ? 'text-red-600 dark:text-red-400 bg-white dark:bg-theme-card hover:bg-red-50 dark:hover:bg-red-950/50 border-red-200 dark:border-red-800/60 shadow-xs'
@@ -109,7 +109,7 @@
             key="btn-delete"
             type="button"
             @click="clearAudio"
-            class="flex items-center justify-center w-7 h-7 rounded-md text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors border border-transparent focus:outline-none cursor-pointer shrink-0"
+            class="flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded-md text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 bg-transparent hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors border border-transparent focus:outline-none cursor-pointer shrink-0"
             title="Delete recorded audio"
           >
             <Icon name="delete-02" size="sm" />
@@ -122,7 +122,7 @@
             type="button"
             :disabled="loading"
             @click="triggerFileSelect"
-            class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
+            class="flex items-center justify-center gap-1 px-2.5 h-9 sm:h-7 rounded-md text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
             title="Select audio file from local device"
           >
             <Icon name="file-attachment" size="xs" class="shrink-0 text-slate-400 dark:text-slate-500" />
@@ -136,7 +136,7 @@
             type="button"
             :disabled="loading"
             @click="startRecording"
-            class="flex items-center justify-center gap-1 px-2.5 h-7 rounded-md text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
+            class="flex items-center justify-center gap-1 px-2.5 h-9 sm:h-7 rounded-md text-slate-600 hover:text-theme-primary dark:text-slate-300 bg-white dark:bg-theme-card hover:bg-slate-50 dark:hover:bg-theme-hover text-xs focus:outline-none transition-colors border border-slate-200 dark:border-theme-border cursor-pointer shrink-0 whitespace-nowrap"
             title="Record audio via microphone"
           >
             <Icon name="mic-01" class="shrink-0 text-slate-400 dark:text-slate-500" />

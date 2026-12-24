@@ -3,7 +3,7 @@
     <!-- 1. Page Header -->
     <UiPageHeader title="Product Management"
       subtitle="Manage catalog inventory, pricing, stock levels, and warehouse distribution." icon="package"
-      :actions="headerActions" />
+      :actions="headerActions" fab hide-title-on-mobile />
 
     <!-- 2. KPI Summary Cards (Tabler-style Compact Visual Metrics) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
@@ -100,12 +100,10 @@
       </div>
     </div>
 
-    <!-- 3. Unified Toolbar: Tabs (Left) + Search & Actions Dropdown (Right) -->
+    <!-- 3. Unified Toolbar: Tabs (Desktop) + Search & Actions Dropdown (Mobile tabs auto-move to Navbar) -->
     <div class="space-y-2.5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex-1 min-w-0">
-          <UiTabs v-model="activeTab" :options="statusTabOptions" />
-        </div>
+        <NavbarTabs v-model="activeTab" :options="statusTabOptions" class="flex-1 min-w-0" />
 
         <div class="flex items-center gap-2 w-full lg:w-auto shrink-0">
           <div class="flex-1 lg:w-72">
@@ -113,7 +111,7 @@
           </div>
 
           <UiDropdownMenu :options="searchMenuActions" align="right" teleport>
-            <UiButton variant="outline" size="sm" icon="more-vertical" class="!px-2.5 h-9" title="Filter & Options" />
+            <UiButton variant="outline" size="icon" icon="more-vertical" title="Filter & Options" />
           </UiDropdownMenu>
         </div>
       </div>
@@ -130,29 +128,55 @@
         :hide-on-mobile="['index']" :row-actions="getProductActions" empty-title="No products found"
         empty-subtitle="Try adjusting your search query or clearing active filters." @sort="toggleSort"
         @paginate="currentPage = $event" @row-click="openDetailModal" @delete-selected="handleBulkDelete">
-        <!-- Mobile Responsive Card -->
-        <template #responsive="{ item, isExpanded, toggleExpand }">
-          <div class="space-y-2.5 cursor-pointer select-none" @click="openDetailModal(item)">
+        <!-- Mobile Responsive Card (no expand on mobile; tap opens detail drawer) -->
+        <template #responsive="{ item }">
+          <div
+            class="rounded-xl border border-theme-border bg-white dark:bg-theme-card p-3.5 space-y-2.5 cursor-pointer select-none active:scale-[0.99] transition-transform"
+            @click="openDetailModal(item)"
+          >
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <button type="button" class="p-0.5 text-slate-400" @click.stop="toggleExpand">
-                  <Icon name="arrow-right-01" class="text-xs transition-transform duration-200"
-                    :class="{ 'rotate-90 text-emerald-500': isExpanded }" />
-                </button>
-                <span class="text-[11px] font-mono text-slate-400">{{ item.sku }}</span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] font-mono text-slate-400 truncate">{{ item.sku }}</span>
+                <Icon v-if="item.is_featured" name="star" class="text-xs text-amber-500 shrink-0" title="Featured Product" />
               </div>
-              <UiBadge :color="statusColor(item.status)" size="xs">{{ item.status }}</UiBadge>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <UiBadge :color="statusColor(item.status)" size="xs">{{ item.status }}</UiBadge>
+                <div data-no-row-click @click.stop>
+                  <UiDropdownMenu :options="getProductActions(item)" align="right" teleport>
+                    <button
+                      type="button"
+                      aria-label="Product actions"
+                      class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer"
+                    >
+                      <Icon name="more-vertical" class="text-sm" />
+                    </button>
+                  </UiDropdownMenu>
+                </div>
+              </div>
             </div>
-            <div>
-              <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ item.name }}</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">{{ item.brand }} • {{ item.category }}</p>
+
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                v-if="item.images && item.images.length > 0"
+                :src="item.images[0]"
+                :alt="item.name"
+                class="w-11 h-11 rounded-lg object-cover border border-theme-border shrink-0 bg-slate-100 dark:bg-theme-app"
+              />
+              <div
+                v-else
+                class="w-11 h-11 rounded-lg border border-theme-border bg-slate-100 dark:bg-theme-app flex items-center justify-center text-slate-400 shrink-0"
+              >
+                <Icon name="package" class="text-base" />
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">{{ item.name }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ item.brand }} • {{ item.category }} • {{ item.warehouse }}</p>
+              </div>
             </div>
-            <div
-              class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-theme-border text-xs">
-              <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ formatIDR(item.price)
-                }}</span>
-              <span class="text-slate-500">Stock: <strong class="text-slate-800 dark:text-slate-200">{{ item.stock
-                  }}</strong>/{{ item.max_stock }}</span>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-theme-border text-xs">
+              <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ formatIDR(item.price) }}</span>
+              <span class="text-slate-500">Stock: <strong class="text-slate-800 dark:text-slate-200">{{ item.stock }}</strong>/{{ item.max_stock }}</span>
             </div>
           </div>
         </template>
@@ -319,12 +343,10 @@
       </div>
 
       <template #footer>
-        <div class="flex justify-end gap-2">
-          <UiButton variant="outline" size="sm" @click="formModalOpen = false">Cancel</UiButton>
-          <UiButton variant="primary" size="sm" icon="floppy-disk" :loading="submitting" @click="saveProduct">
-            {{ editingId ? 'Save Changes' : 'Create Product' }}
-          </UiButton>
-        </div>
+        <UiButton variant="outline" @click="formModalOpen = false">Cancel</UiButton>
+        <UiButton variant="primary" icon="floppy-disk" :loading="submitting" @click="saveProduct">
+          {{ editingId ? 'Save Changes' : 'Create Product' }}
+        </UiButton>
       </template>
     </UiModal>
 
@@ -662,10 +684,10 @@ const lowStockCount = computed(() =>
 )
 
 const statusTabOptions = computed(() => [
-  { label: 'All Products', value: 'all', count: products.value.length },
-  { label: 'In Stock', value: 'In Stock', count: products.value.filter(p => p.status === 'In Stock').length },
-  { label: 'Low Stock', value: 'Low Stock', count: products.value.filter(p => p.status === 'Low Stock').length },
-  { label: 'Pre-Order', value: 'Pre-Order', count: products.value.filter(p => p.status === 'Pre-Order').length }
+  { label: 'All Products', value: 'all', icon: 'package', count: products.value.length },
+  { label: 'In Stock', value: 'In Stock', icon: 'checkmark-circle-02', count: products.value.filter(p => p.status === 'In Stock').length },
+  { label: 'Low Stock', value: 'Low Stock', icon: 'alert-02', count: products.value.filter(p => p.status === 'Low Stock').length },
+  { label: 'Pre-Order', value: 'Pre-Order', icon: 'clock-01', count: products.value.filter(p => p.status === 'Pre-Order').length }
 ])
 
 const filteredProducts = computed(() => {

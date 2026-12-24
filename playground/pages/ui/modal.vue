@@ -442,7 +442,7 @@ const apiProps = [
   { name: 'variant', type: "'center' | 'right' | 'bottom'", default: "'center'", description: 'Centered dialog, right-side slide-over drawer, or bottom sheet.' },
   { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl' | 'full'", default: "'md'", description: 'Maximum width of the modal panel.' },
   { name: 'tabs / actions', type: 'ModalTab[] / ModalAction[]', default: '[]', description: 'Header tab bar items and header action buttons (supports dropdown via children/options).' },
-  { name: 'expandable / fullscreenOnMobile', type: 'boolean', default: 'false / true', description: 'Enables header expand toggle and automatic mobile fullscreen.' },
+  { name: 'expandable / fullscreenOnMobile / expandFooterMobile', type: 'boolean', default: 'false / true / true', description: 'Enables header expand toggle, automatic mobile fullscreen, and full-width mobile footer buttons.' },
   { name: 'closeOnBackdrop / closeOnEsc', type: 'boolean', default: 'true', description: 'Allow dismissing via backdrop click or Escape key (triggers subtle shake when disabled).' },
   { name: 'loading', type: 'boolean', default: 'false', description: 'Locks closing (backdrop, Esc, and X button) while async work is in progress.' },
   { name: 'stackTitle / stackDescription', type: 'string', default: "''", description: 'Built-in header title and description for the #stack slide-in sheet.' },

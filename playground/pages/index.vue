@@ -376,6 +376,12 @@ const showcaseGroups: ShowcaseGroup[] = [
         description: 'Mobile-first top app bar with leading back arrow, title, inline expandable search input, and modal-style actions.'
       },
       {
+        to: '/ui/navbar',
+        icon: 'layout-01',
+        title: 'UiNavbar',
+        description: 'Global dashboard top navbar shell with sidebar offset, mobile menu button, breadcrumb title, #actions, and integrated tabs.'
+      },
+      {
         to: '/ui/modal',
         icon: 'browser',
         title: 'UiModal',

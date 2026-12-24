@@ -1,14 +1,14 @@
 <template>
   <div
     ref="containerRef"
-    class="px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 mx-auto transition-colors duration-300 relative"
+    class="px-4 sm:px-6 lg:px-8 mx-auto transition-colors duration-300 relative"
     :class="[maxWidthClass, hasFab ? 'pb-24 md:pb-6 lg:pb-8' : 'pb-4 sm:pb-6 lg:pb-8']"
   >
     <!-- Mobile Pull-to-Refresh Indicator (Touch / Mobile Devices) -->
     <div
       v-if="isPullEnabled"
       aria-live="polite"
-      class="md:hidden overflow-hidden flex items-center justify-center pointer-events-none select-none"
+      class="md:hidden overflow-hidden flex items-end justify-center pointer-events-none select-none will-change-[height,opacity]"
       :class="isDragging ? '' : 'transition-[height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'"
       :style="{
         height: `${indicatorHeight}px`,
@@ -16,15 +16,18 @@
       }"
     >
       <div
-        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-theme-card border shadow-md text-xs font-semibold transition-all duration-200"
-        :class="[
-          isDone
-            ? 'border-theme-primary/40 text-theme-primary scale-100'
-            : isReadyToRefresh || isBusy
-              ? 'border-theme-primary/40 text-theme-primary scale-105'
-              : 'border-slate-200 dark:border-theme-border text-slate-500 dark:text-slate-400 scale-95'
-        ]"
+        class="mb-1 p-[1.5px] rounded-full will-change-transform"
+        :class="isDragging ? '' : 'transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]'"
+        :style="pillBorderStyle"
       >
+        <div
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-theme-card text-xs font-semibold transition-colors duration-150"
+          :class="
+            isDone || isReadyToRefresh || isBusy
+              ? 'text-theme-primary'
+              : 'text-slate-500 dark:text-slate-400'
+          "
+        >
         <!-- Done Checkmark -->
         <svg v-if="isDone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-theme-primary shrink-0">
           <path d="M20 6 9 17l-5-5" />
@@ -50,16 +53,17 @@
               stroke-linecap="round"
               :stroke-dasharray="50.26"
               :stroke-dashoffset="50.26 * (1 - pullRatio)"
-              class="text-theme-primary transition-[stroke-dashoffset] duration-75"
+              class="text-theme-primary"
             />
           </svg>
         </span>
 
-        <span>{{ statusLabel }}</span>
+        <span :class="isReadyToRefresh && !isBusy && !isDone ? 'animate-[pulse_0.7s_ease-in-out_infinite]' : ''">{{ statusLabel }}</span>
+        </div>
       </div>
     </div>
 
-    <div class="space-y-3.5 sm:space-y-6 lg:space-y-8">
+    <div class="pt-4 sm:pt-6 lg:pt-8 space-y-3.5 sm:space-y-6 lg:space-y-8">
       <slot />
     </div>
   </div>
@@ -135,8 +139,16 @@ const indicatorHeight = computed(() => {
 
 const indicatorOpacity = computed(() => {
   if (isBusy.value || isDone.value) return 1
-  if (pullDistance.value <= 4) return 0
-  return Math.min(1, pullDistance.value / (THRESHOLD * 0.7))
+  if (pullDistance.value <= 2) return 0
+  return Math.min(1, Math.pow(pullDistance.value / (THRESHOLD * 0.75), 1.15))
+})
+
+const pillBorderStyle = computed(() => {
+  const ratio = (isBusy.value || isDone.value) ? 1 : pullRatio.value
+  const deg = Math.round(ratio * 3600) / 10
+  return {
+    background: `conic-gradient(from 0deg, var(--primary, #10b981) ${deg}deg, var(--border-default, #e2e8f0) ${deg}deg)`
+  }
 })
 
 const statusLabel = computed(() => {
@@ -213,8 +225,10 @@ const handleTouchMove = (e: TouchEvent) => {
 
   if (pullLocked) {
     e.preventDefault()
-    // Rubber-band iOS-like asymptotic resistance curve
-    pullDistance.value = Math.round(MAX_PULL * (1 - Math.exp(-dy / 160)))
+    // Subtract deadzone (8px) so pull starts cleanly from 0px without an initial jump
+    const effectiveDy = Math.max(0, dy - 8)
+    // Rubber-band iOS-like asymptotic resistance curve (subpixel-smooth)
+    pullDistance.value = MAX_PULL * (1 - Math.exp(-effectiveDy / 160))
   }
 }
 

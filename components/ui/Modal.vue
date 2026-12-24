@@ -185,7 +185,7 @@
 
             <!-- Footer -->
             <div v-if="$slots.footer"
-              :class="[footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
+              :class="[footerClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', expandFooterMobile ? 'ui-modal-footer' : '', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
               <slot name="footer" :close="close" />
             </div>
           </div>
@@ -272,7 +272,7 @@
 
                 <!-- Stack Footer -->
                 <div v-if="$slots['stack-footer']"
-                  :class="[stackFooterClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
+                  :class="[stackFooterClass || 'flex items-center justify-end gap-2 px-4 sm:px-6 py-4 shrink-0', expandFooterMobile ? 'ui-modal-footer' : '', (isMobileFullscreen || variant === 'bottom') ? 'pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-4' : '']">
                   <slot name="stack-footer" :close="() => emit('close-stack')" />
                 </div>
               </template>
@@ -343,6 +343,8 @@ interface Props {
   expandable?: boolean
   bodyClass?: string
   footerClass?: string
+  /** Expand buttons inside #footer / #stack-footer to fill width on mobile (< 640px). Defaults to true. */
+  expandFooterMobile?: boolean
   /** Lock closing (backdrop, Esc, X button) while async work is in progress */
   loading?: boolean
   /** Stacked sheet props (when #stack slot is used) */
@@ -371,6 +373,7 @@ const props = withDefaults(defineProps<Props>(), {
   backdropZIndex: 200,
   panelZIndex: 210,
   fullscreenOnMobile: true,
+  expandFooterMobile: true,
   expandable: false,
   loading: false,
   stackTitle: '',
@@ -982,5 +985,18 @@ defineExpose({
 
 .modal-shake {
   animation: modal-shake 260ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (max-width: 639px) {
+  .ui-modal-footer > :deep(button),
+  .ui-modal-footer > :deep(a),
+  .ui-modal-footer > :deep(.flex) > button,
+  .ui-modal-footer > :deep(.flex) > a {
+    flex: 1 1 0%;
+  }
+
+  .ui-modal-footer > :deep(.flex) {
+    width: 100%;
+  }
 }
 </style>

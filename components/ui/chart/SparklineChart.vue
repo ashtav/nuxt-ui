@@ -65,17 +65,19 @@
           vector-effect="non-scaling-stroke"
         />
 
-        <!-- End dot (hidden while hovering another point) -->
-        <circle
-          v-if="showEndDot && lastPoint && hoveredIndex === null"
-          :cx="lastPoint.x"
-          :cy="lastPoint.y"
-          r="3"
-          :fill="resolvedColor"
-          class="stroke-white dark:stroke-theme-card stroke-[1.5]"
-        />
       </template>
     </svg>
+
+    <!-- Crisp non-stretched HTML end dot (hidden while hovering another point) -->
+    <span
+      v-if="variant === 'line' && showEndDot && lastPoint && hoveredIndex === null"
+      class="pointer-events-none absolute w-2 h-2 rounded-full ring-[1.5px] ring-white dark:ring-theme-card -translate-x-1/2 -translate-y-1/2"
+      :style="{
+        left: `${(lastPoint.x / viewWidth) * 100}%`,
+        top: `${(lastPoint.y / height) * 100}%`,
+        backgroundColor: resolvedColor
+      }"
+    />
 
     <!-- Crisp non-stretched HTML crosshair + active dots overlay -->
     <template v-if="interactive && hoveredIndex !== null && hoveredPointPx">

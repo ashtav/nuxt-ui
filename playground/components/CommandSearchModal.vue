@@ -4,10 +4,10 @@
     size="md"
     :show-close-button="false"
     :fullscreen-on-mobile="false"
-    body-class="!p-0 !overflow-hidden"
+    body-class="!p-0 !overflow-hidden flex-1 min-h-0 flex flex-col"
     @update:open="emit('update:open', $event)"
   >
-    <div class="flex flex-col">
+    <div class="flex flex-col flex-1 min-h-0">
       <!-- Search Input Header -->
       <div class="flex items-center gap-2.5 px-4 py-3 border-b border-theme-border shrink-0">
         <Icon name="search-01" class="text-slate-400 text-base shrink-0" />
@@ -15,7 +15,6 @@
           ref="inputRef"
           v-model="query"
           type="text"
-          autofocus
           placeholder="Search components, charts, templates, docs..."
           class="flex-1 bg-transparent text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
           @keydown.esc="emit('update:open', false)"
@@ -34,7 +33,7 @@
       </div>
 
       <!-- Single Scrollable Results List -->
-      <div class="max-h-[380px] overflow-y-auto p-2 space-y-3">
+      <div class="flex-1 min-h-0 max-h-[45dvh] sm:max-h-[380px] overflow-y-auto overscroll-contain touch-pan-y p-2 space-y-3">
         <div v-if="flatMatches.length === 0" class="py-12 text-center text-xs text-slate-400">
           No results found for "{{ query }}"
         </div>
@@ -125,6 +124,7 @@ const catalog = [
   { group: 'Form Components', label: 'FormRating', icon: 'star', path: '/form/rating' },
   { group: 'Form Components', label: 'FormColorPicker', icon: 'paint-board', path: '/form/color-picker' },
   { group: 'UI Components', label: 'UiAppBar', icon: 'layout-top', path: '/ui/app-bar' },
+  { group: 'UI Components', label: 'UiNavbar', icon: 'layout-01', path: '/ui/navbar' },
   { group: 'UI Components', label: 'UiModal', icon: 'browser', path: '/ui/modal' },
   { group: 'UI Components', label: 'UiButton', icon: 'cursor-01', path: '/ui/button' },
   { group: 'UI Components', label: 'UiButtonGroup', icon: 'layout-grid', path: '/ui/button-group' },
@@ -243,8 +243,7 @@ watch(() => props.open, (isOpen) => {
     query.value = ''
     activeIndex.value = 0
     nextTick(() => {
-      inputRef.value?.focus()
-      setTimeout(() => inputRef.value?.focus(), 60)
+      inputRef.value?.focus({ preventScroll: true })
     })
   }
 })
