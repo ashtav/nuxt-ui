@@ -4,7 +4,7 @@
     v-if="!truncate"
     ref="mobileContainerRef"
     class="relative flex items-center gap-1 w-full overflow-x-auto scrollbar-none select-none"
-    :class="variant === 'underline' ? 'border-b border-slate-200 dark:border-theme-border' : ''"
+    :class="variant === 'underline' && bordered ? 'border-b border-slate-200 dark:border-theme-border' : ''"
     @wheel="handleScrollWheel"
   >
     <!-- Sliding Active Indicator (Scrollable Strip) -->
@@ -24,16 +24,20 @@
       :key="'scroll-' + option.value"
       :ref="el => { if (el) mobileTabRefs[idx] = el as HTMLButtonElement }"
       type="button"
+      :aria-label="option.label || option.tooltip || option.value"
+      :title="option.tooltip"
       @click="selectScrollTab(option.value, idx)"
-      class="px-3.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap shrink-0 relative z-10 cursor-pointer inline-flex items-center gap-1.5"
+      class="text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap shrink-0 relative z-10 cursor-pointer inline-flex items-center gap-1.5"
       :class="[
+        !option.label && getTabCount(option) === null ? 'px-2.5' : 'px-3.5',
         variant === 'underline' ? 'py-2.5' : 'py-1.5',
         modelValue === option.value
           ? 'text-theme-primary font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200'
       ]"
     >
-      <span>{{ option.label }}</span>
+      <Icon v-if="option.icon" :name="option.icon" class="text-[14px] shrink-0" />
+      <span v-if="option.label">{{ option.label }}</span>
       <span
         v-if="getTabCount(option) !== null"
         class="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none transition-colors"
@@ -55,7 +59,7 @@
     v-else
     ref="containerRef"
     class="flex relative items-center gap-1 w-full select-none"
-    :class="variant === 'underline' ? 'border-b border-slate-200 dark:border-theme-border' : ''"
+    :class="variant === 'underline' && bordered ? 'border-b border-slate-200 dark:border-theme-border' : ''"
   >
     <!-- Sliding Active Indicator (Desktop / Truncate) -->
     <span
@@ -75,9 +79,12 @@
       :key="'desktop-' + option.value"
       :ref="el => { if (el) tabRefs[idx] = el as HTMLButtonElement }"
       type="button"
+      :aria-label="option.label || option.tooltip || option.value"
+      :title="option.tooltip"
       @click="selectTab(option.value)"
-      class="px-3.5 text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+      class="text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
       :class="[
+        !option.label && getTabCount(option) === null ? 'px-2.5' : 'px-3.5',
         variant === 'underline' ? 'py-2.5' : 'py-1.5',
         modelValue === option.value
           ? 'text-theme-primary font-semibold'
@@ -85,7 +92,8 @@
         idx >= visibleCount ? 'invisible absolute top-0 left-0 pointer-events-none -z-10' : 'relative z-10'
       ]"
     >
-      <span>{{ option.label }}</span>
+      <Icon v-if="option.icon" :name="option.icon" class="text-[14px] shrink-0" />
+      <span v-if="option.label">{{ option.label }}</span>
       <span
         v-if="getTabCount(option) !== null"
         class="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none transition-colors"
@@ -126,8 +134,10 @@
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 
 interface TabOption {
-  label: string
+  label?: string
   value: string
+  icon?: string
+  tooltip?: string
   badge?: boolean | number | string
   count?: number | string
 }
@@ -144,9 +154,12 @@ const props = withDefaults(defineProps<{
   variant?: 'pill' | 'underline'
   /** When true, overflowing tabs collapse into a More dropdown. When false, tabs scroll horizontally with auto-centering on click. */
   truncate?: boolean
+  /** Shows bottom hairline border for underline variant */
+  bordered?: boolean
 }>(), {
   variant: 'pill',
-  truncate: true
+  truncate: true,
+  bordered: true
 })
 
 const modelValue = defineModel<string>({ required: true })
@@ -213,7 +226,8 @@ const moreDropdownItems = computed(() => {
   return dropdownOptions.value.map(opt => {
     const count = getTabCount(opt)
     return {
-      label: opt.label,
+      label: opt.label || opt.tooltip || opt.value,
+      icon: opt.icon,
       checked: modelValue.value === opt.value,
       badge: count !== null ? count : undefined,
       onClick: () => selectDropdownTab(opt.value)
@@ -230,7 +244,7 @@ const isDropdownActive = computed(() => {
 const dropdownButtonLabel = computed(() => {
   if (isDropdownActive.value) {
     const activeOpt = dropdownOptions.value.find(opt => opt.value === modelValue.value)
-    return activeOpt ? activeOpt.label : 'More'
+    return activeOpt ? (activeOpt.label || activeOpt.tooltip || activeOpt.value) : 'More'
   }
   return 'More'
 })

@@ -43,7 +43,7 @@
 
       <!-- Suffix Controls: United Stepper Group [- | +] -->
       <div
-        class="shrink-0 mr-1 h-7 flex items-center rounded-md border border-slate-200 dark:border-theme-border bg-slate-100/80 dark:bg-theme-card overflow-hidden shadow-2xs select-none"
+        class="shrink-0 mr-[3px] h-9 sm:h-7 flex items-center rounded-md border border-slate-200 dark:border-theme-border bg-slate-100/80 dark:bg-theme-card overflow-hidden shadow-2xs select-none"
       >
         <!-- Decrement Button -->
         <button
@@ -56,7 +56,7 @@
           @keydown.enter.prevent="decrement"
           @keydown.space.prevent="decrement"
           title="Decrease (hold to repeat)"
-          class="flex h-full w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 active:bg-slate-300 dark:hover:bg-theme-hover transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
+          class="flex h-full w-9 sm:w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 active:bg-slate-300 dark:hover:bg-theme-hover transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
             <line x1="5" y1="12" x2="19" y2="12" />
@@ -77,7 +77,7 @@
           @keydown.enter.prevent="increment"
           @keydown.space.prevent="increment"
           title="Increase (hold to repeat)"
-          class="flex h-full w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 active:bg-slate-300 dark:hover:bg-theme-hover transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
+          class="flex h-full w-9 sm:w-7 items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 active:bg-slate-300 dark:hover:bg-theme-hover transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed cursor-pointer"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5">
             <line x1="12" y1="5" x2="12" y2="19" />

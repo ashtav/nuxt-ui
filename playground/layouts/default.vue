@@ -68,18 +68,39 @@
           <div class="hidden sm:block h-5 w-px bg-theme-border mx-0.5" />
 
           <!-- Profile Dropdown -->
-          <UiDropdownMenu :options="profileMenuOptions" align="right" width="w-56" teleport>
-            <button
-              type="button"
-              aria-label="Open profile menu"
-              class="flex items-center gap-2 p-1 lg:pr-2 rounded-full hover:bg-slate-100 dark:hover:bg-theme-hover transition-colors cursor-pointer select-none"
-            >
-              <UiAvatar name="John Doe" size="sm" status="online" />
-              <span class="hidden lg:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[100px] truncate">
-                John Doe
-              </span>
-              <Icon name="arrow-down-01" class="hidden lg:inline text-xs text-slate-400" />
-            </button>
+          <UiDropdownMenu :options="profileMenuOptions" align="right" width="w-60" teleport>
+            <template #default="{ open }">
+              <button
+                type="button"
+                aria-label="Open profile menu"
+                class="flex items-center gap-2 p-1 lg:pr-2 rounded-full transition-colors cursor-pointer select-none"
+                :class="open ? 'bg-slate-100 dark:bg-theme-hover' : 'hover:bg-slate-100 dark:hover:bg-theme-hover'"
+              >
+                <UiAvatar name="John Doe" size="sm" status="online" />
+                <span class="hidden lg:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[100px] truncate">
+                  John Doe
+                </span>
+                <Icon
+                  name="arrow-down-01"
+                  class="hidden lg:inline text-xs text-slate-400 transition-transform duration-150"
+                  :class="open ? 'rotate-180' : ''"
+                />
+              </button>
+            </template>
+
+            <template #header="{ close }">
+              <button
+                type="button"
+                @click="close(); navigateTo('/templates/profile')"
+                class="flex w-[calc(100%+1rem)] -mx-2 -my-1.5 items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-theme-hover transition-colors text-left cursor-pointer"
+              >
+                <UiAvatar name="John Doe" size="md" status="online" />
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-bold text-slate-900 dark:text-white truncate">John Doe</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">john.doe@example.com</div>
+                </div>
+              </button>
+            </template>
           </UiDropdownMenu>
         </div>
       </header>

@@ -28,6 +28,7 @@
             <UiAppBar
               v-model:search="playground.search"
               v-model:searching="playground.searching"
+              v-model:tab="playground.activeTab"
               :title="playground.title"
               :subtitle="playground.subtitle"
               :show-back="playground.showBack"
@@ -38,6 +39,9 @@
               :blur="playground.blur"
               :sticky="false"
               :actions="demoActions"
+              :tabs="playground.showTabs ? demoTabs : []"
+              :tabs-variant="playground.tabsVariant"
+              :tabs-border-top="playground.tabsBorderTop"
               @back="toast.info('Back button clicked')"
             />
             <div class="p-4 text-xs text-slate-500 dark:text-slate-400 space-y-1">
@@ -48,6 +52,10 @@
               <div class="flex items-center justify-between">
                 <span>Query:</span>
                 <code class="font-mono font-semibold text-slate-800 dark:text-white">{{ playground.search || '—' }}</code>
+              </div>
+              <div v-if="playground.showTabs" class="flex items-center justify-between">
+                <span>Active tab:</span>
+                <code class="font-mono font-semibold text-theme-primary">{{ playground.activeTab }}</code>
               </div>
             </div>
           </div>
@@ -76,6 +84,21 @@
               <FormSwitch v-model="playground.centerTitle" label="Center Title" />
               <FormSwitch v-model="playground.bordered" label="Bordered" />
               <FormSwitch v-model="playground.blur" label="Glass Blur" />
+              <FormSwitch v-model="playground.showTabs" label="Show Tabs" />
+            </div>
+
+            <div v-if="playground.showTabs" class="mt-3 grid grid-cols-2 gap-3 items-end">
+              <FormSelect
+                v-model="playground.tabsVariant"
+                label="Tabs Variant"
+                :options="[
+                  { label: 'Underline', value: 'underline' },
+                  { label: 'Pill', value: 'pill' }
+                ]"
+              />
+              <div class="pb-1">
+                <FormSwitch v-model="playground.tabsBorderTop" label="Tabs Border Top" />
+              </div>
             </div>
           </div>
         </div>
@@ -145,6 +168,56 @@
             />
           </div>
         </DocExampleCard>
+
+        <DocExampleCard
+          class="md:col-span-2"
+          title="3. Built-in Tabs (UiTabs Integration)"
+          description="Pass :tabs and v-model:tab to render UiTabs directly inside the AppBar with identical pill/underline indicator, badges, and responsive overflow."
+          :code="exampleCodes.tabs"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="w-full rounded-xl border border-theme-border overflow-hidden bg-slate-50 dark:bg-theme-app">
+              <UiAppBar
+                v-model:tab="inboxTab"
+                title="Inbox"
+                :sticky="false"
+                :blur="false"
+                :tabs="[
+                  { label: 'All', icon: 'mail-01', value: 'all', count: 24 },
+                  { label: 'Unread', icon: 'mail-open', value: 'unread', count: 5, badge: true },
+                  { icon: 'star', tooltip: 'Starred', value: 'starred' },
+                  { label: 'Archived', value: 'archived' }
+                ]"
+                tabs-variant="pill"
+              />
+              <div class="p-3 text-xs text-slate-500 dark:text-slate-400">
+                Active (pill): <code class="font-mono font-semibold text-theme-primary">{{ inboxTab }}</code>
+              </div>
+            </div>
+
+            <div class="w-full rounded-xl border border-theme-border overflow-hidden bg-slate-50 dark:bg-theme-app">
+              <UiAppBar
+                v-model:tab="orderTab"
+                title="Orders"
+                show-back
+                :sticky="false"
+                :blur="false"
+                :tabs="[
+                  { label: 'Pending', value: 'pending', count: 3 },
+                  { label: 'Processing', value: 'processing', count: 7 },
+                  { label: 'Shipped', value: 'shipped' },
+                  { label: 'Completed', value: 'completed' }
+                ]"
+                tabs-variant="underline"
+                tabs-border-top
+                @back="toast.info('Back')"
+              />
+              <div class="p-3 text-xs text-slate-500 dark:text-slate-400">
+                Active (underline): <code class="font-mono font-semibold text-theme-primary">{{ orderTab }}</code>
+              </div>
+            </div>
+          </div>
+        </DocExampleCard>
       </div>
     </section>
 
@@ -182,7 +255,7 @@
 <script setup lang="ts">
 import { reactive, computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import type { AppBarAction } from '../../../components/ui/AppBar.vue'
+import type { AppBarAction, AppBarTab } from '../../../components/ui/AppBar.vue'
 
 definePageMeta({ title: 'UiAppBar Showcase' })
 
@@ -195,6 +268,10 @@ const defaultPlayground = () => ({
   centerTitle: false,
   bordered: true,
   blur: true,
+  showTabs: false,
+  tabsVariant: 'underline' as 'pill' | 'underline',
+  tabsBorderTop: false,
+  activeTab: 'all',
   search: '',
   searching: false,
 })
@@ -203,6 +280,15 @@ const playground = reactive(defaultPlayground())
 const resetPlayground = () => Object.assign(playground, defaultPlayground())
 
 const productSearch = ref('')
+const inboxTab = ref('all')
+const orderTab = ref('pending')
+
+const demoTabs: AppBarTab[] = [
+  { label: 'All', value: 'all', count: 12 },
+  { label: 'Unread', value: 'unread', count: 3, badge: true },
+  { label: 'Starred', value: 'starred' },
+  { label: 'Archived', value: 'archived' }
+]
 
 const demoActions: AppBarAction[] = [
   { icon: 'notification-01', badge: 2, tooltip: 'Notifications', onClick: () => toast.info('2 notifications') },
@@ -219,6 +305,7 @@ const demoActions: AppBarAction[] = [
 const generatedCode = computed(() => {
   const attrs: string[] = []
   if (playground.searchable) attrs.push('v-model:search="searchQuery"')
+  if (playground.showTabs) attrs.push('v-model:tab="activeTab"')
   if (playground.title) attrs.push(`title="${playground.title}"`)
   if (playground.subtitle) attrs.push(`subtitle="${playground.subtitle}"`)
   if (playground.showBack) attrs.push('show-back')
@@ -227,6 +314,11 @@ const generatedCode = computed(() => {
   if (playground.searchable && playground.transparentSearch) attrs.push('transparent-search')
   if (!playground.bordered) attrs.push(':bordered="false"')
   if (!playground.blur) attrs.push(':blur="false"')
+  if (playground.showTabs) {
+    attrs.push(':tabs="tabs"')
+    if (playground.tabsVariant !== 'underline') attrs.push(`tabs-variant="${playground.tabsVariant}"`)
+    if (playground.tabsBorderTop) attrs.push('tabs-border-top')
+  }
   attrs.push(':actions="actions"')
   return `<UiAppBar\n  ${attrs.join('\n  ')}\n  @back="router.back()"\n/>`
 })
@@ -234,6 +326,7 @@ const generatedCode = computed(() => {
 const exampleCodes = {
   searchable: `<UiAppBar\n  v-model:search="productSearch"\n  title="Products"\n  subtitle="48 items"\n  show-back\n  searchable\n  :actions="[\n    { icon: 'filter-horizontal', tooltip: 'Filter', onClick: openFilter },\n    { icon: 'plus-sign', label: 'Add', variant: 'primary', onClick: createProduct }\n  ]"\n  @back="router.back()"\n/>`,
   centered: `<UiAppBar\n  title="Order #INV-2048"\n  show-back\n  center-title\n  :actions="[\n    { icon: 'notification-01', badge: 3, onClick: openNotifs },\n    { icon: 'more-vertical', children: [{ label: 'Print Invoice', icon: 'printer' }] }\n  ]"\n/>`,
+  tabs: `<UiAppBar\n  v-model:tab="activeTab"\n  title="Inbox"\n  :tabs="[\n    { label: 'All', icon: 'mail-01', value: 'all', count: 24 },\n    { label: 'Unread', icon: 'mail-open', value: 'unread', count: 5, badge: true },\n    { icon: 'star', tooltip: 'Starred', value: 'starred' },\n    { label: 'Archived', value: 'archived' }\n  ]"\n  tabs-border-top\n/>`,
 }
 
 const apiProps = [
@@ -241,11 +334,14 @@ const apiProps = [
   { name: 'showBack / backTo', type: 'boolean / string', default: 'false / ""', description: 'Shows leading back button and optionally navigates to backTo.' },
   { name: 'leadingIcon / backIcon', type: 'string', default: "'' / 'arrow-left-02'", description: 'Custom leading icon (shows leading button even without showBack, emits @leading-click).' },
   { name: 'centerTitle', type: 'boolean', default: 'false', description: 'Centers title & subtitle (iOS navigation bar style).' },
-  { name: 'searchable', type: 'boolean', default: 'false', description: 'Renders search icon trigger that expands into an inline search input replacing the title.' },
+  { name: 'searchable / searchPlaceholder / clearSearchOnClose', type: 'boolean / string / boolean', default: "false / 'Search...' / true", description: 'Renders search trigger that expands into an inline search input, with customizable placeholder and auto-clear on close.' },
   { name: 'transparentSearch', type: 'boolean', default: 'false', description: 'Renders the inline search input without background or border (native AppBar style).' },
   { name: 'v-model:search / v-model:searching', type: 'string / boolean', default: "'' / false", description: 'Bound search query and search mode toggle state.' },
   { name: 'actions', type: 'AppBarAction[]', default: '[]', description: 'Right-side action buttons with tooltip, badge, loading, and dropdown support.' },
-  { name: 'sticky / bordered / blur / safeAreaTop', type: 'boolean', default: 'true / true / true / false', description: 'Sticky positioning, bottom hairline border, backdrop blur, and iOS notch safe-area padding.' },
+  { name: 'tabs / v-model:tab', type: 'AppBarTab[] / string', default: "[] / ''", description: 'Renders UiTabs inside the AppBar. Each item accepts { value, label?, icon?, tooltip?, count?, badge? } (supports text-only, icon-only, or icon + text).' },
+  { name: 'tabsVariant / tabsTruncate / tabsBorderTop', type: "'pill' | 'underline' / boolean / boolean", default: "'underline' / true / false", description: 'Visual variant, overflow truncation mode, and optional top hairline border for the tabs strip.' },
+  { name: 'sticky / bordered / blur / elevated / safeAreaTop / zIndex', type: 'boolean / ... / string | number', default: "true / true / true / false / false / '30'", description: 'Sticky positioning, bottom hairline border, backdrop blur, shadow elevation, iOS notch safe-area padding, and sticky z-index.' },
+  { name: '@back / @leading-click / @search-submit / @search-clear', type: 'events', default: '-', description: 'Emitted on back button click, custom leading icon click, Enter in search input, and search clear.' },
   { name: '#leading / #title / #actions / #bottom', type: 'slots', default: '-', description: 'Custom slots for leading control, title area, extra actions, and bottom extension bar.' },
 ]
 </script>

@@ -85,9 +85,10 @@
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-theme-border text-slate-700 dark:text-slate-300">
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">v-model</td><td class="px-4 py-3 font-mono text-slate-500">string</td><td class="px-4 py-3">Currently active tab value.</td></tr>
-            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">options</td><td class="px-4 py-3 font-mono text-slate-500">{ label: string, value: string, badge?: boolean | number | string, count?: number | string }[]</td><td class="px-4 py-3">List of tabs; badge: true renders a pulsing red dot, while count (or number/string badge) renders a count pill.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">options</td><td class="px-4 py-3 font-mono text-slate-500">{ label?: string, value: string, icon?: string, tooltip?: string, badge?: boolean | number | string, count?: number | string }[]</td><td class="px-4 py-3">List of tabs (supports text-only, icon-only, or icon + text); badge: true renders a pulsing red dot, while count (or number/string badge) renders a count pill.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">variant</td><td class="px-4 py-3 font-mono text-slate-500">'pill' | 'underline' (default: 'pill')</td><td class="px-4 py-3">Visual style: segmented sliding background pill or bottom emerald indicator bar.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">truncate</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: true)</td><td class="px-4 py-3">When true, overflowing tabs collapse into a More dropdown. When false, tabs scroll horizontally without scrollbar and auto-center on click.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">bordered</td><td class="px-4 py-3 font-mono text-slate-500">boolean (default: true)</td><td class="px-4 py-3">Renders the bottom hairline border when variant is 'underline'.</td></tr>
           </tbody>
         </table>
       </div>

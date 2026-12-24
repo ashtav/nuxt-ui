@@ -191,6 +191,24 @@
       </div>
     </div>
 
+    <!-- Built-in Tabs Strip (mirrors UiTabs UI/UX) -->
+    <div
+      v-if="tabs && tabs.length > 0"
+      class="px-3 sm:px-4"
+      :class="[
+        tabsBorderTop ? 'border-t border-theme-border' : '',
+        tabsVariant === 'pill' ? (tabsBorderTop ? 'py-2' : 'pb-2') : ''
+      ]"
+    >
+      <UiTabs
+        v-model="activeTab"
+        :options="tabs"
+        :variant="tabsVariant"
+        :truncate="tabsTruncate"
+        :bordered="false"
+      />
+    </div>
+
     <!-- Optional Bottom Slot (e.g. tabs or filter strip inside sticky AppBar) -->
     <div v-if="$slots.bottom">
       <slot name="bottom" />
@@ -217,6 +235,15 @@ export interface AppBarAction {
   options?: DropdownItem[]
 }
 
+export interface AppBarTab {
+  label?: string
+  value: string
+  icon?: string
+  tooltip?: string
+  badge?: boolean | number | string
+  count?: number | string
+}
+
 interface Props {
   title?: string
   subtitle?: string
@@ -230,6 +257,10 @@ interface Props {
   transparentSearch?: boolean
   clearSearchOnClose?: boolean
   actions?: AppBarAction[]
+  tabs?: AppBarTab[]
+  tabsVariant?: 'pill' | 'underline'
+  tabsTruncate?: boolean
+  tabsBorderTop?: boolean
   sticky?: boolean
   bordered?: boolean
   blur?: boolean
@@ -251,6 +282,10 @@ const props = withDefaults(defineProps<Props>(), {
   transparentSearch: false,
   clearSearchOnClose: true,
   actions: () => [],
+  tabs: () => [],
+  tabsVariant: 'underline',
+  tabsTruncate: true,
+  tabsBorderTop: false,
   sticky: true,
   bordered: true,
   blur: true,
@@ -268,6 +303,17 @@ const emit = defineEmits<{
 
 const search = defineModel<string>('search', { default: '' })
 const searching = defineModel<boolean>('searching', { default: false })
+const activeTab = defineModel<string>('tab', { default: '' })
+
+watch(
+  () => props.tabs,
+  (nextTabs) => {
+    if (nextTabs && nextTabs.length > 0 && !nextTabs.some((t) => t.value === activeTab.value)) {
+      activeTab.value = nextTabs[0]!.value
+    }
+  },
+  { immediate: true }
+)
 
 const searchInputRef = ref<HTMLInputElement | null>(null)
 

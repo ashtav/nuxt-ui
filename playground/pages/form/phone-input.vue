@@ -33,13 +33,15 @@
             <div class="p-6 rounded-xl bg-slate-50 dark:bg-theme-app border border-slate-200/80 dark:border-theme-border flex flex-col items-center justify-center min-h-[160px]">
               <div class="w-full max-w-md">
                 <FormPhoneInput
-                  :key="playground.defaultCountry"
+                  :key="`${playground.defaultCountry}-${playground.countryPreset}`"
                   v-model="playground.value"
                   v-model:countryCode="playground.countryCode"
                   v-model:phoneNumber="playground.phoneNumber"
                   :label="playground.label"
                   :placeholder="playground.placeholder"
                   :defaultCountry="playground.defaultCountry"
+                  :countries="activeCountryList"
+                  :lockCountry="playground.lockCountry"
                   :hint="playground.hint"
                   :masked="playground.maskSeparator !== 'none'"
                   :maskSeparator="playground.maskSeparator"
@@ -93,17 +95,24 @@
                 :options="countryOptions"
               />
               <FormSelect
-                v-model="playground.maskSeparator"
-                label="Mask Format"
-                :options="separatorOptions"
+                v-model="playground.countryPreset"
+                label="Allowed Countries"
+                :options="countryPresetOptions"
               />
             </div>
+
+            <FormSelect
+              v-model="playground.maskSeparator"
+              label="Mask Format"
+              :options="separatorOptions"
+            />
 
             <FormInput v-model="playground.hint" label="Hint Text" placeholder="Helper message" />
 
             <div class="pt-2 border-t border-slate-100 dark:border-theme-border/60">
               <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-2">State Toggles</span>
               <div class="grid grid-cols-2 gap-3">
+                <FormSwitch v-model="playground.lockCountry" label="Lock Prefix" />
                 <FormSwitch v-model="playground.required" label="Required (*)" />
                 <FormSwitch v-model="playground.clearable" label="Clearable" />
                 <FormSwitch v-model="playground.disabled" label="Disabled" />
@@ -237,6 +246,30 @@
             <div>unmasked: <span class="text-emerald-600 dark:text-emerald-400">{{ JSON.stringify(examples.maskOff) }}</span></div>
           </div>
         </DocExampleCard>
+
+        <!-- Example 6: Restricted Countries & Locked Prefix -->
+        <DocExampleCard
+          class="md:col-span-2"
+          title="6. Restricted Countries &amp; Locked Prefix"
+          description="Limit selectable countries with the countries array prop, or lock the prefix to a single country with lockCountry."
+          :code="exampleCodes.restricted"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormPhoneInput
+              v-model="examples.aseanPhone"
+              label="ASEAN Countries Only"
+              :countries="['ID', 'SG', 'MY']"
+              hint="Dropdown only shows ID (+62), SG (+65), and MY (+60)"
+            />
+            <FormPhoneInput
+              v-model="examples.lockedPhone"
+              label="Indonesia Only (Locked Prefix)"
+              defaultCountry="ID"
+              lockCountry
+              hint="Prefix +62 is locked; dropdown is disabled and paste keeps +62"
+            />
+          </div>
+        </DocExampleCard>
       </div>
     </section>
 
@@ -286,6 +319,8 @@ const defaultPlayground = () => ({
   label: 'Phone Number',
   placeholder: '812-3456-7890',
   defaultCountry: 'ID',
+  countryPreset: 'all',
+  lockCountry: false,
   maskSeparator: '-',
   hint: 'Includes automatic E.164 formatting',
   required: true,
@@ -303,8 +338,21 @@ const exampleCodes = {
   international: `<FormPhoneInput\n  v-model="sgPhone"\n  label="Singapore Office"\n  defaultCountry="SG"\n  placeholder="9123 4567"\n/>`,
   split: `<FormPhoneInput\n  v-model="fullPhone"\n  v-model:countryCode="countryCode"\n  v-model:phoneNumber="localNumber"\n  label="Customer Contact"\n/>`,
   states: `<FormPhoneInput\n  v-model="phone"\n  label="Emergency Contact"\n  required\n  error="Please enter a valid mobile number."\n/>`,
-  masking: `<!-- Default dash separator -->\n<FormPhoneInput v-model="phone" label="Dash Separator" />\n\n<!-- Space separator -->\n<FormPhoneInput v-model="phone" label="Space Separator" maskSeparator=" " />\n\n<!-- Raw digits without visual mask -->\n<FormPhoneInput v-model="phone" label="Unmasked" :masked="false" />`
+  masking: `<!-- Default dash separator -->\n<FormPhoneInput v-model="phone" label="Dash Separator" />\n\n<!-- Space separator -->\n<FormPhoneInput v-model="phone" label="Space Separator" maskSeparator=" " />\n\n<!-- Raw digits without visual mask -->\n<FormPhoneInput v-model="phone" label="Unmasked" :masked="false" />`,
+  restricted: `<!-- Limit to specific countries (1 or more) -->\n<FormPhoneInput\n  v-model="phone"\n  label="ASEAN Countries Only"\n  :countries="['ID', 'SG', 'MY']"\n/>\n\n<!-- Lock prefix to a single country -->\n<FormPhoneInput\n  v-model="phone"\n  label="Indonesia Only (Locked Prefix)"\n  defaultCountry="ID"\n  lockCountry\n/>`
 }
+
+const countryPresetOptions = [
+  { label: 'All Countries (240+)', value: 'all' },
+  { label: 'ASEAN (ID, SG, MY)', value: 'asean' },
+  { label: 'Single Country (ID)', value: 'id_only' }
+]
+
+const activeCountryList = computed(() => {
+  if (playground.countryPreset === 'asean') return ['ID', 'SG', 'MY']
+  if (playground.countryPreset === 'id_only') return ['ID']
+  return undefined
+})
 
 const separatorOptions = [
   { label: 'Dash (-)', value: '-' },
@@ -332,7 +380,9 @@ const examples = reactive({
   disabledPhone: '+6281299887766',
   maskDash: '+6281234567890',
   maskSpace: '+6281234567890',
-  maskOff: '+6281234567890'
+  maskOff: '+6281234567890',
+  aseanPhone: '+6281234567890',
+  lockedPhone: '+6281234567890'
 })
 
 const generatedCode = computed(() => {
@@ -342,6 +392,8 @@ const generatedCode = computed(() => {
     attrs.push(`placeholder="${playground.placeholder}"`)
   }
   if (playground.defaultCountry !== 'ID') attrs.push(`defaultCountry="${playground.defaultCountry}"`)
+  if (activeCountryList.value) attrs.push(`:countries='${JSON.stringify(activeCountryList.value)}'`)
+  if (playground.lockCountry) attrs.push('lockCountry')
   if (playground.maskSeparator === 'none') attrs.push(':masked="false"')
   else if (playground.maskSeparator !== '-') attrs.push(`maskSeparator="${playground.maskSeparator}"`)
   if (playground.hint) attrs.push(`hint="${playground.hint}"`)
@@ -366,6 +418,8 @@ const apiProps = [
   { name: 'v-model:countryCode', type: 'string', default: 'undefined', description: 'Optional separate dial code binding (e.g. "+62").' },
   { name: 'v-model:phoneNumber', type: 'string', default: 'undefined', description: 'Optional separate national subscriber digits binding.' },
   { name: 'defaultCountry', type: 'string', default: "'ID'", description: 'Initial country by ISO code or dial code ("ID", "SG", "62", "+1").' },
+  { name: 'countries', type: 'string[]', default: 'undefined', description: 'Restricts selectable countries by ISO or dial code (e.g. [\'ID\', \'SG\'] or [\'ID\']).' },
+  { name: 'lockCountry', type: 'boolean', default: 'false', description: 'Locks the prefix to a single country, disabling the dropdown and preventing auto-switch on paste.' },
   { name: 'masked', type: 'boolean', default: 'true', description: 'Visually groups subscriber digits by country format while keeping v-model clean.' },
   { name: 'maskSeparator', type: "'-' | ' ' | 'none' | '' | string", default: "'-'", description: "Separator between digit groups. Pass '' or 'none' (or :masked=\"false\") to disable visual masking." },
   { name: 'label', type: 'string', default: "''", description: 'Field label displayed above the input.' },

@@ -17,10 +17,14 @@
           : 'border-theme-input focus-within:ring-theme-primary focus-within:border-theme-primary',
         disabled ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-theme-hover' : ''
       ]">
-      <!-- Country Code Badge Button -->
-      <button :id="triggerId" ref="triggerRef" type="button" role="combobox" :aria-expanded="open"
-        aria-haspopup="listbox" :disabled="disabled" @click="toggleOpen" @keydown="handleTriggerKeydown"
-        class="flex items-center gap-1.5 px-2 h-9 sm:h-7 ml-[3px] rounded-md text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 dark:bg-theme-card dark:hover:bg-theme-hover text-slate-800 dark:text-slate-200 border border-theme-border transition-all shrink-0 cursor-pointer focus:outline-none focus:ring-1 focus:ring-theme-primary disabled:cursor-not-allowed">
+      <!-- Country Code Badge (Locked static badge or interactive dropdown button) -->
+      <component :is="lockCountry ? 'div' : 'button'" :id="triggerId" ref="triggerRef"
+        v-bind="lockCountry ? {} : { type: 'button', role: 'combobox', 'aria-expanded': open, 'aria-haspopup': 'listbox', disabled }"
+        @click="!lockCountry && toggleOpen()" @keydown="!lockCountry && handleTriggerKeydown($event)"
+        class="flex items-center gap-1.5 px-2 h-9 sm:h-7 ml-[3px] rounded-md text-xs font-semibold bg-slate-100 dark:bg-theme-card text-slate-800 dark:text-slate-200 border border-theme-border transition-all shrink-0"
+        :class="lockCountry
+          ? 'cursor-default select-none'
+          : 'hover:bg-slate-200/80 dark:hover:bg-theme-hover cursor-pointer focus:outline-none focus:ring-1 focus:ring-theme-primary disabled:cursor-not-allowed'">
         <img v-if="selectedCountryIso && selectedCountryIso !== 'UN'"
           :src="`https://flagcdn.com/w40/${selectedCountryIso.toLowerCase()}.png`" :alt="selectedCountryIso"
           class="w-5 h-3.5 object-cover rounded-[2px] shadow-xs shrink-0 border border-theme-border"
@@ -28,12 +32,12 @@
         <span v-else class="text-xs shrink-0">🌐</span>
         <span class="font-mono tracking-tight font-bold text-sm sm:text-xs text-slate-700 dark:text-slate-300">+{{
           selectedCountryCode }}</span>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        <svg v-if="!lockCountry" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round"
           class="h-3.5 w-3.5 sm:h-3 sm:w-3 text-slate-400 dark:text-slate-500 transition-transform" :class="open && 'rotate-180'">
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </button>
+      </component>
 
       <!-- Phone Number Input -->
       <input :id="inputId" ref="inputRef" type="tel" inputmode="numeric" :value="displayPhoneNumber"
@@ -118,6 +122,7 @@
 
           <!-- Search input header -->
           <div
+            v-if="availableCountries.length > 1"
             class="flex items-center gap-2 border-b border-theme-border bg-slate-50/50 dark:bg-theme-card shrink-0"
             :class="useMobileSheet ? 'px-4 py-1' : 'px-3 py-1'"
           >
@@ -185,10 +190,14 @@
           </ul>
 
           <!-- Footer Count / Hint Notice -->
-          <div v-if="totalMatches > filteredCountries.length || !searchQuery.trim()"
+          <div v-if="!isRestrictedCountries && (totalMatches > filteredCountries.length || !searchQuery.trim())"
             class="px-3 py-2 sm:py-1.5 text-[11px] text-center border-t border-theme-border bg-slate-50/70 dark:bg-theme-card text-slate-400 dark:text-slate-500 select-none shrink-0">
             <span v-if="!searchQuery.trim()">Showing popular countries. Type to search all 240+ countries.</span>
             <span v-else>Showing top {{ filteredCountries.length }} of {{ totalMatches }} countries.</span>
+          </div>
+          <div v-else-if="isRestrictedCountries && totalMatches > filteredCountries.length"
+            class="px-3 py-2 sm:py-1.5 text-[11px] text-center border-t border-theme-border bg-slate-50/70 dark:bg-theme-card text-slate-400 dark:text-slate-500 select-none shrink-0">
+            <span>Showing top {{ filteredCountries.length }} of {{ totalMatches }} countries.</span>
           </div>
         </div>
       </Transition>
@@ -211,6 +220,8 @@ interface Props {
   clearable?: boolean
   error?: string | boolean
   defaultCountry?: string // e.g. 'ID' or '62' or '+62'
+  countries?: string[] // Restrict selectable countries by ISO or dial code, e.g. ['ID', 'SG'] or ['ID']
+  lockCountry?: boolean // Lock the country prefix to a single country (disables selector)
   maxlength?: number
   masked?: boolean
   maskSeparator?: '-' | ' ' | 'none' | '' | string
@@ -230,6 +241,8 @@ const props = withDefaults(defineProps<Props>(), {
   clearable: true,
   error: false,
   defaultCountry: 'ID',
+  countries: undefined,
+  lockCountry: false,
   masked: true,
   maskSeparator: '-',
   rounded: 'rounded-lg',
@@ -274,17 +287,62 @@ const getFlagEmoji = (isoCode: string) => {
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
 }
 
-// Initial country resolution based on prop or ID
+const isRestrictedCountries = computed(() => Boolean(props.countries && props.countries.length > 0))
+
+const availableCountries = computed<CountryCode[]>(() => {
+  if (!props.countries || props.countries.length === 0) {
+    return COUNTRY_CODES
+  }
+
+  const normalized = props.countries
+    .map((item) => item.trim().toUpperCase().replace(/^\+/, ''))
+    .filter(Boolean)
+
+  if (normalized.length === 0) return COUNTRY_CODES
+
+  const matched: CountryCode[] = []
+  const seen = new Set<string>()
+  for (const token of normalized) {
+    for (const country of COUNTRY_CODES) {
+      if (country.iso === token || country.code === token) {
+        const key = `${country.iso}-${country.code}`
+        if (!seen.has(key)) {
+          seen.add(key)
+          matched.push(country)
+        }
+      }
+    }
+  }
+  return matched.length > 0 ? matched : COUNTRY_CODES
+})
+
+// Initial country resolution based on prop or first available country
 const findInitialCountry = (): CountryCode => {
   const def = props.defaultCountry.toUpperCase().replace('+', '')
-  const found = COUNTRY_CODES.find((c) => c.iso === def || c.code === def)
-  return found || { code: '62', iso: 'ID', name: 'Indonesia' }
+  const found = availableCountries.value.find((c) => c.iso === def || c.code === def)
+  return found || availableCountries.value[0] || { code: '62', iso: 'ID', name: 'Indonesia' }
 }
 
 const initialCountry = findInitialCountry()
 const selectedCountryCode = ref(initialCountry.code)
 const selectedCountryIso = ref(initialCountry.iso)
 const localPhoneNumber = ref('')
+
+watch([availableCountries, () => props.defaultCountry], () => {
+  const stillAvailable = availableCountries.value.some(
+    (c) => c.iso === selectedCountryIso.value && c.code === selectedCountryCode.value
+  )
+  if (!stillAvailable) {
+    const next = findInitialCountry()
+    selectedCountryCode.value = next.code
+    selectedCountryIso.value = next.iso
+    if (localPhoneNumber.value) {
+      emitUpdate()
+    } else if (countryCodeModel.value !== undefined) {
+      countryCodeModel.value = `+${next.code}`
+    }
+  }
+})
 
 const selectedCountryFlag = computed(() => getFlagEmoji(selectedCountryIso.value))
 
@@ -369,7 +427,9 @@ const effectiveInputMaxLength = computed(() => {
 })
 
 // Sorted country code patterns (longest code first for accurate prefix extraction)
-const sortedCountriesForParse = [...COUNTRY_CODES].sort((a, b) => b.code.length - a.code.length)
+const sortedCountriesForParse = computed(() =>
+  [...availableCountries.value].sort((a, b) => b.code.length - a.code.length)
+)
 
 // Parse external full modelValue into selectedCountry and localNumber
 const parseIncomingValue = (val: string) => {
@@ -381,13 +441,21 @@ const parseIncomingValue = (val: string) => {
   const clean = val.trim()
   if (clean.startsWith('+')) {
     const rawNumber = clean.slice(1)
-    const match = sortedCountriesForParse.find((c) => rawNumber.startsWith(c.code))
-    if (match) {
-      selectedCountryCode.value = match.code
-      selectedCountryIso.value = match.iso
-      const numOnly = rawNumber.slice(match.code.length).replace(/\D/g, '')
-      localPhoneNumber.value = numOnly.slice(0, maxLocalDigits.value)
-      return
+    if (props.lockCountry) {
+      if (rawNumber.startsWith(selectedCountryCode.value)) {
+        const numOnly = rawNumber.slice(selectedCountryCode.value.length).replace(/\D/g, '')
+        localPhoneNumber.value = numOnly.slice(0, maxLocalDigits.value)
+        return
+      }
+    } else {
+      const match = sortedCountriesForParse.value.find((c) => rawNumber.startsWith(c.code))
+      if (match) {
+        selectedCountryCode.value = match.code
+        selectedCountryIso.value = match.iso
+        const numOnly = rawNumber.slice(match.code.length).replace(/\D/g, '')
+        localPhoneNumber.value = numOnly.slice(0, maxLocalDigits.value)
+        return
+      }
     }
   }
 
@@ -557,6 +625,7 @@ const totalMatches = ref(0)
 
 // Detect custom dial code option if search is digits (e.g. 352 or +352)
 const customDialCodeOption = computed(() => {
+  if (isRestrictedCountries.value) return null
   const q = searchQuery.value.trim().replace('+', '')
   const digitsOnly = q.replace(/\D/g, '')
   if (digitsOnly.length >= 1 && digitsOnly.length <= 4) {
@@ -575,12 +644,13 @@ const selectCustomDialCode = () => {
 
 // Filtered country list based on search query with client-side limit
 const filteredCountries = computed(() => {
+  const source = availableCountries.value
   if (!searchQuery.value.trim()) {
-    totalMatches.value = COUNTRY_CODES.length
-    return COUNTRY_CODES.slice(0, DEFAULT_DISPLAY_LIMIT)
+    totalMatches.value = source.length
+    return source.slice(0, DEFAULT_DISPLAY_LIMIT)
   }
   const q = searchQuery.value.trim().toLowerCase().replace('+', '')
-  const matched = COUNTRY_CODES.filter(
+  const matched = source.filter(
     (c) =>
       c.name.toLowerCase().includes(q) ||
       (c.nameId && c.nameId.toLowerCase().includes(q)) ||
@@ -683,12 +753,12 @@ const updateDropdownPosition = () => {
 }
 
 const toggleOpen = () => {
-  if (props.disabled) return
+  if (props.disabled || props.lockCountry) return
   open.value ? closeDropdown() : openDropdown()
 }
 
 const openDropdown = () => {
-  if (props.disabled) return
+  if (props.disabled || props.lockCountry) return
   updateViewportState()
   updateVisualViewport()
   if (useMobileSheet.value && !props.searchAutofocus && typeof document !== 'undefined') {
@@ -777,6 +847,12 @@ const handleClickOutside = (event: MouseEvent) => {
     open.value = false
   }
 }
+
+watch(() => props.lockCountry, (locked) => {
+  if (locked && open.value) {
+    closeDropdown()
+  }
+})
 
 watch([open, useMobileSheet], ([isOpen, isSheet]) => {
   if (isOpen && isSheet) {
