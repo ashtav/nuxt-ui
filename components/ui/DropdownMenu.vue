@@ -1,20 +1,69 @@
 <template>
   <div ref="containerRef" class="relative inline-block text-left">
     <!-- Trigger Slot -->
-    <div @click="toggleOpen" class="h-full" :aria-expanded="isOpen" aria-haspopup="menu">
+    <div
+      ref="triggerWrapperRef"
+      @click="handleTriggerClick"
+      @pointerdown="handleTriggerPointerDown"
+      @pointermove="handleTriggerPointerMove"
+      @pointerup="cancelHoldTimer"
+      @pointercancel="cancelHoldTimer"
+      @pointerleave="cancelHoldTimer"
+      @contextmenu="hold ? $event.preventDefault() : undefined"
+      class="h-full"
+      :class="[
+        hold ? 'select-none' : '',
+        focusBackdrop && isOpen ? 'relative z-[9995]' : ''
+      ]"
+      :style="hold ? { WebkitTouchCallout: 'none' } : undefined"
+      :aria-expanded="isOpen"
+      aria-haspopup="menu"
+    >
       <slot :open="isOpen" />
     </div>
 
+    <!-- Focus Backdrop (dark transparent with native CSS border-radius spotlight cutout) -->
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition-opacity duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-opacity duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="focusBackdrop && isOpen"
+          class="fixed inset-0 z-[9990]"
+          @click="close"
+          @wheel.prevent
+          @touchmove.prevent
+        >
+          <div
+            class="fixed pointer-events-none"
+            :style="{
+              top: `${spotlightRect.top}px`,
+              left: `${spotlightRect.left}px`,
+              width: `${spotlightRect.width}px`,
+              height: `${spotlightRect.height}px`,
+              borderRadius: spotlightRect.borderRadius,
+              boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.7)'
+            }"
+          />
+        </div>
+      </Transition>
+    </Teleport>
+
     <!-- Dropdown Menu Content -->
-    <Teleport to="body" :disabled="!teleport">
+    <Teleport to="body" :disabled="!shouldTeleport">
       <transition enter-active-class="transition ease-out duration-100" enter-from-class="transform opacity-0 scale-95"
         enter-to-class="transform opacity-100 scale-100" leave-active-class="transition ease-in duration-75"
         leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95">
         <div v-if="isOpen" ref="menuRef" role="menu" :class="[
           menuContainerClass,
           computedWidthClass,
-          teleport ? '' : props.zIndex + ' absolute ' + positionClasses
-        ]" :style="[teleport ? teleportStyle : {}, computedWidthStyle]">
+          shouldTeleport ? '' : props.zIndex + ' absolute ' + positionClasses
+        ]" :style="[shouldTeleport ? teleportStyle : {}, computedWidthStyle]">
           <div class="flex flex-col gap-0.5">
             <!-- Header Slot (Custom free div content) -->
             <div v-if="$slots.header" class="px-2 py-1.5">
@@ -195,14 +244,28 @@ const props = withDefaults(defineProps<{
   teleport?: boolean
   enableShortcuts?: boolean
   theme?: 'auto' | 'light' | 'dark'
+  /** Open dropdown via press-and-hold instead of normal click (useful for chat bubbles / mobile cards) */
+  hold?: boolean
+  /** Long-press duration in ms when hold=true */
+  holdDelay?: number
+  /** Dim surrounding UI with a dark transparent backdrop while keeping trigger & dropdown focused */
+  focusBackdrop?: boolean
+  /** Optional element, selector, or getter to spotlight instead of the trigger (e.g. a parent Card) */
+  focusTarget?: HTMLElement | string | (() => HTMLElement | null) | null
 }>(), {
   align: 'right',
   zIndex: 'z-40',
   width: 'w-56',
   teleport: false,
   enableShortcuts: true,
-  theme: 'auto'
+  theme: 'auto',
+  hold: false,
+  holdDelay: 420,
+  focusBackdrop: false,
+  focusTarget: null
 })
+
+const shouldTeleport = computed(() => props.teleport || props.focusBackdrop)
 
 const isLight = computed(() => props.theme === 'light')
 const isDark = computed(() => props.theme === 'dark')
@@ -336,7 +399,9 @@ const keys = useKeys()
 
 const isOpen = ref(false)
 const containerRef = ref<HTMLDivElement | null>(null)
+const triggerWrapperRef = ref<HTMLDivElement | null>(null)
 const menuRef = ref<HTMLDivElement | null>(null)
+const spotlightRect = ref({ left: 0, top: 0, width: 0, height: 0, borderRadius: '12px' })
 
 const isCustomWidth = computed(() => {
   if (!props.width) return false
@@ -420,7 +485,52 @@ const getSubmenuVerticalStyle = (index: number): CSSProperties => {
   return { top: '0px', bottom: 'auto' }
 }
 
-const toggleOpen = (e: MouseEvent) => {
+let holdTimer: ReturnType<typeof setTimeout> | null = null
+let holdStartX = 0
+let holdStartY = 0
+let suppressNextClick = false
+
+const cancelHoldTimer = () => {
+  if (holdTimer) {
+    clearTimeout(holdTimer)
+    holdTimer = null
+  }
+}
+
+const handleTriggerPointerDown = (e: PointerEvent) => {
+  if (!props.hold) return
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+  cancelHoldTimer()
+  holdStartX = e.clientX
+  holdStartY = e.clientY
+  holdTimer = setTimeout(() => {
+    holdTimer = null
+    suppressNextClick = true
+    setTimeout(() => { suppressNextClick = false }, 400)
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(15)
+    }
+    isOpen.value = true
+  }, props.holdDelay)
+}
+
+const handleTriggerPointerMove = (e: PointerEvent) => {
+  if (!holdTimer) return
+  const dx = e.clientX - holdStartX
+  const dy = e.clientY - holdStartY
+  if (dx * dx + dy * dy > 100) {
+    cancelHoldTimer()
+  }
+}
+
+const handleTriggerClick = (e: MouseEvent) => {
+  if (suppressNextClick) {
+    suppressNextClick = false
+    e.stopPropagation()
+    e.preventDefault()
+    return
+  }
+  if (props.hold) return
   e.stopPropagation()
   isOpen.value = !isOpen.value
 }
@@ -588,7 +698,28 @@ const calculatePosition = () => {
   const compute = () => {
     if (!containerRef.value) return
 
-    const rect = containerRef.value.getBoundingClientRect()
+    const triggerEl = (triggerWrapperRef.value?.firstElementChild as HTMLElement | null) || containerRef.value
+    const rect = triggerEl.getBoundingClientRect()
+    if (props.focusBackdrop && typeof window !== 'undefined') {
+      let focusEl: HTMLElement | null = null
+      if (typeof props.focusTarget === 'function') {
+        focusEl = props.focusTarget()
+      } else if (typeof props.focusTarget === 'string') {
+        focusEl = (triggerWrapperRef.value?.closest(props.focusTarget) as HTMLElement | null)
+          || document.querySelector<HTMLElement>(props.focusTarget)
+      } else if (props.focusTarget) {
+        focusEl = props.focusTarget
+      }
+      const targetFocusEl = focusEl || triggerEl
+      const focusRect = targetFocusEl.getBoundingClientRect()
+      spotlightRect.value = {
+        left: focusRect.left,
+        top: focusRect.top,
+        width: focusRect.width,
+        height: focusRect.height,
+        borderRadius: window.getComputedStyle(targetFocusEl).borderRadius || '12px'
+      }
+    }
     const menuWidth = menuRef.value?.offsetWidth || (props.width ? parseInt(props.width.replace(/\D/g, '')) * 4 : 224) || 224
     const menuHeight = menuRef.value?.offsetHeight || 180
 
@@ -670,7 +801,7 @@ const calculatePosition = () => {
     }
 
     // If teleported, compute fixed position properties relative to viewport
-    if (props.teleport) {
+    if (shouldTeleport.value) {
       let top = 0
       if (verticalPosition.value === 'top') {
         top = rect.top - menuHeight - 6
@@ -726,7 +857,7 @@ const close = () => {
   isOpen.value = false
 }
 
-watch([() => props.align, () => props.width, () => props.teleport], () => {
+watch([() => props.align, () => props.width, () => props.teleport, () => props.focusBackdrop], () => {
   if (isOpen.value) {
     calculatePosition()
   }
@@ -785,6 +916,7 @@ watch(isOpen, (newVal) => {
 })
 
 onUnmounted(() => {
+  cancelHoldTimer()
   if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
   document.removeEventListener('pointerdown', handleClickOutside)
   document.removeEventListener('mousedown', handleClickOutside)

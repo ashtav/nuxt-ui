@@ -1452,8 +1452,6 @@ defineExpose({
 }
 
 .dp-year-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
 }
@@ -1467,27 +1465,11 @@ defineExpose({
 }
 
 .dp-year-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(100, 116, 139, 0.45);
+  background-color: var(--scrollbar-thumb, rgba(100, 116, 139, 0.45));
   border-radius: 9999px;
 }
 
 .dp-year-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.7);
-}
-
-:global(.dark) .dp-year-scroll {
-  scrollbar-color: rgba(148, 163, 184, 0.45) rgba(15, 23, 42, 0.35);
-}
-
-:global(.dark) .dp-year-scroll::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.35);
-}
-
-:global(.dark) .dp-year-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.45);
-}
-
-:global(.dark) .dp-year-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(148, 163, 184, 0.7);
+  background-color: var(--scrollbar-thumb-hover, rgba(100, 116, 139, 0.7));
 }
 </style>
