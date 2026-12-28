@@ -68,29 +68,30 @@
         <Transition enter-active-class="transition-opacity duration-200 ease-out" enter-from-class="opacity-0"
           enter-to-class="opacity-100" leave-active-class="transition-opacity duration-150 ease-in"
           leave-from-class="opacity-100" leave-to-class="opacity-0">
-          <div v-if="open && isMobileSheet" @click="cancelTime" @wheel.prevent @touchmove.prevent
+          <div v-if="open && isMobileSheet" data-no-pull-refresh @click="cancelTime" @wheel.prevent @touchmove.prevent
             :style="(isSheetDragging || isSheetDismissing) ? backdropDragStyle : undefined"
             class="fixed inset-0 z-[9990] bg-slate-950/60 dark:bg-black/75"
             :class="isSheetDragging ? '' : 'transition-opacity duration-200 ease-out'" />
         </Transition>
 
         <Transition
-          :enter-active-class="isMobileSheet ? 'transition ease-out duration-250' : 'transition ease-out duration-100'"
-          :enter-from-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'"
-          :enter-to-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
-          :leave-active-class="isMobileSheet ? 'transition ease-in duration-200' : 'transition ease-in duration-75'"
-          :leave-from-class="isMobileSheet ? 'opacity-100 translate-y-0' : 'opacity-100 scale-100'"
-          :leave-to-class="isMobileSheet ? 'opacity-0 translate-y-8' : 'opacity-0 scale-95'">
+          :enter-active-class="isMobileSheet ? 'transition-transform duration-300 ease-out' : 'transition ease-out duration-100'"
+          :enter-from-class="isMobileSheet ? 'translate-y-full' : 'opacity-0 scale-95'"
+          :enter-to-class="isMobileSheet ? 'translate-y-0' : 'opacity-100 scale-100'"
+          :leave-active-class="isMobileSheet ? 'transition-transform duration-200 ease-in pointer-events-none' : 'transition ease-in duration-75'"
+          :leave-from-class="isMobileSheet ? 'translate-y-0' : 'opacity-100 scale-100'"
+          :leave-to-class="isMobileSheet ? 'translate-y-full' : 'opacity-0 scale-95'">
           <div v-if="open" ref="popoverRef"
-            :style="isMobileSheet ? sheetDragStyle : popoverStyle"
+            :data-no-pull-refresh="isMobileSheet ? '' : undefined"
+            :style="isMobileSheet ? [mobileSheetStyle, sheetDragStyle] : popoverStyle"
             @touchstart.passive="onSheetBodyTouchStart"
             @touchmove="onSheetBodyTouchMove"
             @touchend="onSheetBodyTouchEnd"
             @touchcancel="onSheetBodyTouchEnd"
             class="fixed z-[9999] border border-theme-border bg-theme-card shadow-2xl select-none"
             :class="[
-              isMobileSheet ? 'rounded-2xl inset-x-3 bottom-3 mx-auto max-w-md p-4 will-change-transform' : 'rounded-lg w-[264px] p-3',
-              isMobileSheet && !isSheetDragging ? 'transition-transform duration-200 ease-out' : ''
+              isMobileSheet ? 'rounded-2xl inset-x-3 mx-auto max-w-md p-4 overscroll-none will-change-transform' : 'rounded-lg w-[264px] p-3',
+              isMobileSheet && isSheetDragging ? 'touch-none' : ''
             ]">
             <!-- Draggable Mobile Sheet Handle -->
             <div v-if="isMobileSheet"
@@ -744,6 +745,9 @@ const setNow = () => {
 const popoverStyle = ref<{ top?: string; bottom?: string; left: string }>({ top: '0px', left: '0px' })
 const isMobileViewport = ref(false)
 const isMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
+const mobileSheetStyle = computed(() => ({
+  bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))'
+}))
 
 const {
   isDragging: isSheetDragging,
