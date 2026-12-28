@@ -56,19 +56,28 @@
       </button>
     </div>
 
-    <!-- Pill Variant -->
-    <div v-else-if="variant === 'pill'" class="flex flex-wrap gap-1.5 py-0.5" role="radiogroup">
+    <!-- Pill Variant (Sliding Active Pill Background) -->
+    <div v-else-if="variant === 'pill'" ref="pillRef" class="relative flex flex-wrap gap-1.5 py-0.5" role="radiogroup">
+      <!-- Sliding Active Pill -->
+      <div
+        v-if="hasPillIndicator"
+        class="pill-indicator absolute top-0 left-0 rounded-lg bg-theme-primary border border-theme-primary shadow-sm shadow-theme-primary/20 pointer-events-none z-10"
+        :style="pillIndicatorStyle"
+      />
       <button
-        v-for="option in options"
+        v-for="(option, idx) in options"
         :key="option.value"
+        :ref="(el) => setPillBtnRef(el, idx)"
         type="button"
         :disabled="disabled || option.disabled"
         @click="handleChange(option)"
         :class="[
-          'px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 select-none border',
+          'relative px-3 py-2 rounded-lg text-xs font-medium transition-colors duration-300 ease-out flex items-center gap-2 select-none border',
           modelValue === option.value
-            ? 'bg-theme-primary text-white border-theme-primary shadow-sm shadow-theme-primary/20'
-            : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-300 border-slate-200 dark:border-theme-border hover:bg-slate-50 dark:hover:bg-theme-hover',
+            ? (hasPillIndicator
+                ? 'z-20 bg-transparent border-transparent text-white'
+                : 'z-20 bg-theme-primary text-white border-theme-primary shadow-sm shadow-theme-primary/20')
+            : 'z-0 bg-white dark:bg-theme-card text-slate-700 dark:text-slate-300 border-slate-200 dark:border-theme-border hover:bg-slate-50 dark:hover:bg-theme-hover',
           (disabled || option.disabled) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
         ]"
       >
@@ -163,14 +172,23 @@ const modelValue = defineModel<string>({ default: '' })
 
 const groupId = useId()
 
-// Sliding indicator state for `variant="segmented"`
+// Sliding indicator state for `variant="segmented"` and `variant="pill"`
 const segmentedRef = ref<HTMLDivElement | null>(null)
 const segmentedBtns = ref<(HTMLButtonElement | null)[]>([])
 const hasIndicator = ref(false)
 const indicatorStyle = ref<Record<string, string>>({})
 
+const pillRef = ref<HTMLDivElement | null>(null)
+const pillBtns = ref<(HTMLButtonElement | null)[]>([])
+const hasPillIndicator = ref(false)
+const pillIndicatorStyle = ref<Record<string, string>>({})
+
 const setSegmentedBtnRef = (el: any, idx: number) => {
   segmentedBtns.value[idx] = el as HTMLButtonElement | null
+}
+
+const setPillBtnRef = (el: any, idx: number) => {
+  pillBtns.value[idx] = el as HTMLButtonElement | null
 }
 
 const updateSegmentedIndicator = async () => {
@@ -192,13 +210,38 @@ const updateSegmentedIndicator = async () => {
   }
 }
 
-watch([modelValue, () => props.variant, () => props.options, () => props.loading], updateSegmentedIndicator, { deep: true })
-onMounted(() => {
+const updatePillIndicator = async () => {
+  if (props.variant !== 'pill' || props.loading) {
+    hasPillIndicator.value = false
+    return
+  }
+  await nextTick()
+  const activeIdx = props.options.findIndex((o) => o.value === modelValue.value)
+  const activeEl = activeIdx >= 0 ? pillBtns.value[activeIdx] : null
+  if (!activeEl) {
+    hasPillIndicator.value = false
+    return
+  }
+  hasPillIndicator.value = true
+  pillIndicatorStyle.value = {
+    width: `${activeEl.offsetWidth}px`,
+    height: `${activeEl.offsetHeight}px`,
+    transform: `translate3d(${activeEl.offsetLeft}px, ${activeEl.offsetTop}px, 0)`
+  }
+}
+
+const updateIndicators = () => {
   updateSegmentedIndicator()
-  window.addEventListener('resize', updateSegmentedIndicator)
+  updatePillIndicator()
+}
+
+watch([modelValue, () => props.variant, () => props.options, () => props.loading], updateIndicators, { deep: true })
+onMounted(() => {
+  updateIndicators()
+  window.addEventListener('resize', updateIndicators)
 })
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateSegmentedIndicator)
+  window.removeEventListener('resize', updateIndicators)
 })
 
 // Skeleton generation (random 2-5 items with varied widths)
@@ -230,10 +273,12 @@ const handleChange = (option: RadioOption) => {
 </script>
 
 <style scoped>
-.segmented-indicator {
-  will-change: transform, width;
+.segmented-indicator,
+.pill-indicator {
+  will-change: transform, width, height;
   transition:
     transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 </style>

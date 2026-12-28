@@ -34,6 +34,7 @@
                 :theme="playground.theme"
                 :focus-backdrop="playground.focusBackdrop"
                 :hold="playground.hold"
+                :mobile-sheet="playground.mobileSheet"
               >
                 <UiButton variant="secondary" icon="menu-02" suffix-icon="arrow-down-01">
                   {{ playground.hold ? 'Press & Hold Me' : 'Actions Menu' }}
@@ -60,10 +61,11 @@
               <FormSelect v-model="playground.width" label="Width" size="sm" :options="widthOptions" :clearable="false" />
               <FormSelect v-model="playground.theme" label="Theme" size="sm" :options="themeOptions" :clearable="false" />
             </div>
-            <div class="pt-2 border-t border-theme-border grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="pt-2 border-t border-theme-border grid grid-cols-2 gap-3">
               <FormSwitch v-model="playground.teleport" label="Teleport" size="sm" />
               <FormSwitch v-model="playground.focusBackdrop" label="Focus Backdrop" size="sm" />
               <FormSwitch v-model="playground.hold" label="Hold to Open" size="sm" />
+              <FormSwitch v-model="playground.mobileSheet" label="Mobile Sheet" size="sm" />
             </div>
           </div>
         </div>
@@ -184,6 +186,18 @@
             </div>
           </div>
         </DocExampleCard>
+
+        <DocExampleCard
+          title="6. Mobile Bottom Sheet"
+          description="Enable mobileSheet to render the dropdown as a draggable bottom sheet modal on mobile viewports (&lt; 768px), matching FormSelect."
+          :code="exampleCodes.mobileSheet"
+        >
+          <UiDropdownMenu :options="demoOptions" align="left" mobile-sheet>
+            <UiButton variant="secondary" icon="smart-phone-01" suffix-icon="arrow-down-01">
+              Open Mobile Sheet
+            </UiButton>
+          </UiDropdownMenu>
+        </DocExampleCard>
       </div>
     </section>
 
@@ -241,7 +255,8 @@ const defaultPlayground = () => ({
   theme: 'auto' as 'auto' | 'light' | 'dark',
   teleport: true,
   focusBackdrop: false,
-  hold: false
+  hold: false,
+  mobileSheet: false
 })
 
 const playground = reactive(defaultPlayground())
@@ -304,6 +319,7 @@ const generatedCode = computed(() => {
   if (playground.teleport) attrs.push('teleport')
   if (playground.focusBackdrop) attrs.push('focus-backdrop')
   if (playground.hold) attrs.push('hold')
+  if (playground.mobileSheet) attrs.push('mobile-sheet')
   return `<UiDropdownMenu ${attrs.join(' ')}>\n  <UiButton variant="secondary" icon="menu-02" suffix-icon="arrow-down-01">\n    Actions Menu\n  </UiButton>\n</UiDropdownMenu>`
 })
 
@@ -312,7 +328,8 @@ const exampleCodes = {
   headerSlot: `<UiDropdownMenu :options="profileOptions" teleport>\n  <UiButton>Account Menu</UiButton>\n  <template #header>\n    <p class="font-bold">Ashta Developer</p>\n  </template>\n  <template #footer>\n    <span class="text-xs text-slate-400">Workspace v2.4</span>\n  </template>\n</UiDropdownMenu>`,
   sortMenu: `<UiDropdownMenu :options="[\n  { heading: 'Sort By' },\n  { label: 'Date Created', icon: 'calendar-03', checked: sort === 'newest', onClick: () => (sort = 'newest') },\n  { label: 'Alphabetical', icon: 'sorting-a-z-01', checked: sort === 'name', onClick: () => (sort = 'name') }\n]" teleport>\n  <UiButton>Sort</UiButton>\n</UiDropdownMenu>`,
   holdBackdrop: `<!-- Press & hold with dark focus backdrop -->\n<UiDropdownMenu :options="chatActions" align="left" focus-backdrop hold>\n  <div class="rounded-2xl bg-white px-3.5 py-2.5">Message bubble...</div>\n</UiDropdownMenu>\n\n<!-- Click with focus backdrop -->\n<UiDropdownMenu :options="chatActions" align="right" focus-backdrop>\n  <div class="rounded-2xl bg-theme-primary text-white px-3.5 py-2.5">Message bubble...</div>\n</UiDropdownMenu>`,
-  cardFocus: `<div ref="cardRef" class="rounded-xl border bg-white p-4">\n  <UiDropdownMenu :options="actions" focus-backdrop :focus-target="() => cardRef">\n    <UiButton variant="ghost" size="icon" icon="more-vertical" />\n  </UiDropdownMenu>\n</div>`
+  cardFocus: `<div ref="cardRef" class="rounded-xl border bg-white p-4">\n  <UiDropdownMenu :options="actions" focus-backdrop :focus-target="() => cardRef">\n    <UiButton variant="ghost" size="icon" icon="more-vertical" />\n  </UiDropdownMenu>\n</div>`,
+  mobileSheet: `<UiDropdownMenu :options="actions" align="left" mobile-sheet>\n  <UiButton variant="secondary" icon="smart-phone-01">\n    Open Mobile Sheet\n  </UiButton>\n</UiDropdownMenu>`
 }
 
 const apiProps = [
@@ -320,6 +337,7 @@ const apiProps = [
   { name: 'align', type: "'left' | 'right'", default: "'right'", description: 'Horizontal alignment relative to the trigger.' },
   { name: 'width', type: 'string', default: "'w-56'", description: 'Tailwind width class or pixel width for the menu.' },
   { name: 'teleport', type: 'boolean', default: 'false', description: 'Teleports dropdown to body to avoid overflow clipping.' },
+  { name: 'mobileSheet', type: 'boolean', default: 'false', description: 'Renders the dropdown as a draggable modal bottom sheet on mobile viewports (< 768px), matching FormSelect.' },
   { name: 'focusBackdrop', type: 'boolean', default: 'false', description: 'Dims surrounding UI with a dark transparent backdrop while keeping the trigger & menu focused.' },
   { name: 'focusTarget', type: 'HTMLElement | string | (() => HTMLElement | null)', default: 'null', description: 'Optional element, CSS selector, or getter to spotlight instead of the trigger (e.g. an entire parent Card).' },
   { name: 'hold / holdDelay', type: 'boolean / number', default: 'false / 420', description: 'Opens dropdown on press-and-hold (long-press) instead of normal click.' },

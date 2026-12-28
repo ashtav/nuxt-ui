@@ -22,6 +22,30 @@
       <slot :open="isOpen" />
     </div>
 
+    <!-- Mobile Bottom Sheet Backdrop -->
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition-opacity duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-opacity duration-150 ease-in pointer-events-none"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="useMobileSheet && isOpen"
+          class="fixed inset-0 z-[9990] bg-slate-950/60 dark:bg-black/75"
+          :class="isSheetDragging ? '' : 'transition-opacity duration-200 ease-out'"
+          :style="(isSheetDragging || isSheetDismissing) ? backdropDragStyle : undefined"
+          @pointerdown.stop
+          @mousedown.stop
+          @click.stop="close"
+          @wheel.prevent
+          @touchmove.prevent
+        />
+      </Transition>
+    </Teleport>
+
     <!-- Focus Backdrop (dark transparent with native CSS border-radius spotlight cutout) -->
     <Teleport to="body">
       <Transition
@@ -33,7 +57,7 @@
         leave-to-class="opacity-0"
       >
         <div
-          v-if="focusBackdrop && isOpen"
+          v-if="focusBackdrop && !useMobileSheet && isOpen"
           class="fixed inset-0 z-[9990]"
           @pointerdown.stop
           @mousedown.stop
@@ -58,15 +82,49 @@
 
     <!-- Dropdown Menu Content -->
     <Teleport to="body" :disabled="!shouldTeleport">
-      <transition enter-active-class="transition ease-out duration-100" enter-from-class="transform opacity-0 scale-95"
-        enter-to-class="transform opacity-100 scale-100" leave-active-class="transition ease-in duration-75"
-        leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95">
-        <div v-if="isOpen" ref="menuRef" role="menu" :class="[
-          menuContainerClass,
-          computedWidthClass,
-          shouldTeleport ? '' : props.zIndex + ' absolute ' + positionClasses
-        ]" :style="[shouldTeleport ? teleportStyle : {}, computedWidthStyle]">
-          <div class="flex flex-col gap-0.5">
+      <transition
+        :enter-active-class="useMobileSheet ? 'transition-transform duration-300 ease-out' : 'transition ease-out duration-100'"
+        :enter-from-class="useMobileSheet ? 'translate-y-full' : 'transform opacity-0 scale-95'"
+        :enter-to-class="useMobileSheet ? 'translate-y-0' : 'transform opacity-100 scale-100'"
+        :leave-active-class="useMobileSheet ? 'transition-transform duration-200 ease-in pointer-events-none' : 'transition ease-in duration-75'"
+        :leave-from-class="useMobileSheet ? 'translate-y-0' : 'transform opacity-100 scale-100'"
+        :leave-to-class="useMobileSheet ? 'translate-y-full' : 'transform opacity-0 scale-95'"
+      >
+        <div
+          v-if="isOpen"
+          ref="menuRef"
+          role="menu"
+          @touchstart="useMobileSheet ? onSheetBodyTouchStart($event) : undefined"
+          @touchmove="useMobileSheet ? onSheetBodyTouchMove($event) : undefined"
+          @touchend="useMobileSheet ? onSheetBodyTouchEnd() : undefined"
+          @touchcancel="useMobileSheet ? onSheetBodyTouchEnd() : undefined"
+          :class="[
+            menuContainerClass,
+            useMobileSheet
+              ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl overflow-hidden flex flex-col box-border will-change-transform z-[9995] !p-0'
+              : [computedWidthClass, shouldTeleport ? '' : props.zIndex + ' absolute ' + positionClasses],
+            useMobileSheet && !isSheetDragging ? 'transition-transform duration-200 ease-out' : ''
+          ]"
+          :style="useMobileSheet ? [mobileSheetStyle, sheetDragStyle] : [shouldTeleport ? teleportStyle : {}, computedWidthStyle]"
+        >
+          <!-- Draggable Mobile Bottom Sheet Handle -->
+          <div
+            v-if="useMobileSheet"
+            class="pt-2.5 pb-1 px-4 shrink-0 select-none touch-none cursor-grab active:cursor-grabbing"
+            @touchstart.passive="onSheetHandleTouchStart"
+            @touchmove="onSheetBodyTouchMove"
+            @touchend="onSheetBodyTouchEnd"
+            @touchcancel="onSheetBodyTouchEnd"
+            @mousedown="onSheetHandleMouseDown"
+          >
+            <div class="mx-auto w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
+          </div>
+
+          <div
+            ref="sheetScrollRef"
+            class="flex flex-col gap-0.5"
+            :class="useMobileSheet ? 'p-2 overflow-y-auto overflow-x-hidden overscroll-contain flex-1' : ''"
+          >
             <!-- Header Slot (Custom free div content) -->
             <div v-if="$slots.header" class="px-2 py-1.5">
               <slot name="header" :close="close" />
@@ -91,16 +149,64 @@
               <!-- Dropdown Item with Submenu -->
               <div v-else-if="item.children && item.children.length > 0" class="relative group/submenu"
                 @mouseenter="handleSubmenuEnter($event, index)">
-                <button type="button" :class="getSubmenuParentButtonClass(item)" @click="handleItemClick($event, item)">
+                <button type="button" :class="getSubmenuParentButtonClass(item)"
+                  @click="useMobileSheet ? toggleMobileSubmenu(index) : handleItemClick($event, item)">
                   <div class="flex items-center gap-2">
                     <Icon v-if="item.icon" :name="item.icon" :class="getItemIconClass(item)" />
                     <span>{{ item.label }}</span>
                   </div>
-                  <Icon name="arrow-right-01" :class="submenuChevronClass" />
+                  <Icon
+                    name="arrow-right-01"
+                    :class="[
+                      submenuChevronClass,
+                      useMobileSheet && expandedMobileSubmenu === index ? 'rotate-90 text-theme-primary' : ''
+                    ]"
+                  />
                 </button>
 
+                <!-- Mobile Bottom Sheet Inline Accordion Submenu (Smooth height + opacity transition) -->
+                <div
+                  v-if="useMobileSheet"
+                  class="grid transition-[grid-template-rows,opacity] duration-250 ease-out"
+                  :class="expandedMobileSubmenu === index ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'"
+                  :aria-hidden="expandedMobileSubmenu !== index"
+                >
+                  <div class="overflow-hidden min-h-0">
+                    <div class="mt-0.5 ml-3 pl-2.5 border-l border-theme-border flex flex-col gap-0.5 py-0.5">
+                      <template v-for="(child, childIndex) in item.children" :key="childIndex">
+                        <div v-if="isSeparator(child)" :class="[separatorClass, 'shrink-0']" />
+                        <div v-else-if="child.message" :class="messageClass">{{ child.message }}</div>
+                        <button v-else type="button" :disabled="child.disabled" :class="getItemButtonClass(child)"
+                          :aria-checked="child.switch ? isSwitchChecked(child) : undefined"
+                          @click="handleItemClick($event, child)">
+                          <img v-if="child.flagUrl" :src="child.flagUrl" :class="flagImageClass" />
+                          <Icon v-else-if="child.icon" :name="child.icon" :class="getItemIconClass(child)" />
+                          <span class="flex-1 truncate">{{ child.label }}</span>
+                          <span v-if="child.shortcut && child.shortcut.length > 0" :class="[shortcutClass, 'ml-auto']">
+                            {{ formatShortcutText(child.shortcut) }}
+                          </span>
+                          <span
+                            v-if="child.switch"
+                            aria-hidden="true"
+                            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-200"
+                            :class="[
+                              isSwitchChecked(child) ? 'bg-theme-primary' : 'bg-slate-300 dark:bg-slate-600',
+                              (child.shortcut && child.shortcut.length > 0) ? 'ml-2' : 'ml-auto'
+                            ]"
+                          >
+                            <span
+                              class="inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200"
+                              :class="isSwitchChecked(child) ? 'translate-x-3.5' : 'translate-x-0.5'"
+                            />
+                          </span>
+                        </button>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+
                 <!-- Submenu Container -->
-                <div data-submenu :class="[
+                <div v-if="!useMobileSheet" data-submenu :class="[
                   submenuContainerClass,
                   submenuDirection === 'right' ? 'left-full ml-2.5' : 'right-full mr-2.5'
                 ]" :style="[submenuStyle, getSubmenuVerticalStyle(index)]">
@@ -229,6 +335,7 @@ function unregisterActiveDropdown(closeFn: () => void) {
 import { ref, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import type { CSSProperties } from 'vue'
 import { useKeys } from '../../composables/useKeys'
+import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
 
 export interface DropdownItem {
   icon?: string
@@ -271,6 +378,8 @@ const props = withDefaults(defineProps<{
   focusBackdrop?: boolean
   /** Optional element, selector, or getter to spotlight instead of the trigger (e.g. a parent Card) */
   focusTarget?: HTMLElement | string | (() => HTMLElement | null) | null
+  /** Render as a floating draggable bottom sheet modal on mobile viewports (< 768px). Defaults to false. */
+  mobileSheet?: boolean
 }>(), {
   align: 'right',
   zIndex: 'z-40',
@@ -281,10 +390,19 @@ const props = withDefaults(defineProps<{
   hold: false,
   holdDelay: 420,
   focusBackdrop: false,
-  focusTarget: null
+  focusTarget: null,
+  mobileSheet: false
 })
 
-const shouldTeleport = computed(() => props.teleport || props.focusBackdrop)
+const isMobileViewport = ref(false)
+const updateMobileViewport = () => {
+  if (typeof window !== 'undefined') {
+    isMobileViewport.value = window.innerWidth < 768
+  }
+}
+
+const useMobileSheet = computed(() => props.mobileSheet && isMobileViewport.value)
+const shouldTeleport = computed(() => props.teleport || props.focusBackdrop || useMobileSheet.value)
 
 const isLight = computed(() => props.theme === 'light')
 const isDark = computed(() => props.theme === 'dark')
@@ -417,10 +535,36 @@ const getItemButtonClass = (item: DropdownItem) => {
 const keys = useKeys()
 
 const isOpen = ref(false)
+const expandedMobileSubmenu = ref<number | null>(null)
+const toggleMobileSubmenu = (index: number) => {
+  expandedMobileSubmenu.value = expandedMobileSubmenu.value === index ? null : index
+}
 const containerRef = ref<HTMLDivElement | null>(null)
 const triggerWrapperRef = ref<HTMLDivElement | null>(null)
 const menuRef = ref<HTMLDivElement | null>(null)
+const sheetScrollRef = ref<HTMLDivElement | null>(null)
 const spotlightRect = ref({ left: 0, top: 0, width: 0, height: 0, borderRadius: '12px' })
+
+const mobileSheetStyle = computed<CSSProperties>(() => ({
+  bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))'
+}))
+
+const {
+  isDragging: isSheetDragging,
+  isDismissingByDrag: isSheetDismissing,
+  sheetDragStyle,
+  backdropDragStyle,
+  onHandleTouchStart: onSheetHandleTouchStart,
+  onHandleMouseDown: onSheetHandleMouseDown,
+  onBodyTouchStart: onSheetBodyTouchStart,
+  onBodyTouchMove: onSheetBodyTouchMove,
+  onBodyTouchEnd: onSheetBodyTouchEnd
+} = useBottomSheetDrag({
+  enabled: () => useMobileSheet.value && isOpen.value,
+  panelRef: menuRef,
+  scrollRef: sheetScrollRef,
+  onDismiss: () => close()
+})
 
 const isCustomWidth = computed(() => {
   if (!props.width) return false
@@ -912,6 +1056,7 @@ const handleMenuKeydown = (event: KeyboardEvent) => {
 
 watch(isOpen, (newVal) => {
   if (newVal) {
+    updateMobileViewport()
     registerActiveDropdown(close)
     calculatePosition()
     if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
@@ -926,6 +1071,7 @@ watch(isOpen, (newVal) => {
     window.addEventListener('resize', calculatePosition)
   } else {
     unregisterActiveDropdown(close)
+    expandedMobileSubmenu.value = null
     submenuVerticalStyles.value = {}
     if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
     document.removeEventListener('pointerdown', handleClickOutside)
@@ -936,7 +1082,13 @@ watch(isOpen, (newVal) => {
   }
 })
 
+onMounted(() => {
+  updateMobileViewport()
+  window.addEventListener('resize', updateMobileViewport)
+})
+
 onUnmounted(() => {
+  window.removeEventListener('resize', updateMobileViewport)
   unregisterActiveDropdown(close)
   cancelHoldTimer()
   if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)

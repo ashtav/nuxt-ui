@@ -47,6 +47,20 @@ async function loadDropdownMenuComponent() {
       /import\s+\{\s*useKeys\s*\}\s+from\s+['"][^'"]+['"];?/,
       'const useKeys = () => ({ register: () => {}, unregister: () => {} });'
     )
+    .replace(
+      /import\s+\{\s*useBottomSheetDrag\s*\}\s+from\s+['"][^'"]+['"];?/,
+      `const useBottomSheetDrag = () => ({
+        isDragging: ref(false),
+        isDismissingByDrag: ref(false),
+        sheetDragStyle: computed(() => ({})),
+        backdropDragStyle: computed(() => ({})),
+        onHandleTouchStart: () => {},
+        onHandleMouseDown: () => {},
+        onBodyTouchStart: () => {},
+        onBodyTouchMove: () => {},
+        onBodyTouchEnd: () => {}
+      });`
+    )
     .replace(/_resolveComponent\("Icon"\)/g, '(() => null)')
     .replace(/_renderSlot\([^)]*\)/g, 'null')
 
@@ -131,7 +145,7 @@ function mountDropdown(props) {
 
   return {
     exposed,
-    getVTree: () => renderFn({}, []),
+    getVTree: () => renderFn({ $slots: {} }, []),
     unmount: () => scope.stop()
   }
 }
@@ -219,5 +233,49 @@ test('focusBackdrop stops pointerdown/mousedown/click propagation, closes dropdo
     assert.equal(dropdown.exposed.isOpen.value, false, 'clicking focusBackdrop must close the dropdown')
   } finally {
     dropdown.unmount()
+  }
+})
+
+test('mobileSheet=true renders modal bottom sheet with backdrop on mobile viewport (< 768px)', async () => {
+  const prevWidth = globalThis.window.innerWidth
+  globalThis.window.innerWidth = 375
+
+  const dropdown = mountDropdown({
+    options: [{ label: 'Action', value: 'action' }],
+    mobileSheet: true
+  })
+
+  try {
+    dropdown.exposed.open()
+    await vue.nextTick()
+    assert.equal(dropdown.exposed.isOpen.value, true)
+
+    const vtree = dropdown.getVTree()
+    const sheetBackdrop = findVNode(
+      vtree,
+      (node) =>
+        node.type === 'div' &&
+        typeof node.props?.class === 'string' &&
+        node.props.class.includes('bg-slate-950/60')
+    )
+    assert.ok(sheetBackdrop, 'Expected mobile bottom sheet backdrop to render on < 768px viewport')
+
+    const sheetPanel = findVNode(
+      vtree,
+      (node) =>
+        node.type === 'div' &&
+        node.props?.role === 'menu' &&
+        typeof node.props?.class === 'string' &&
+        node.props.class.includes('rounded-2xl')
+    )
+    assert.ok(sheetPanel, 'Expected menu panel to use rounded-2xl bottom sheet classes on mobile')
+
+    const clickEv = createMockEvent()
+    sheetBackdrop.props.onClick(clickEv)
+    assert.equal(clickEv.stopped, true)
+    assert.equal(dropdown.exposed.isOpen.value, false)
+  } finally {
+    dropdown.unmount()
+    globalThis.window.innerWidth = prevWidth
   }
 })

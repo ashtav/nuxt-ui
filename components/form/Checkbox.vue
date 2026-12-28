@@ -112,7 +112,7 @@
         :disabled="disabled || option.disabled"
         @click="toggleGroupOption(option)"
         :class="[
-          'px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 select-none border',
+          'px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 ease-out flex items-center gap-2 select-none border',
           groupValues.includes(option.value)
             ? 'bg-theme-primary text-white border-theme-primary shadow-sm shadow-theme-primary/20'
             : 'bg-white dark:bg-theme-card text-slate-700 dark:text-slate-300 border-slate-200 dark:border-theme-border hover:bg-slate-50 dark:hover:bg-theme-hover',
@@ -121,9 +121,9 @@
       >
         <span
           :class="[
-            'w-4 h-4 rounded-[4px] flex items-center justify-center border text-[10px] shrink-0 transition-all',
+            'w-4 h-4 rounded-[4px] flex items-center justify-center border text-[10px] shrink-0 transition-all duration-300 ease-out',
             groupValues.includes(option.value)
-              ? 'bg-white border-white text-theme-primary'
+              ? 'bg-white border-white text-theme-primary scale-100'
               : 'border-slate-300 dark:border-slate-600 bg-slate-100/80 dark:bg-theme-app'
           ]"
         >
