@@ -28,14 +28,16 @@
         enter-active-class="transition-opacity duration-200 ease-out"
         enter-from-class="opacity-0"
         enter-to-class="opacity-100"
-        leave-active-class="transition-opacity duration-150 ease-in"
+        leave-active-class="transition-opacity duration-150 ease-in pointer-events-none"
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
       >
         <div
           v-if="focusBackdrop && isOpen"
           class="fixed inset-0 z-[9990]"
-          @click="close"
+          @pointerdown.stop
+          @mousedown.stop
+          @click.stop="close"
           @wheel.prevent
           @touchmove.prevent
         >
@@ -205,6 +207,23 @@
     </Teleport>
   </div>
 </template>
+
+<script lang="ts">
+const activeDropdownCloseCallbacks = new Set<() => void>()
+
+function registerActiveDropdown(closeFn: () => void) {
+  for (const fn of Array.from(activeDropdownCloseCallbacks)) {
+    if (fn !== closeFn) {
+      fn()
+    }
+  }
+  activeDropdownCloseCallbacks.add(closeFn)
+}
+
+function unregisterActiveDropdown(closeFn: () => void) {
+  activeDropdownCloseCallbacks.delete(closeFn)
+}
+</script>
 
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
@@ -893,6 +912,7 @@ const handleMenuKeydown = (event: KeyboardEvent) => {
 
 watch(isOpen, (newVal) => {
   if (newVal) {
+    registerActiveDropdown(close)
     calculatePosition()
     if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
     clickOutsideTimeout = setTimeout(() => {
@@ -905,6 +925,7 @@ watch(isOpen, (newVal) => {
     window.addEventListener('scroll', calculatePosition, { capture: true, passive: true })
     window.addEventListener('resize', calculatePosition)
   } else {
+    unregisterActiveDropdown(close)
     submenuVerticalStyles.value = {}
     if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
     document.removeEventListener('pointerdown', handleClickOutside)
@@ -916,6 +937,7 @@ watch(isOpen, (newVal) => {
 })
 
 onUnmounted(() => {
+  unregisterActiveDropdown(close)
   cancelHoldTimer()
   if (clickOutsideTimeout) clearTimeout(clickOutsideTimeout)
   document.removeEventListener('pointerdown', handleClickOutside)

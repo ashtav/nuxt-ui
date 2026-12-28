@@ -1,0 +1,223 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { stripTypeScriptTypes } from 'node:module'
+import { parse, compileScript } from '@vue/compiler-sfc'
+import * as vue from 'vue'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const rootDir = resolve(__dirname, '..')
+const dropdownSfcPath = resolve(rootDir, 'components/ui/DropdownMenu.vue')
+
+// Minimal browser globals so DropdownMenu's watch(isOpen) listeners & calculatePosition run in Node
+if (typeof globalThis.window === 'undefined') {
+  globalThis.window = {
+    innerWidth: 1280,
+    innerHeight: 800,
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  }
+}
+if (typeof globalThis.document === 'undefined') {
+  globalThis.document = {
+    activeElement: null,
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  }
+}
+
+/**
+ * Compiles `components/ui/DropdownMenu.vue` into an executable Vue component
+ * so tests exercise the real component and module-level active-instance tracker.
+ */
+async function loadDropdownMenuComponent() {
+  const source = readFileSync(dropdownSfcPath, 'utf8')
+  const { descriptor } = parse(source, { filename: dropdownSfcPath })
+  const compiled = compileScript(descriptor, {
+    id: 'ui-dropdown-menu-test',
+    inlineTemplate: true
+  })
+
+  const vueResolved = import.meta.resolve('vue')
+  let jsCode = stripTypeScriptTypes(compiled.content, { mode: 'transform' })
+    .replace(/from\s+['"]vue['"]/g, `from ${JSON.stringify(vueResolved)}`)
+    .replace(
+      /import\s+\{\s*useKeys\s*\}\s+from\s+['"][^'"]+['"];?/,
+      'const useKeys = () => ({ register: () => {}, unregister: () => {} });'
+    )
+    .replace(/_resolveComponent\("Icon"\)/g, '(() => null)')
+    .replace(/_renderSlot\([^)]*\)/g, 'null')
+
+  const dataUrl = `data:text/javascript;base64,${Buffer.from(jsCode, 'utf8').toString('base64')}`
+  const mod = await import(dataUrl)
+  return mod.default
+}
+
+const DropdownMenu = await loadDropdownMenuComponent()
+
+function createMockEvent() {
+  let stopped = false
+  let prevented = false
+  return {
+    stopPropagation() {
+      stopped = true
+    },
+    preventDefault() {
+      prevented = true
+    },
+    get stopped() {
+      return stopped
+    },
+    get prevented() {
+      return prevented
+    }
+  }
+}
+
+function findVNode(vnode, predicate) {
+  if (!vnode || typeof vnode !== 'object') return null
+  if (predicate(vnode)) return vnode
+  if (Array.isArray(vnode.children)) {
+    for (const child of vnode.children) {
+      const found = findVNode(child, predicate)
+      if (found) return found
+    }
+  } else if (typeof vnode.children?.default === 'function') {
+    const slotChildren = vnode.children.default()
+    if (Array.isArray(slotChildren)) {
+      for (const child of slotChildren) {
+        const found = findVNode(child, predicate)
+        if (found) return found
+      }
+    } else {
+      return findVNode(slotChildren, predicate)
+    }
+  }
+  return null
+}
+
+function mountDropdown(props) {
+  let exposed = null
+  let renderFn = null
+  const scope = vue.effectScope()
+
+  scope.run(() => {
+    renderFn = DropdownMenu.setup(
+      {
+        align: 'left',
+        zIndex: 'z-[9999]',
+        width: 'w-56',
+        teleport: false,
+        enableShortcuts: true,
+        theme: 'auto',
+        hold: false,
+        holdDelay: 420,
+        focusBackdrop: false,
+        focusTarget: null,
+        ...props
+      },
+      {
+        attrs: {},
+        slots: { default: () => [] },
+        emit: () => {},
+        expose: (obj) => {
+          exposed = obj
+        }
+      }
+    )
+  })
+
+  return {
+    exposed,
+    getVTree: () => renderFn({}, []),
+    unmount: () => scope.stop()
+  }
+}
+
+test('opening a second UiDropdownMenu automatically closes the first open UiDropdownMenu', async () => {
+  const options = [{ label: 'Edit', value: 'edit' }]
+  const first = mountDropdown({ options })
+  const second = mountDropdown({ options })
+
+  try {
+    assert.equal(first.exposed.isOpen.value, false)
+    assert.equal(second.exposed.isOpen.value, false)
+
+    first.exposed.open()
+    await vue.nextTick()
+    assert.equal(first.exposed.isOpen.value, true)
+    assert.equal(second.exposed.isOpen.value, false)
+
+    // Opening the second dropdown must automatically close the first
+    second.exposed.open()
+    await vue.nextTick()
+    assert.equal(second.exposed.isOpen.value, true)
+    assert.equal(first.exposed.isOpen.value, false)
+
+    // Opening the first again must automatically close the second
+    first.exposed.open()
+    await vue.nextTick()
+    assert.equal(first.exposed.isOpen.value, true)
+    assert.equal(second.exposed.isOpen.value, false)
+
+    first.exposed.close()
+    await vue.nextTick()
+  } finally {
+    first.unmount()
+    second.unmount()
+  }
+})
+
+test('focusBackdrop stops pointerdown/mousedown/click propagation, closes dropdown, and uses pointer-events-none on leave', async () => {
+  const options = [{ label: 'Reply', value: 'reply' }]
+  const dropdown = mountDropdown({
+    options,
+    focusBackdrop: true
+  })
+
+  try {
+    dropdown.exposed.open()
+    await vue.nextTick()
+    assert.equal(dropdown.exposed.isOpen.value, true)
+
+    const vtree = dropdown.getVTree()
+
+    // Verify Transition wrapping focusBackdrop includes pointer-events-none on leave-active-class
+    const backdropTransition = findVNode(
+      vtree,
+      (node) => {
+        const leaveClass = node.props?.['leave-active-class'] ?? node.props?.leaveActiveClass
+        return node.type === vue.Transition && typeof leaveClass === 'string' && leaveClass.includes('pointer-events-none')
+      }
+    )
+    assert.ok(backdropTransition, 'Expected focusBackdrop Transition to have pointer-events-none in leave-active-class')
+
+    // Verify backdrop element has pointerdown.stop, mousedown.stop, and click.stop="close"
+    const backdropEl = findVNode(
+      vtree,
+      (node) =>
+        node.type === 'div' &&
+        typeof node.props?.class === 'string' &&
+        node.props.class.includes('z-[9990]')
+    )
+    assert.ok(backdropEl, 'Expected focusBackdrop overlay div to be rendered when isOpen=true')
+
+    const pointerDownEv = createMockEvent()
+    const mouseDownEv = createMockEvent()
+    const clickEv = createMockEvent()
+
+    backdropEl.props.onPointerdown(pointerDownEv)
+    backdropEl.props.onMousedown(mouseDownEv)
+    assert.equal(pointerDownEv.stopped, true, 'pointerdown must stop propagation')
+    assert.equal(mouseDownEv.stopped, true, 'mousedown must stop propagation')
+    assert.equal(dropdown.exposed.isOpen.value, true, 'dropdown stays open until click')
+
+    backdropEl.props.onClick(clickEv)
+    assert.equal(clickEv.stopped, true, 'click must stop propagation so underlying card/elements are not triggered')
+    assert.equal(dropdown.exposed.isOpen.value, false, 'clicking focusBackdrop must close the dropdown')
+  } finally {
+    dropdown.unmount()
+  }
+})
