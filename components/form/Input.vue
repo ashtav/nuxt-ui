@@ -161,6 +161,14 @@ interface Props {
   autocomplete?: boolean
   /** Allow leading negative sign (-) for 'currency' and 'numeric' formatters. Defaults to false. */
   allowNegative?: boolean
+  /** Allow decimal input for 'currency' formatter. Defaults to true. */
+  allowDecimal?: boolean
+  /** Maximum decimal digits for 'currency' / 'decimal' formatters. Defaults to 2 for currency. */
+  decimalScale?: number
+  /** Thousands grouping separator for 'currency' formatter ('.' or ','). Never matches decimalSeparator. */
+  thousandsSeparator?: '.' | ','
+  /** Decimal (radix) separator for 'currency' / 'decimal' formatters (',' or '.'). Never matches thousandsSeparator. */
+  decimalSeparator?: ',' | '.'
   autofocus?: boolean
 }
 
@@ -182,6 +190,10 @@ const props = withDefaults(defineProps<Props>(), {
   loadingText: 'Prosessing...',
   autocomplete: false,
   allowNegative: false,
+  allowDecimal: true,
+  decimalScale: undefined,
+  thousandsSeparator: '.',
+  decimalSeparator: ',',
   autofocus: false
 })
 
@@ -293,6 +305,22 @@ const isNumericOrCurrency = computed(() => {
   return activeFormatters.value.includes('numeric') || activeFormatters.value.includes('currency')
 })
 
+const effectiveDecimalSeparator = computed<',' | '.'>(() =>
+  props.decimalSeparator === '.' ? '.' : ','
+)
+
+const effectiveThousandsSeparator = computed<'.' | ','>(() => {
+  const dec = effectiveDecimalSeparator.value
+  const raw = props.thousandsSeparator
+  if (raw && raw !== dec) return raw
+  return dec === ',' ? '.' : ','
+})
+
+const isDecimalAllowed = computed(() =>
+  activeFormatters.value.includes('decimal') ||
+  (activeFormatters.value.includes('currency') && props.allowDecimal)
+)
+
 // Resolve input title tooltip. Prioritises custom title, falling back to full string model value
 const inputTitle = computed<string | undefined>(() => {
   if (props.title) return props.title
@@ -344,7 +372,11 @@ const handleThousandsShortcut = () => {
   const input = inputRef.value
   const currentVal = input ? input.value : String(modelValue.value || '')
   const isNegative = props.allowNegative && currentVal.trimStart().startsWith('-')
-  const rawDigits = currentVal.replace(/\D/g, '')
+  const decSep = effectiveDecimalSeparator.value
+  const thouSep = effectiveThousandsSeparator.value
+  const stripped = currentVal.split(thouSep).join('')
+  const [intRaw = ''] = isDecimalAllowed.value ? stripped.split(decSep) : [stripped]
+  const rawDigits = intRaw.replace(/\D/g, '')
 
   if (!rawDigits || /^0+$/.test(rawDigits)) {
     return
@@ -400,9 +432,13 @@ const handleKeyPress = (event: KeyboardEvent) => {
     return
   }
 
-  if (activeFormatters.value.includes('decimal')) {
-    // Only allow digits (0-9), dot (.), and comma (,)
-    if (!/^[\d.,]$/.test(char)) {
+  if (isDecimalAllowed.value) {
+    const decSep = effectiveDecimalSeparator.value
+    const escapedDec = decSep === '.' ? '\\.' : ','
+    const pattern = props.allowNegative
+      ? new RegExp(`^[\\d${escapedDec}-]$`)
+      : new RegExp(`^[\\d${escapedDec}]$`)
+    if (!pattern.test(char)) {
       event.preventDefault()
     }
   } else if (isNumericOrCurrency.value) {
@@ -430,24 +466,63 @@ const handleKeyPress = (event: KeyboardEvent) => {
 }
 
 // Function to apply formatting based on the selected formatters
-const applyFormat = (val: string): string => {
+const applyFormat = (val: string, fromNumber = false): string => {
   if (!val) return ''
 
   let result = val
   const fmts = activeFormatters.value
+  const decSep = effectiveDecimalSeparator.value
+  const thouSep = effectiveThousandsSeparator.value
 
-  // For decimal, allow digits, dots, and commas. Only keep the first separator
-  if (fmts.includes('decimal')) {
-    result = result.replace(/[^0-9.,]/g, '')
-    let separatorFound = false
-    result = result.replace(/[.,]/g, (match) => {
-      if (!separatorFound) {
-        separatorFound = true
-        return match
+  // For currency (with optional decimal) or decimal formatter
+  if (fmts.includes('currency')) {
+    const isNegative = props.allowNegative && result.trimStart().startsWith('-')
+    // If initial value came from a JS number (e.g. 1500.25) and decimalSeparator is ',', convert JS '.' to ','
+    let normalized = isNegative ? result.trimStart().slice(1) : result
+    if (fromNumber && decSep === ',' && /^-?\d+\.\d+$/.test(result.trim())) {
+      normalized = normalized.replace('.', ',')
+    } else {
+      // Strip thousands separators only, preserving decimal separator
+      normalized = normalized.split(thouSep).join('')
+    }
+
+    if (props.allowDecimal) {
+      const escapedDec = decSep === '.' ? '\\.' : ','
+      normalized = normalized.replace(new RegExp(`[^0-9${escapedDec}]`, 'g'), '')
+      const sepIndex = normalized.indexOf(decSep)
+      let intPart = sepIndex >= 0 ? normalized.slice(0, sepIndex) : normalized
+      let fracPart = sepIndex >= 0 ? normalized.slice(sepIndex + 1).replace(new RegExp(escapedDec, 'g'), '') : ''
+      const maxScale = props.decimalScale ?? 2
+      if (maxScale >= 0) {
+        fracPart = fracPart.slice(0, maxScale)
       }
-      return ''
-    })
-  } else if (fmts.includes('numeric') || fmts.includes('currency')) {
+      intPart = intPart.replace(/^0+(?=\d)/, '')
+      if (!intPart && sepIndex >= 0) intPart = '0'
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, thouSep)
+      const sign = isNegative ? '-' : ''
+      result = sepIndex >= 0 ? `${sign}${formattedInt}${decSep}${fracPart}` : `${sign}${formattedInt}`
+    } else {
+      const digits = normalized.replace(/\D/g, '')
+      const formattedInt = digits.replace(/\B(?=(\d{3})+(?!\d))/g, thouSep)
+      result = isNegative ? `-${formattedInt}` : formattedInt
+    }
+  } else if (fmts.includes('decimal')) {
+    const isNegative = props.allowNegative && result.trimStart().startsWith('-')
+    let normalized = isNegative ? result.trimStart().slice(1) : result
+    if (fromNumber && decSep === ',' && /^-?\d+\.\d+$/.test(result.trim())) {
+      normalized = normalized.replace('.', ',')
+    }
+    const escapedDec = decSep === '.' ? '\\.' : ','
+    normalized = normalized.replace(new RegExp(`[^0-9${escapedDec}]`, 'g'), '')
+    const sepIndex = normalized.indexOf(decSep)
+    const intPart = sepIndex >= 0 ? normalized.slice(0, sepIndex) : normalized
+    let fracPart = sepIndex >= 0 ? normalized.slice(sepIndex + 1).replace(new RegExp(escapedDec, 'g'), '') : ''
+    if (props.decimalScale !== undefined && props.decimalScale >= 0) {
+      fracPart = fracPart.slice(0, props.decimalScale)
+    }
+    const sign = isNegative ? '-' : ''
+    result = sepIndex >= 0 ? `${sign}${intPart || '0'}${decSep}${fracPart}` : `${sign}${intPart}`
+  } else if (fmts.includes('numeric')) {
     // Preserve optional leading '-' when allowNegative is enabled, strip all other non-digits
     const isNegative = props.allowNegative && result.trimStart().startsWith('-')
     const digits = result.replace(/\D/g, '')
@@ -469,7 +544,7 @@ const applyFormat = (val: string): string => {
     result = result.replace(/[^a-zA-Z0-9-]/g, '')
   }
 
-  // Process all active formatters
+  // Process all active casing formatters
   for (const formatter of fmts) {
     if (formatter === 'ucwords') {
       result = result.replace(/\b\w/g, (c) => c.toUpperCase())
@@ -485,12 +560,6 @@ const applyFormat = (val: string): string => {
       result = result.toLowerCase()
     } else if (formatter === 'upper' || formatter === 'uppercase' || formatter === 'code') {
       result = result.toUpperCase()
-    } else if (formatter === 'currency') {
-      // Format with dot thousand separator (Indonesian standard), preserving optional leading '-'
-      const isNegative = props.allowNegative && result.startsWith('-')
-      const body = isNegative ? result.slice(1) : result
-      const formattedBody = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-      result = isNegative ? `-${formattedBody}` : formattedBody
     }
   }
 
@@ -507,7 +576,7 @@ const applyFormat = (val: string): string => {
 
 watch(() => modelValue.value, (newVal) => {
   if (newVal !== null && newVal !== undefined) {
-    const formatted = applyFormat(String(newVal))
+    const formatted = applyFormat(String(newVal), typeof newVal === 'number')
     if (formatted !== String(newVal)) {
       modelValue.value = formatted
     }
@@ -527,20 +596,22 @@ const handleInput = (event: Event) => {
   nextTick(() => {
     input.value = formattedValue
     if (selectionStart !== null) {
-      if (isNumericOrCurrency.value) {
-        // Track the cursor position by counting digits (and leading minus) before the cursor
+      if (isNumericOrCurrency.value || isDecimalAllowed.value) {
+        // Track cursor by counting significant tokens (digits + decimal separator) before cursor
+        const decSep = effectiveDecimalSeparator.value
         const beforeCursor = originalValue.slice(0, selectionStart)
-        const digitsBeforeCursor = beforeCursor.replace(/\D/g, '').length
+        const significantBefore = beforeCursor.split('').filter(ch => /\d/.test(ch) || (isDecimalAllowed.value && ch === decSep)).length
         const hasLeadingMinusBeforeCursor = props.allowNegative && beforeCursor.trimStart().startsWith('-')
 
         let newSelectionStart = 0
-        if (digitsBeforeCursor === 0) {
+        if (significantBefore === 0) {
           newSelectionStart = (hasLeadingMinusBeforeCursor && formattedValue.startsWith('-')) ? 1 : 0
         } else {
-          let digitsFound = 0
-          while (newSelectionStart < formattedValue.length && digitsFound < digitsBeforeCursor) {
-            if (/\d/.test(formattedValue.charAt(newSelectionStart))) {
-              digitsFound++
+          let found = 0
+          while (newSelectionStart < formattedValue.length && found < significantBefore) {
+            const ch = formattedValue.charAt(newSelectionStart)
+            if (/\d/.test(ch) || (isDecimalAllowed.value && ch === decSep)) {
+              found++
             }
             newSelectionStart++
           }

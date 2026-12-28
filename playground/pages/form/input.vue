@@ -157,11 +157,21 @@
           <div class="space-y-3">
             <FormInput
               v-model="examples.currency"
-              label="Donation Amount (Currency)"
-              placeholder="100.000"
+              label="Amount (ID Currency + Decimal)"
+              placeholder="13.000,50"
               formatters="currency"
               prefixIcon="wallet-02"
-              hint="Automatically formats numbers with dot thousand separators."
+              hint="Dot thousands (.), comma decimal (,). Press K for +000."
+            />
+            <FormInput
+              v-model="examples.usdCurrency"
+              label="USD Price (EN Separators)"
+              placeholder="13,000.50"
+              formatters="currency"
+              thousands-separator=","
+              decimal-separator="."
+              prefixIcon="dollar-01"
+              hint="Comma thousands (,), dot decimal (.)."
             />
             <FormInput
               v-model="examples.phone"
@@ -271,8 +281,20 @@
               <td class="px-4 py-3 font-mono">FormatterType | FormatterType[]</td>
               <td class="px-4 py-3 font-mono">[]</td>
               <td class="px-4 py-3">
-                Automatic formatting rules: <code>'currency'</code>, <code>'phone'</code>, <code>'ucwords'</code>, <code>'ucfirst'</code>, <code>'letters'</code>, <code>'numeric'</code>, <code>'upper'</code>, <code>'lower'</code>, <code>'code'</code>.
+                Automatic formatting rules: <code>'currency'</code>, <code>'decimal'</code>, <code>'phone'</code>, <code>'ucwords'</code>, <code>'ucfirst'</code>, <code>'letters'</code>, <code>'numeric'</code>, <code>'upper'</code>, <code>'lower'</code>, <code>'code'</code>.
               </td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">thousandsSeparator / decimalSeparator</td>
+              <td class="px-4 py-3 font-mono">'.' | ','</td>
+              <td class="px-4 py-3 font-mono">'.' / ','</td>
+              <td class="px-4 py-3">Configurable grouping and decimal separators for <code>currency</code> / <code>decimal</code> (enforced never to be identical).</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">allowDecimal / decimalScale</td>
+              <td class="px-4 py-3 font-mono">boolean / number</td>
+              <td class="px-4 py-3 font-mono">true / 2</td>
+              <td class="px-4 py-3">Allows decimal input in <code>currency</code> mode and limits fractional digits.</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">maxLength</td>
@@ -371,7 +393,8 @@ const playground = reactive({
 const examples = reactive({
   name: '',
   email: '',
-  currency: '1250000',
+  currency: '1250000,5',
+  usdCurrency: '13000.25',
   phone: '081234567890',
   code: 'DISCOUNT-50',
   bio: 'Fullstack Vue & Nuxt Engineer',

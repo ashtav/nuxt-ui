@@ -54,6 +54,7 @@ const pageTitles: Record<string, string> = {
   '/form/phone-input': 'FormPhoneInput Showcase',
   '/form/date-picker': 'FormDatePicker Showcase',
   '/form/date-range': 'FormDateRange Showcase',
+  '/form/month-picker': 'FormMonthPicker Showcase',
   '/form/time-picker': 'FormTimePicker Showcase',
   '/form/textarea': 'FormTextarea Showcase',
   '/form/rich-textarea': 'FormRichTextarea Showcase',

@@ -361,6 +361,18 @@ const applyPatternMask = (rawInput: string): { formatted: string; unmasked: stri
   return { formatted: result, unmasked, complete }
 }
 
+const effectiveRadix = computed(() => (props.radix === ',' ? ',' : (props.radix || '.')))
+
+const effectiveThousandsSeparator = computed(() => {
+  const sep = props.thousandsSeparator ?? ''
+  if (!sep) return ''
+  // Never allow thousandsSeparator and radix to be identical
+  if (sep === effectiveRadix.value) {
+    return effectiveRadix.value === ',' ? '.' : ','
+  }
+  return sep
+})
+
 /** Format numeric value with thousandsSeparator, radix, scale, min/max, prefix, suffix */
 const formatNumberValue = (rawInput: string, onBlur = false): { formatted: string; unmasked: string } => {
   let str = rawInput
@@ -376,7 +388,9 @@ const formatNumberValue = (rawInput: string, onBlur = false): { formatted: strin
   if (isNeg) str = str.replace('-', '')
 
   // Keep only digits and radix
-  const escapedRadix = props.radix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const radix = effectiveRadix.value
+  const thouSep = effectiveThousandsSeparator.value
+  const escapedRadix = radix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const allowedRegex = props.scale > 0 ? new RegExp(`[^0-9${escapedRadix}]`, 'g') : /[^0-9]/g
   str = str.replace(allowedRegex, '')
 
@@ -386,7 +400,7 @@ const formatNumberValue = (rawInput: string, onBlur = false): { formatted: strin
       : { formatted: '', unmasked: '' }
   }
 
-  const parts = props.scale > 0 ? str.split(props.radix) : [str]
+  const parts = props.scale > 0 ? str.split(radix) : [str]
   let intPart = (parts[0] || '').replace(/^0+(?=\d)/, '') || '0'
   let fracPart = parts.length > 1 ? parts.slice(1).join('').slice(0, props.scale) : ''
   const hasTrailingRadix = props.scale > 0 && parts.length > 1
@@ -411,12 +425,12 @@ const formatNumberValue = (rawInput: string, onBlur = false): { formatted: strin
     fracPart = fracPart.padEnd(props.scale, '0')
   }
 
-  const groupedInt = props.thousandsSeparator
-    ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, props.thousandsSeparator)
+  const groupedInt = thouSep
+    ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, thouSep)
     : intPart
 
   const sign = isNeg && !(onBlur && props.min !== undefined && props.min >= 0) ? '-' : ''
-  const decimalStr = (fracPart || (hasTrailingRadix && !onBlur)) ? `${props.radix}${fracPart}` : ''
+  const decimalStr = (fracPart || (hasTrailingRadix && !onBlur)) ? `${radix}${fracPart}` : ''
   const formatted = `${props.prefix}${sign}${groupedInt}${decimalStr}${props.suffix}`
   const unmasked = `${sign}${intPart}${fracPart ? '.' + fracPart : ''}`
 
@@ -432,7 +446,11 @@ const syncFromModel = (val: string | number | null | undefined) => {
     return
   }
   if (props.type === 'number') {
-    internalValue.value = formatNumberValue(str, true).formatted
+    const radix = effectiveRadix.value
+    const normalized = (typeof val === 'number' && radix !== '.' && str.includes('.'))
+      ? str.replace('.', radix)
+      : str
+    internalValue.value = formatNumberValue(normalized, true).formatted
   } else if (activePattern.value) {
     internalValue.value = applyPatternMask(str).formatted
   } else {

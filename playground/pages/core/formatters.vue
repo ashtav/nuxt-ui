@@ -37,8 +37,8 @@
             <p class="font-mono font-bold text-slate-900 dark:text-white">{{ thousandFormat(rawAmount) }}</p>
           </div>
           <div class="p-3 rounded-lg bg-slate-50 dark:bg-theme-app border border-theme-border">
-            <p class="font-mono text-slate-400 mb-1">parseCurrency("Rp 1.250.000")</p>
-            <p class="font-mono font-bold text-slate-900 dark:text-white">{{ parseCurrency('Rp 1.250.000') }}</p>
+            <p class="font-mono text-slate-400 mb-1">parseCurrency("Rp 13.000,2")</p>
+            <p class="font-mono font-bold text-slate-900 dark:text-white">{{ parseCurrency('Rp 13.000,2') }}</p>
           </div>
         </div>
       </div>
@@ -146,13 +146,13 @@ import { ref } from 'vue'
 
 definePageMeta({ title: 'Formatters Showcase' })
 
-const rawAmount = ref('1250000')
+const rawAmount = ref('13000,25')
 const sampleInvoice = ref(generateInvoiceId())
 
 const allUtils = [
-  { name: 'formatIDR(val, withPrefix?)', category: 'Currency', desc: 'Formats numbers as Indonesian Rupiah (e.g. Rp 1.250.000).' },
-  { name: 'thousandFormat(val)', category: 'Currency', desc: 'Formats numeric strings with Indonesian thousand separators.' },
-  { name: 'parseCurrency(val)', category: 'Currency', desc: 'Strips currency symbols/dots and returns a clean number.' },
+  { name: 'formatIDR(val, withPrefix?, decimals?)', category: 'Currency', desc: 'Formats numbers as Indonesian Rupiah with decimal support (e.g. Rp 13.000,25).' },
+  { name: 'thousandFormat(val, decimals?)', category: 'Currency', desc: 'Formats numeric/decimal strings with Indonesian thousand separators.' },
+  { name: 'parseCurrency(val, options?)', category: 'Currency', desc: 'Parses formatted currency (ID/EN) into an exact float number, preserving decimals.' },
   { name: 'allowOnlyNumber(e)', category: 'Input', desc: 'Keydown guard that only allows digits and navigation keys.' },
   { name: 'handleKShortcut(e, state, field)', category: 'Input', desc: 'Pressing "k" multiplies numeric input value by 1,000.' },
   { name: 'now(offset?)', category: 'Date', desc: 'Returns current date (or +/- offset days) as YYYY-MM-DD.' },

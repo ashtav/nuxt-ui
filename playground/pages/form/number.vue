@@ -82,6 +82,9 @@
         <DocExampleCard title="2. Custom Step Increment" description="Step by 5 or 10 for bulk quantities." :code="exampleCodes.step">
           <FormNumber v-model="examples.minutes" label="Grace Period" :min="0" :max="60" :step="5" unit="min" />
         </DocExampleCard>
+        <DocExampleCard class="md:col-span-2" title="3. Decimal Step &amp; Input" description="Fractional step values automatically enable decimal input and float-safe stepping." :code="exampleCodes.decimal">
+          <FormNumber v-model="examples.weight" label="Package Weight" :min="0" :max="100" :step="0.5" unit="kg" hint="Supports typing decimals like 2.5 or 2,5." />
+        </DocExampleCard>
       </div>
     </section>
 
@@ -116,7 +119,7 @@ definePageMeta({ title: 'FormNumber Showcase' })
 const defaultPlayground = () => ({ value: 5, label: 'Quantity', min: '1', max: '100', step: '1', unit: 'pcs', hint: 'Use buttons or mouse wheel', required: false, disabled: false, hasError: false, errorMessage: 'Value out of range' })
 const playground = reactive(defaultPlayground())
 const resetPlayground = () => Object.assign(playground, defaultPlayground())
-const examples = reactive({ qty: 12, minutes: 15 })
+const examples = reactive({ qty: 12, minutes: 15, weight: 2.5 })
 
 const generatedCode = computed(() => {
   const attrs = ['v-model="qty"']
@@ -132,7 +135,8 @@ const generatedCode = computed(() => {
 
 const exampleCodes = {
   unit: `<FormNumber v-model="qty" label="Max Participants" :min="1" :max="50" unit="students" />`,
-  step: `<FormNumber v-model="minutes" label="Grace Period" :min="0" :max="60" :step="5" unit="min" />`
+  step: `<FormNumber v-model="minutes" label="Grace Period" :min="0" :max="60" :step="5" unit="min" />`,
+  decimal: `<FormNumber v-model="weight" label="Package Weight" :min="0" :max="100" :step="0.5" unit="kg" />`
 }
 
 const apiProps = [

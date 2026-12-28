@@ -97,7 +97,26 @@ export const renderTextWithLinks = (
     return tempText
 }
 
-export const formatIDR = (value: number | string | null | undefined, withPrefix: boolean = true): string => {
+export interface CurrencyFormatOptions {
+    thousandsSeparator?: '.' | ','
+    decimalSeparator?: ',' | '.'
+}
+
+const resolveCurrencySeparators = (opts?: CurrencyFormatOptions): { thousands: '.' | ','; decimal: ',' | '.' } => {
+    const decimal: ',' | '.' = opts?.decimalSeparator === '.' ? '.' : ','
+    let thousands: '.' | ',' = opts?.thousandsSeparator ?? (decimal === ',' ? '.' : ',')
+    // Never allow thousands separator and decimal separator to be identical
+    if (thousands === decimal) {
+        thousands = decimal === ',' ? '.' : ','
+    }
+    return { thousands, decimal }
+}
+
+export const formatIDR = (
+    value: number | string | null | undefined,
+    withPrefix: boolean = true,
+    decimals?: number
+): string => {
     if (value === 0 || value === '0' || value === null || value === undefined || value === '') {
         return withPrefix ? 'Rp 0' : '0'
     }
@@ -108,12 +127,16 @@ export const formatIDR = (value: number | string | null | undefined, withPrefix:
         return withPrefix ? 'Rp 0' : '0'
     }
 
-    let data = new Intl.NumberFormat('id-ID', {
+    const hasFraction = Math.abs(num % 1) > Number.EPSILON
+    const minFrac = decimals !== undefined ? decimals : 0
+    const maxFrac = decimals !== undefined ? decimals : (hasFraction ? 6 : 0)
+
+    const data = new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    }).format(Math.round(num))
+        minimumFractionDigits: minFrac,
+        maximumFractionDigits: Math.max(minFrac, maxFrac),
+    }).format(num)
 
     if (!withPrefix) {
         return data.replaceAll('Rp', '').trim()
@@ -122,50 +145,70 @@ export const formatIDR = (value: number | string | null | undefined, withPrefix:
     return data
 }
 
-export const thousandFormat = (value: number | string | null | undefined): string => {
-    return formatIDR(value, false)
+export const thousandFormat = (
+    value: number | string | null | undefined,
+    decimals?: number
+): string => {
+    return formatIDR(value, false, decimals)
 }
 
-export const parseCurrency = (value: number | string | null | undefined): number => {
+export const parseCurrency = (
+    value: number | string | null | undefined,
+    options?: CurrencyFormatOptions
+): number => {
     if (value === 0 || value === '0' || value === null || value === undefined || value === '') {
         return 0
     }
     if (typeof value === 'number') {
         return isNaN(value) ? 0 : value
     }
-    let str = String(value).trim().replace(/^Rp\s*/i, '')
-    if (!str) return 0
 
-    // 1. If it contains both dot and comma (e.g. "205.000,00" or "205,000.00")
-    if (str.includes('.') && str.includes(',')) {
+    const { thousands, decimal } = resolveCurrencySeparators(options)
+    let str = String(value).trim().replace(/^Rp\s*/i, '').replace(/[^\d.,-]/g, '')
+    if (!str || str === '-') return 0
+
+    const hasDot = str.includes('.')
+    const hasComma = str.includes(',')
+
+    // 1. Both dot and comma present: whichever appears last is the decimal separator (e.g. "13.000,2" or "13,000.2")
+    if (hasDot && hasComma) {
         if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
-            // Indonesian: dot is thousand, comma is decimal (e.g. 205.000,00)
             str = str.replace(/\./g, '').replace(',', '.')
         } else {
-            // English: comma is thousand, dot is decimal (e.g. 205,000.00)
             str = str.replace(/,/g, '')
         }
-        return Math.round(parseFloat(str)) || 0
+        const parsed = parseFloat(str)
+        return isNaN(parsed) ? 0 : parsed
     }
 
-    // 2. If it matches Indonesian thousands separator with dots: e.g. "205.000" or "1.500.000"
-    if (/^-?\d{1,3}(\.\d{3})+$/.test(str)) {
-        return parseInt(str.replace(/\./g, ''), 10) || 0
+    // 2. Only dots present (e.g. "1.000", "1.500", "1.000.000", "150.50", "1.5")
+    if (hasDot) {
+        const dotCount = (str.match(/\./g) || []).length
+        if (dotCount > 1 || (thousands === '.' && /^-?\d{1,3}(\.\d{3})+$/.test(str))) {
+            const parsed = parseInt(str.replace(/\./g, ''), 10)
+            return isNaN(parsed) ? 0 : parsed
+        }
+        // Single dot when decimal === '.' (or non-3-digit fractional like "150.50" / "1.5")
+        if (decimal === '.' || !/^-?\d{1,3}\.\d{3}$/.test(str)) {
+            const parsed = parseFloat(str)
+            return isNaN(parsed) ? 0 : parsed
+        }
     }
 
-    // 3. If it matches English thousands separator with commas: e.g. "205,000" or "1,500,000"
-    if (/^-?\d{1,3}(,\d{3})+$/.test(str)) {
-        return parseInt(str.replace(/,/g, ''), 10) || 0
+    // 3. Only commas present (e.g. "1,000", "13000,2", "1,5")
+    if (hasComma) {
+        const commaCount = (str.match(/,/g) || []).length
+        if (commaCount > 1 || (thousands === ',' && /^-?\d{1,3}(,\d{3})+$/.test(str))) {
+            const parsed = parseInt(str.replace(/,/g, ''), 10)
+            return isNaN(parsed) ? 0 : parsed
+        }
+        // Single comma as decimal separator (e.g. "13000,2" -> 13000.2, "1,5" -> 1.5)
+        const parsed = parseFloat(str.replace(',', '.'))
+        return isNaN(parsed) ? 0 : parsed
     }
 
-    // 4. If it matches MySQL decimal without thousand separator: e.g. "205000.00" or "150.50"
-    if (/^-?\d+\.\d+$/.test(str)) {
-        return Math.round(parseFloat(str)) || 0
-    }
-
-    // 5. Fallback: strip any non-digits (preserving minus if any)
-    const clean = str.replace(/[^0-9-]/g, '')
-    const num = parseInt(clean, 10)
+    // 4. Plain integer string
+    const num = parseFloat(str)
     return isNaN(num) ? 0 : num
 }
 

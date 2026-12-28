@@ -20,7 +20,7 @@
         :id="inputId"
         ref="inputRef"
         type="text"
-        inputmode="numeric"
+        :inputmode="allowDecimalInput ? 'decimal' : 'numeric'"
         :value="displayValue"
         :placeholder="placeholder || `Min: ${min}`"
         :maxlength="maxlength"
@@ -36,7 +36,7 @@
       <!-- Inline Unit Suffix -->
       <span
         v-if="unit"
-        class="shrink-0 pr-2 text-xs font-medium text-slate-400 dark:text-slate-500 select-none whitespace-nowrap"
+        class="shrink-0 pr-2 text-xs font-medium text-slate-400 dark:text-slate-500 select-none pointer-events-none whitespace-nowrap"
       >
         {{ unit }}
       </span>
@@ -183,8 +183,18 @@ const clamp = (val: number): number => {
   return res
 }
 
+const getDecimalPlaces = (n: number): number => {
+  const s = String(n)
+  const idx = s.indexOf('.')
+  return idx >= 0 ? s.length - idx - 1 : 0
+}
+
+const allowDecimalInput = computed(() => getDecimalPlaces(props.step) > 0)
+
 const updateValue = (newVal: number) => {
-  const clamped = clamp(newVal)
+  const precision = Math.max(getDecimalPlaces(numericValue.value), getDecimalPlaces(props.step))
+  const rounded = precision > 0 ? Number(newVal.toFixed(precision)) : newVal
+  const clamped = clamp(rounded)
   emit('update:modelValue', clamped)
   emit('change', clamped)
 }
@@ -203,19 +213,27 @@ const decrement = () => {
 
 const handleInput = (e: Event) => {
   const target = e.target as HTMLInputElement
-  // Permit only digits & respect maxlength
-  let rawDigits = target.value.replace(/[^0-9]/g, '')
-  if (props.maxlength && rawDigits.length > props.maxlength) {
-    rawDigits = rawDigits.slice(0, props.maxlength)
-  }
-  target.value = rawDigits
+  let raw = allowDecimalInput.value
+    ? target.value.replace(',', '.').replace(/[^0-9.]/g, '')
+    : target.value.replace(/[^0-9]/g, '')
 
-  if (rawDigits === '') {
-    // Allow empty during typing
+  if (allowDecimalInput.value) {
+    const dotIdx = raw.indexOf('.')
+    if (dotIdx >= 0) {
+      raw = raw.slice(0, dotIdx + 1) + raw.slice(dotIdx + 1).replace(/\./g, '')
+    }
+  }
+
+  if (props.maxlength && raw.length > props.maxlength) {
+    raw = raw.slice(0, props.maxlength)
+  }
+  target.value = raw
+
+  if (raw === '' || raw === '.') {
     return
   }
 
-  const num = parseInt(rawDigits, 10)
+  const num = allowDecimalInput.value ? parseFloat(raw) : parseInt(raw, 10)
   if (!isNaN(num)) {
     emit('update:modelValue', num)
     emit('change', num)

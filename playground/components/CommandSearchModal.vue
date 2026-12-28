@@ -109,6 +109,7 @@ const catalog = [
   { group: 'Form Components', label: 'FormPhoneInput', icon: 'call', path: '/form/phone-input' },
   { group: 'Form Components', label: 'FormDatePicker', icon: 'calendar-03', path: '/form/date-picker' },
   { group: 'Form Components', label: 'FormDateRange', icon: 'calendar-favorite-01', path: '/form/date-range' },
+  { group: 'Form Components', label: 'FormMonthPicker', icon: 'calendar-02', path: '/form/month-picker' },
   { group: 'Form Components', label: 'FormTimePicker', icon: 'clock-01', path: '/form/time-picker' },
   { group: 'Form Components', label: 'FormTextarea', icon: 'text-align-left', path: '/form/textarea' },
   { group: 'Form Components', label: 'FormRichTextarea', icon: 'text-font', path: '/form/rich-textarea' },

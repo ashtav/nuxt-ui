@@ -253,6 +253,7 @@ const menuGroups: MenuGroup[] = [
       { label: 'FormGroup', icon: 'layers-01', path: '/form/group' },
       { label: 'FormInput', icon: 'pencil-edit-02', path: '/form/input' },
       { label: 'FormInputMask', icon: 'text-number-sign', path: '/form/input-mask' },
+      { label: 'FormMonthPicker', icon: 'calendar-02', path: '/form/month-picker' },
       { label: 'FormNumber', icon: 'calculate', path: '/form/number' },
       { label: 'FormPassword', icon: 'lock-password', path: '/form/password' },
       { label: 'FormPhoneInput', icon: 'call', path: '/form/phone-input' },
