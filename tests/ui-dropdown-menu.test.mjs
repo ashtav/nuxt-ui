@@ -24,7 +24,7 @@ if (typeof globalThis.document === 'undefined') {
   globalThis.document = {
     activeElement: null,
     body: { style: { overflow: '', overscrollBehavior: '' } },
-    documentElement: { style: { overscrollBehavior: '' } },
+    documentElement: { style: { overflow: '', overscrollBehavior: '' } },
     addEventListener: () => {},
     removeEventListener: () => {}
   }
@@ -219,6 +219,7 @@ test('focusBackdrop stops pointerdown/mousedown/click propagation, closes dropdo
         node.props.class.includes('z-[9990]')
     )
     assert.ok(backdropEl, 'Expected focusBackdrop overlay div to be rendered when isOpen=true')
+  assert.ok('data-no-pull-refresh' in backdropEl.props, 'Expected focusBackdrop overlay to include data-no-pull-refresh')
 
     const pointerDownEv = createMockEvent()
     const mouseDownEv = createMockEvent()
@@ -261,6 +262,7 @@ test('mobileSheet=true renders modal bottom sheet with backdrop on mobile viewpo
         node.props.class.includes('bg-slate-950/60')
     )
     assert.ok(sheetBackdrop, 'Expected mobile bottom sheet backdrop to render on < 768px viewport')
+    assert.ok('data-no-pull-refresh' in sheetBackdrop.props, 'Expected mobile bottom sheet backdrop to have data-no-pull-refresh')
 
     const sheetPanel = findVNode(
       vtree,
@@ -272,6 +274,7 @@ test('mobileSheet=true renders modal bottom sheet with backdrop on mobile viewpo
     )
     assert.ok(sheetPanel, 'Expected menu panel to use rounded-2xl bottom sheet classes on mobile')
     assert.ok(sheetPanel.props.class.includes('overscroll-none'), 'Expected menu panel to include overscroll-none')
+    assert.equal(sheetPanel.props['data-no-pull-refresh'], '', 'Expected mobile sheet menu panel to have data-no-pull-refresh')
 
     const clickEv = createMockEvent()
     sheetBackdrop.props.onClick(clickEv)
@@ -284,11 +287,13 @@ test('mobileSheet=true renders modal bottom sheet with backdrop on mobile viewpo
   }
 })
 
-test('mobileSheet locks body/html scroll when open and restores previous styles on close', async () => {
+test('mobileSheet locks body/html scroll and __activeModalsCount when open and restores previous styles on close', async () => {
   const prevWidth = globalThis.window.innerWidth
   globalThis.window.innerWidth = 375
+  globalThis.window.__activeModalsCount = 0
   globalThis.document.body.style.overflow = 'auto'
   globalThis.document.body.style.overscrollBehavior = 'contain'
+  globalThis.document.documentElement.style.overflow = 'scroll'
   globalThis.document.documentElement.style.overscrollBehavior = 'auto'
 
   const dropdown = mountDropdown({
@@ -301,18 +306,23 @@ test('mobileSheet locks body/html scroll when open and restores previous styles 
     await vue.nextTick()
     assert.equal(globalThis.document.body.style.overflow, 'hidden')
     assert.equal(globalThis.document.body.style.overscrollBehavior, 'none')
+    assert.equal(globalThis.document.documentElement.style.overflow, 'hidden')
     assert.equal(globalThis.document.documentElement.style.overscrollBehavior, 'none')
+    assert.equal(globalThis.window.__activeModalsCount, 1)
 
     dropdown.exposed.close()
     await vue.nextTick()
     assert.equal(globalThis.document.body.style.overflow, 'auto')
     assert.equal(globalThis.document.body.style.overscrollBehavior, 'contain')
+    assert.equal(globalThis.document.documentElement.style.overflow, 'scroll')
     assert.equal(globalThis.document.documentElement.style.overscrollBehavior, 'auto')
+    assert.equal(globalThis.window.__activeModalsCount, 0)
   } finally {
     dropdown.unmount()
     globalThis.window.innerWidth = prevWidth
     globalThis.document.body.style.overflow = ''
     globalThis.document.body.style.overscrollBehavior = ''
+    globalThis.document.documentElement.style.overflow = ''
     globalThis.document.documentElement.style.overscrollBehavior = ''
   }
 })

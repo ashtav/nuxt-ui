@@ -34,6 +34,7 @@
       >
         <div
           v-if="useMobileSheet && isOpen"
+          data-no-pull-refresh
           class="fixed inset-0 z-[9990] bg-slate-950/60 dark:bg-black/75"
           :class="isSheetDragging ? '' : 'transition-opacity duration-200 ease-out'"
           :style="(isSheetDragging || isSheetDismissing) ? backdropDragStyle : undefined"
@@ -58,6 +59,7 @@
       >
         <div
           v-if="focusBackdrop && !useMobileSheet && isOpen"
+          data-no-pull-refresh
           class="fixed inset-0 z-[9990]"
           @pointerdown.stop
           @mousedown.stop
@@ -94,6 +96,7 @@
           v-if="isOpen"
           ref="menuRef"
           role="menu"
+          :data-no-pull-refresh="useMobileSheet ? '' : undefined"
           @touchstart="useMobileSheet ? onSheetBodyTouchStart($event) : undefined"
           @touchmove="useMobileSheet ? onSheetBodyTouchMove($event) : undefined"
           @touchend="useMobileSheet ? onSheetBodyTouchEnd() : undefined"
@@ -334,6 +337,7 @@ function unregisterActiveDropdown(closeFn: () => void) {
 let mobileSheetScrollLockCount = 0
 let savedBodyOverflow = ''
 let savedBodyOverscrollBehavior = ''
+let savedHtmlOverflow = ''
 let savedHtmlOverscrollBehavior = ''
 
 function acquireMobileSheetScrollLock() {
@@ -341,20 +345,31 @@ function acquireMobileSheetScrollLock() {
   if (mobileSheetScrollLockCount === 0) {
     savedBodyOverflow = document.body.style.overflow
     savedBodyOverscrollBehavior = document.body.style.overscrollBehavior
+    savedHtmlOverflow = document.documentElement.style.overflow
     savedHtmlOverscrollBehavior = document.documentElement.style.overscrollBehavior
     document.body.style.overflow = 'hidden'
     document.body.style.overscrollBehavior = 'none'
+    document.documentElement.style.overflow = 'hidden'
     document.documentElement.style.overscrollBehavior = 'none'
   }
   mobileSheetScrollLockCount += 1
+  if (typeof window !== 'undefined') {
+    const current = typeof (window as any).__activeModalsCount === 'number' ? (window as any).__activeModalsCount : 0
+    ;(window as any).__activeModalsCount = current + 1
+  }
 }
 
 function releaseMobileSheetScrollLock() {
   if (typeof document === 'undefined' || !document.body || !document.documentElement || mobileSheetScrollLockCount === 0) return
   mobileSheetScrollLockCount -= 1
+  if (typeof window !== 'undefined') {
+    const current = typeof (window as any).__activeModalsCount === 'number' ? (window as any).__activeModalsCount : 0
+    ;(window as any).__activeModalsCount = Math.max(0, current - 1)
+  }
   if (mobileSheetScrollLockCount === 0) {
     document.body.style.overflow = savedBodyOverflow
     document.body.style.overscrollBehavior = savedBodyOverscrollBehavior
+    document.documentElement.style.overflow = savedHtmlOverflow
     document.documentElement.style.overscrollBehavior = savedHtmlOverscrollBehavior
   }
 }
