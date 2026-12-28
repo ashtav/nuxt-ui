@@ -135,6 +135,10 @@ export function useBottomSheetDrag(options: UseBottomSheetDragOptions) {
     const deltaX = touch.clientX - dragStartX
     const deltaY = touch.clientY - dragStartY
 
+    if (dragFromHandle || (isDragging.value && deltaY > 0)) {
+      if (e.cancelable) e.preventDefault()
+    }
+
     if (!isDragging.value) {
       // Only lock vertical pull-down when downward motion dominates horizontal swipe
       if (deltaY > 6 && (dragFromHandle || deltaY > Math.abs(deltaX))) {

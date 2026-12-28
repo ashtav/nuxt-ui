@@ -23,6 +23,8 @@ if (typeof globalThis.window === 'undefined') {
 if (typeof globalThis.document === 'undefined') {
   globalThis.document = {
     activeElement: null,
+    body: { style: { overflow: '', overscrollBehavior: '' } },
+    documentElement: { style: { overscrollBehavior: '' } },
     addEventListener: () => {},
     removeEventListener: () => {}
   }
@@ -269,13 +271,85 @@ test('mobileSheet=true renders modal bottom sheet with backdrop on mobile viewpo
         node.props.class.includes('rounded-2xl')
     )
     assert.ok(sheetPanel, 'Expected menu panel to use rounded-2xl bottom sheet classes on mobile')
+    assert.ok(sheetPanel.props.class.includes('overscroll-none'), 'Expected menu panel to include overscroll-none')
 
     const clickEv = createMockEvent()
     sheetBackdrop.props.onClick(clickEv)
+    await vue.nextTick()
     assert.equal(clickEv.stopped, true)
     assert.equal(dropdown.exposed.isOpen.value, false)
   } finally {
     dropdown.unmount()
     globalThis.window.innerWidth = prevWidth
+  }
+})
+
+test('mobileSheet locks body/html scroll when open and restores previous styles on close', async () => {
+  const prevWidth = globalThis.window.innerWidth
+  globalThis.window.innerWidth = 375
+  globalThis.document.body.style.overflow = 'auto'
+  globalThis.document.body.style.overscrollBehavior = 'contain'
+  globalThis.document.documentElement.style.overscrollBehavior = 'auto'
+
+  const dropdown = mountDropdown({
+    options: [{ label: 'Action', value: 'action' }],
+    mobileSheet: true
+  })
+
+  try {
+    dropdown.exposed.open()
+    await vue.nextTick()
+    assert.equal(globalThis.document.body.style.overflow, 'hidden')
+    assert.equal(globalThis.document.body.style.overscrollBehavior, 'none')
+    assert.equal(globalThis.document.documentElement.style.overscrollBehavior, 'none')
+
+    dropdown.exposed.close()
+    await vue.nextTick()
+    assert.equal(globalThis.document.body.style.overflow, 'auto')
+    assert.equal(globalThis.document.body.style.overscrollBehavior, 'contain')
+    assert.equal(globalThis.document.documentElement.style.overscrollBehavior, 'auto')
+  } finally {
+    dropdown.unmount()
+    globalThis.window.innerWidth = prevWidth
+    globalThis.document.body.style.overflow = ''
+    globalThis.document.body.style.overscrollBehavior = ''
+    globalThis.document.documentElement.style.overscrollBehavior = ''
+  }
+})
+
+test('useBottomSheetDrag prevents default from first pixel when dragging from handle', async () => {
+  const dragSource = readFileSync(resolve(rootDir, 'composables/useBottomSheetDrag.ts'), 'utf8')
+  const vueResolved = import.meta.resolve('vue')
+  const jsCode = stripTypeScriptTypes(dragSource, { mode: 'transform' })
+    .replace(/from\s+['"]vue['"]/g, `from ${JSON.stringify(vueResolved)}`)
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(jsCode, 'utf8').toString('base64')}`)
+
+  const scope = vue.effectScope()
+  let dragApi = null
+  scope.run(() => {
+    dragApi = mod.useBottomSheetDrag({
+      enabled: () => true,
+      panelRef: vue.ref(null),
+      onDismiss: () => {}
+    })
+  })
+
+  try {
+    dragApi.onHandleTouchStart({
+      touches: [{ clientX: 100, clientY: 200 }],
+      target: null
+    })
+
+    let prevented = false
+    dragApi.onBodyTouchMove({
+      touches: [{ clientX: 100, clientY: 202 }],
+      cancelable: true,
+      preventDefault() {
+        prevented = true
+      }
+    })
+    assert.equal(prevented, true, 'Expected preventDefault() on first 2px handle drag before 6px threshold')
+  } finally {
+    scope.stop()
   }
 })

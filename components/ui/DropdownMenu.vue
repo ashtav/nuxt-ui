@@ -101,8 +101,9 @@
           :class="[
             menuContainerClass,
             useMobileSheet
-              ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl overflow-hidden flex flex-col box-border will-change-transform z-[9995] !p-0'
+              ? 'fixed inset-x-3 w-auto max-w-md mx-auto max-h-[75dvh] rounded-2xl shadow-2xl overflow-hidden overscroll-none flex flex-col box-border will-change-transform z-[9995] !p-0'
               : [computedWidthClass, shouldTeleport ? '' : props.zIndex + ' absolute ' + positionClasses],
+            useMobileSheet && isSheetDragging ? 'touch-none' : '',
             useMobileSheet && !isSheetDragging ? 'transition-transform duration-200 ease-out' : ''
           ]"
           :style="useMobileSheet ? [mobileSheetStyle, sheetDragStyle] : [shouldTeleport ? teleportStyle : {}, computedWidthStyle]"
@@ -329,10 +330,38 @@ function registerActiveDropdown(closeFn: () => void) {
 function unregisterActiveDropdown(closeFn: () => void) {
   activeDropdownCloseCallbacks.delete(closeFn)
 }
+
+let mobileSheetScrollLockCount = 0
+let savedBodyOverflow = ''
+let savedBodyOverscrollBehavior = ''
+let savedHtmlOverscrollBehavior = ''
+
+function acquireMobileSheetScrollLock() {
+  if (typeof document === 'undefined' || !document.body || !document.documentElement) return
+  if (mobileSheetScrollLockCount === 0) {
+    savedBodyOverflow = document.body.style.overflow
+    savedBodyOverscrollBehavior = document.body.style.overscrollBehavior
+    savedHtmlOverscrollBehavior = document.documentElement.style.overscrollBehavior
+    document.body.style.overflow = 'hidden'
+    document.body.style.overscrollBehavior = 'none'
+    document.documentElement.style.overscrollBehavior = 'none'
+  }
+  mobileSheetScrollLockCount += 1
+}
+
+function releaseMobileSheetScrollLock() {
+  if (typeof document === 'undefined' || !document.body || !document.documentElement || mobileSheetScrollLockCount === 0) return
+  mobileSheetScrollLockCount -= 1
+  if (mobileSheetScrollLockCount === 0) {
+    document.body.style.overflow = savedBodyOverflow
+    document.body.style.overscrollBehavior = savedBodyOverscrollBehavior
+    document.documentElement.style.overscrollBehavior = savedHtmlOverscrollBehavior
+  }
+}
 </script>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted, computed, nextTick } from 'vue'
+import { ref, watch, onMounted, onUnmounted, onScopeDispose, computed, nextTick } from 'vue'
 import type { CSSProperties } from 'vue'
 import { useKeys } from '../../composables/useKeys'
 import { useBottomSheetDrag } from '../../composables/useBottomSheetDrag'
@@ -535,6 +564,17 @@ const getItemButtonClass = (item: DropdownItem) => {
 const keys = useKeys()
 
 const isOpen = ref(false)
+let hasMobileSheetScrollLock = false
+
+const syncMobileSheetScrollLock = (shouldLock: boolean) => {
+  if (shouldLock && !hasMobileSheetScrollLock) {
+    acquireMobileSheetScrollLock()
+    hasMobileSheetScrollLock = true
+  } else if (!shouldLock && hasMobileSheetScrollLock) {
+    releaseMobileSheetScrollLock()
+    hasMobileSheetScrollLock = false
+  }
+}
 const expandedMobileSubmenu = ref<number | null>(null)
 const toggleMobileSubmenu = (index: number) => {
   expandedMobileSubmenu.value = expandedMobileSubmenu.value === index ? null : index
@@ -1013,6 +1053,7 @@ const positionClasses = computed(() => {
 let clickOutsideTimeout: any = null
 
 const open = () => {
+  updateMobileViewport()
   isOpen.value = true
 }
 
@@ -1054,6 +1095,10 @@ const handleMenuKeydown = (event: KeyboardEvent) => {
   }
 }
 
+watch(() => useMobileSheet.value && isOpen.value, (shouldLock) => {
+  syncMobileSheetScrollLock(shouldLock)
+}, { immediate: true })
+
 watch(isOpen, (newVal) => {
   if (newVal) {
     updateMobileViewport()
@@ -1087,7 +1132,12 @@ onMounted(() => {
   window.addEventListener('resize', updateMobileViewport)
 })
 
+onScopeDispose(() => {
+  syncMobileSheetScrollLock(false)
+})
+
 onUnmounted(() => {
+  syncMobileSheetScrollLock(false)
   window.removeEventListener('resize', updateMobileViewport)
   unregisterActiveDropdown(close)
   cancelHoldTimer()
