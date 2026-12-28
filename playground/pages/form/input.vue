@@ -160,14 +160,16 @@
               label="Amount (ID Currency + Decimal)"
               placeholder="13.000,50"
               formatters="currency"
+              :allow-decimal="true"
               prefixIcon="wallet-02"
-              hint="Dot thousands (.), comma decimal (,). Press K for +000."
+              hint="Opt-in :allow-decimal='true'. Dot thousands (.), comma decimal (,). Press K for +000."
             />
             <FormInput
               v-model="examples.usdCurrency"
               label="USD Price (EN Separators)"
               placeholder="13,000.50"
               formatters="currency"
+              :allow-decimal="true"
               thousands-separator=","
               decimal-separator="."
               prefixIcon="dollar-01"
@@ -293,8 +295,8 @@
             <tr>
               <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">allowDecimal / decimalScale</td>
               <td class="px-4 py-3 font-mono">boolean / number</td>
-              <td class="px-4 py-3 font-mono">true / 2</td>
-              <td class="px-4 py-3">Allows decimal input in <code>currency</code> mode and limits fractional digits.</td>
+              <td class="px-4 py-3 font-mono">false / 2</td>
+              <td class="px-4 py-3">Opt-in decimal input in <code>currency</code> mode and limits fractional digits (falls back to <code>appConfig.nuxtUi.currency</code>).</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">maxLength</td>

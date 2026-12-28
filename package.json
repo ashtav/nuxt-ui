@@ -8,7 +8,8 @@
     "dev": "nuxt dev playground",
     "build": "nuxt build playground",
     "generate": "nuxt generate playground",
-    "preview": "nuxt preview playground"
+    "preview": "nuxt preview playground",
+    "test": "node --test tests/*.test.mjs"
   },
   "files": [
     "assets",

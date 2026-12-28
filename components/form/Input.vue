@@ -161,7 +161,7 @@ interface Props {
   autocomplete?: boolean
   /** Allow leading negative sign (-) for 'currency' and 'numeric' formatters. Defaults to false. */
   allowNegative?: boolean
-  /** Allow decimal input for 'currency' formatter. Defaults to true. */
+  /** Allow decimal input for 'currency' formatter. Defaults to false (or appConfig.nuxtUi?.currency?.allowDecimal). */
   allowDecimal?: boolean
   /** Maximum decimal digits for 'currency' / 'decimal' formatters. Defaults to 2 for currency. */
   decimalScale?: number
@@ -190,10 +190,10 @@ const props = withDefaults(defineProps<Props>(), {
   loadingText: 'Prosessing...',
   autocomplete: false,
   allowNegative: false,
-  allowDecimal: true,
+  allowDecimal: undefined,
   decimalScale: undefined,
-  thousandsSeparator: '.',
-  decimalSeparator: ',',
+  thousandsSeparator: undefined,
+  decimalSeparator: undefined,
   autofocus: false
 })
 
@@ -305,20 +305,48 @@ const isNumericOrCurrency = computed(() => {
   return activeFormatters.value.includes('numeric') || activeFormatters.value.includes('currency')
 })
 
-const effectiveDecimalSeparator = computed<',' | '.'>(() =>
-  props.decimalSeparator === '.' ? '.' : ','
-)
+interface AppCurrencyConfig {
+  allowDecimal?: boolean
+  thousandsSeparator?: '.' | ','
+  decimalSeparator?: ',' | '.'
+  decimalScale?: number
+}
+
+const appCurrencyConfig = computed<AppCurrencyConfig | undefined>(() => {
+  try {
+    if (typeof useAppConfig === 'function') {
+      return (useAppConfig() as { nuxtUi?: { currency?: AppCurrencyConfig } })?.nuxtUi?.currency
+    }
+  } catch {
+    // Safe fallback when running outside Nuxt app context (e.g. isolated unit tests)
+  }
+  return undefined
+})
+
+const effectiveAllowDecimal = computed<boolean>(() => {
+  if (props.allowDecimal !== undefined) return props.allowDecimal
+  return appCurrencyConfig.value?.allowDecimal ?? false
+})
+
+const effectiveDecimalScale = computed<number | undefined>(() => {
+  return props.decimalScale !== undefined ? props.decimalScale : appCurrencyConfig.value?.decimalScale
+})
+
+const effectiveDecimalSeparator = computed<',' | '.'>(() => {
+  const raw = props.decimalSeparator ?? appCurrencyConfig.value?.decimalSeparator
+  return raw === '.' ? '.' : ','
+})
 
 const effectiveThousandsSeparator = computed<'.' | ','>(() => {
   const dec = effectiveDecimalSeparator.value
-  const raw = props.thousandsSeparator
+  const raw = props.thousandsSeparator ?? appCurrencyConfig.value?.thousandsSeparator
   if (raw && raw !== dec) return raw
   return dec === ',' ? '.' : ','
 })
 
 const isDecimalAllowed = computed(() =>
   activeFormatters.value.includes('decimal') ||
-  (activeFormatters.value.includes('currency') && props.allowDecimal)
+  (activeFormatters.value.includes('currency') && effectiveAllowDecimal.value)
 )
 
 // Resolve input title tooltip. Prioritises custom title, falling back to full string model value
@@ -352,10 +380,10 @@ const inputType = computed(() => {
 
 // Determine input mode for mobile keyboard mapping
 const inputMode = computed(() => {
-  if (activeFormatters.value.includes('currency') || activeFormatters.value.includes('decimal')) {
+  if (activeFormatters.value.includes('decimal') || (activeFormatters.value.includes('currency') && effectiveAllowDecimal.value)) {
     return 'decimal'
   }
-  if (activeFormatters.value.includes('numeric')) {
+  if (isNumericOrCurrency.value) {
     return 'numeric'
   }
   if (activeFormatters.value.includes('phone')) {
@@ -486,13 +514,13 @@ const applyFormat = (val: string, fromNumber = false): string => {
       normalized = normalized.split(thouSep).join('')
     }
 
-    if (props.allowDecimal) {
+    if (effectiveAllowDecimal.value) {
       const escapedDec = decSep === '.' ? '\\.' : ','
       normalized = normalized.replace(new RegExp(`[^0-9${escapedDec}]`, 'g'), '')
       const sepIndex = normalized.indexOf(decSep)
       let intPart = sepIndex >= 0 ? normalized.slice(0, sepIndex) : normalized
       let fracPart = sepIndex >= 0 ? normalized.slice(sepIndex + 1).replace(new RegExp(escapedDec, 'g'), '') : ''
-      const maxScale = props.decimalScale ?? 2
+      const maxScale = effectiveDecimalScale.value ?? 2
       if (maxScale >= 0) {
         fracPart = fracPart.slice(0, maxScale)
       }
@@ -517,8 +545,8 @@ const applyFormat = (val: string, fromNumber = false): string => {
     const sepIndex = normalized.indexOf(decSep)
     const intPart = sepIndex >= 0 ? normalized.slice(0, sepIndex) : normalized
     let fracPart = sepIndex >= 0 ? normalized.slice(sepIndex + 1).replace(new RegExp(escapedDec, 'g'), '') : ''
-    if (props.decimalScale !== undefined && props.decimalScale >= 0) {
-      fracPart = fracPart.slice(0, props.decimalScale)
+    if (effectiveDecimalScale.value !== undefined && effectiveDecimalScale.value >= 0) {
+      fracPart = fracPart.slice(0, effectiveDecimalScale.value)
     }
     const sign = isNegative ? '-' : ''
     result = sepIndex >= 0 ? `${sign}${intPart || '0'}${decSep}${fracPart}` : `${sign}${intPart}`
