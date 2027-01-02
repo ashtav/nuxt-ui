@@ -14,12 +14,15 @@
     </span>
 
     <!-- Optional Leading Icon -->
-    <Icon v-if="icon" :name="icon" class="shrink-0" :class="iconSizeClass" />
+    <Icon v-if="icon" :name="icon" class="shrink-0" :style="iconSizeStyle" />
 
     <!-- Label / Slot -->
-    <span class="leading-none">
+    <span v-if="$slots.default || label" class="leading-none">
       <slot>{{ label }}</slot>
     </span>
+
+    <!-- Optional Trailing Icon -->
+    <Icon v-if="trailingIcon" :name="trailingIcon" class="shrink-0" :style="iconSizeStyle" />
 
     <!-- Optional Closable X Button -->
     <button
@@ -29,7 +32,7 @@
       aria-label="Remove"
       @click.stop="emit('close')"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" :class="closeIconSizeClass">
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </svg>
@@ -50,6 +53,7 @@ const props = withDefaults(defineProps<{
   variant?: BadgeVariant
   size?: BadgeSize
   icon?: string
+  trailingIcon?: string
   dot?: boolean
   pulse?: boolean
   pill?: boolean
@@ -60,6 +64,7 @@ const props = withDefaults(defineProps<{
   variant: 'soft',
   size: 'sm',
   icon: '',
+  trailingIcon: '',
   dot: false,
   pulse: false,
   pill: true,
@@ -78,7 +83,18 @@ const sizeClasses = computed(() => {
   return 'h-6 px-2.5 text-[11px] gap-1.5'
 })
 
-const iconSizeClass = computed(() => (props.size === 'xs' ? 'text-[10px]' : 'text-xs'))
+// Match icon optical size to badge font size (xs: 10px, sm: 11px, md: 12px) by overriding Icon.vue's --tblr-icon-size
+const iconSizeStyle = computed(() => {
+  if (props.size === 'xs') return { '--tblr-icon-size': '11px' }
+  if (props.size === 'md') return { '--tblr-icon-size': '14px' }
+  return { '--tblr-icon-size': '12px' }
+})
+
+const closeIconSizeClass = computed(() => {
+  if (props.size === 'xs') return 'h-2.5 w-2.5'
+  if (props.size === 'md') return 'h-3.5 w-3.5'
+  return 'h-3 w-3'
+})
 
 const dotColorClass = computed(() => {
   const map: Record<BadgeColor, string> = {

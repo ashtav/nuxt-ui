@@ -10,7 +10,7 @@
     <div class="space-y-2.5">
       <div
         v-if="imageSrc"
-        class="ui-cropper-container relative h-[360px] w-full overflow-hidden bg-slate-900 dark:bg-theme-app rounded-xl border border-slate-200 dark:border-theme-border"
+        class="ui-cropper-container relative h-[min(360px,48dvh)] w-full overflow-hidden bg-slate-900 dark:bg-theme-app rounded-xl border border-slate-200 dark:border-theme-border"
         :style="{ '--active-filter': selectedFilter.css }"
       >
         <Cropper
@@ -18,7 +18,7 @@
           :src="imageSrc"
           :stencil-component="shape === 'circle' ? CircleStencil : RectangleStencil"
           :stencil-props="aspectRatio ? { aspectRatio } : {}"
-          image-restriction="fill-area"
+          image-restriction="fit-area"
           :default-size="defaultSize"
           :size-restrictions-algorithm="sizeRestrictionsAlgorithm"
           class="h-full w-full"
@@ -73,6 +73,7 @@
 
       <!-- Inline Filter Selector (Smooth CSS Grid Height Transition) -->
       <div
+        ref="filterContainerRef"
         class="grid transition-all duration-200 ease-out"
         :class="isFilterOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 !mt-0'"
       >
@@ -119,10 +120,10 @@
 
     <template #footer>
       <div class="flex items-center justify-end gap-2.5">
-        <UiButton variant="outline" size="sm" rounded="rounded-lg" :disabled="loading || isProcessing" @click="emit('close')">
+        <UiButton variant="outline" rounded="rounded-lg" :disabled="loading || isProcessing" @click="emit('close')">
           Cancel
         </UiButton>
-        <UiButton variant="primary" size="sm" rounded="rounded-lg" :loading="loading || isProcessing" :disabled="loading || isProcessing" @click="handleCropSubmit">
+        <UiButton variant="primary" rounded="rounded-lg" :loading="loading || isProcessing" :disabled="loading || isProcessing" @click="handleCropSubmit">
           {{ confirmText }}
         </UiButton>
       </div>
@@ -131,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { Cropper, CircleStencil, RectangleStencil } from 'vue-advanced-cropper'
 import 'vue-advanced-cropper/dist/style.css'
 
@@ -179,7 +180,17 @@ const emit = defineEmits<{
 }>()
 
 const isFilterOpen = ref(false)
+const filterContainerRef = ref<HTMLElement | null>(null)
 const currentFilterId = ref('normal')
+
+watch(isFilterOpen, (opened) => {
+  if (!opened) return
+  nextTick(() => {
+    setTimeout(() => {
+      filterContainerRef.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 220)
+  })
+})
 const defaultFilter = filterList[0]!
 const selectedFilter = computed<FilterOption>(() => filterList.find(f => f.id === currentFilterId.value) ?? defaultFilter)
 
@@ -188,12 +199,29 @@ const isProcessing = ref(false)
 
 function defaultSize({ visibleArea, imageSize }: { visibleArea?: any; imageSize?: any }) {
   const area = visibleArea || imageSize
-  const size = Math.round(Math.min(area.width, area.height) * 0.8)
-  return { width: size, height: size }
+  if (props.aspectRatio) {
+    const maxW = area.width * 0.85
+    const maxH = area.height * 0.85
+    let width = maxW
+    let height = width / props.aspectRatio
+    if (height > maxH) {
+      height = maxH
+      width = height * props.aspectRatio
+    }
+    return {
+      width: Math.round(width),
+      height: Math.round(height)
+    }
+  }
+  return {
+    width: Math.round(area.width * 0.8),
+    height: Math.round(area.height * 0.8)
+  }
 }
 
 function sizeRestrictionsAlgorithm({ imageSize }: { imageSize: { width: number; height: number } }) {
-  const minDimension = Math.max(120, Math.round(Math.min(imageSize.width, imageSize.height) * 0.25))
+  const minSide = Math.min(imageSize.width, imageSize.height)
+  const minDimension = Math.min(minSide, Math.max(60, Math.round(minSide * 0.15)))
   return {
     minWidth: minDimension,
     minHeight: minDimension,

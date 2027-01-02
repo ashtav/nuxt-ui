@@ -30,12 +30,19 @@
         </div>
       </DocExampleCard>
 
-      <DocExampleCard title="2. Status Dots, Icons & Closable" description="Live pulsing dots, icons, and dismissible tag chips." :code="codes.features">
-        <div class="flex flex-wrap items-center gap-2">
-          <UiBadge color="emerald" dot pulse>Live Now</UiBadge>
-          <UiBadge color="blue" icon="sparkles">AI Beta</UiBadge>
-          <UiBadge color="purple" :pill="false" size="md">v2.4.0</UiBadge>
-          <UiBadge v-for="tag in tags" :key="tag" color="slate" closable @close="tags = tags.filter(t => t !== tag)">{{ tag }}</UiBadge>
+      <DocExampleCard title="2. Status Dots, Icons & Closable" description="Live pulsing dots, size-matched leading/trailing icons, and dismissible tag chips." :code="codes.features">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <UiBadge color="emerald" dot pulse>Live Now</UiBadge>
+            <UiBadge color="blue" icon="sparkles" size="xs">XS Icon</UiBadge>
+            <UiBadge color="blue" icon="sparkles" size="sm">SM Icon</UiBadge>
+            <UiBadge color="blue" icon="sparkles" size="md">MD Icon</UiBadge>
+            <UiBadge color="purple" trailing-icon="arrow-right-01" size="sm">Upgrade</UiBadge>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <UiBadge color="purple" :pill="false" size="md">v2.4.0</UiBadge>
+            <UiBadge v-for="tag in tags" :key="tag" color="slate" closable @close="tags = tags.filter(t => t !== tag)">{{ tag }}</UiBadge>
+          </div>
         </div>
       </DocExampleCard>
     </section>
@@ -60,7 +67,7 @@
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">label / default slot</td><td class="px-4 py-3 font-mono text-slate-500">string</td><td class="px-4 py-3 font-mono text-slate-500">''</td><td class="px-4 py-3">Text displayed inside the badge.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">color</td><td class="px-4 py-3 font-mono text-slate-500">'emerald' | 'blue' | 'amber' | 'rose' | 'purple' | 'slate'</td><td class="px-4 py-3 font-mono text-slate-500">'emerald'</td><td class="px-4 py-3">Semantic color theme.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">variant / size</td><td class="px-4 py-3 font-mono text-slate-500">'soft' | 'solid' | 'outline' / 'xs' | 'sm' | 'md'</td><td class="px-4 py-3 font-mono text-slate-500">'soft' / 'sm'</td><td class="px-4 py-3">Visual style and fixed symmetrical height (h-5 / h-6 / h-7).</td></tr>
-            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">dot / pulse / icon</td><td class="px-4 py-3 font-mono text-slate-500">boolean / boolean / string</td><td class="px-4 py-3 font-mono text-slate-500">false / false / ''</td><td class="px-4 py-3">Optional leading status dot (with optional ping) or Hugeicons name.</td></tr>
+            <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">dot / pulse / icon / trailingIcon</td><td class="px-4 py-3 font-mono text-slate-500">boolean / boolean / string / string</td><td class="px-4 py-3 font-mono text-slate-500">false / false / '' / ''</td><td class="px-4 py-3">Optional leading status dot (with optional ping) or Hugeicons leading/trailing icons matched to badge size.</td></tr>
             <tr><td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">pill / closable / @close</td><td class="px-4 py-3 font-mono text-slate-500">boolean / boolean / event</td><td class="px-4 py-3 font-mono text-slate-500">true / false</td><td class="px-4 py-3">Full rounded-full pill vs rounded-md, and dismissible X button.</td></tr>
           </tbody>
         </table>
@@ -75,7 +82,7 @@ definePageMeta({ title: 'UiBadge Showcase' })
 const tags = ref(['Vue 3', 'Nuxt 4', 'Tailwind'])
 const codes = {
   colors: `<UiBadge color="emerald">Active</UiBadge>\n<UiBadge variant="solid" color="blue">New</UiBadge>\n<UiBadge variant="outline" color="rose">Urgent</UiBadge>`,
-  features: `<UiBadge color="emerald" dot pulse>Live Now</UiBadge>\n<UiBadge color="blue" icon="sparkles">AI Beta</UiBadge>\n<UiBadge color="slate" closable @close="remove">Vue 3</UiBadge>`
+  features: `<UiBadge color="emerald" dot pulse>Live Now</UiBadge>\n<UiBadge color="blue" icon="sparkles" size="xs">XS Icon</UiBadge>\n<UiBadge color="blue" icon="sparkles" size="sm">SM Icon</UiBadge>\n<UiBadge color="purple" trailing-icon="arrow-right-01">Upgrade</UiBadge>\n<UiBadge color="slate" closable @close="remove">Vue 3</UiBadge>`
 }
 </script>
 

@@ -15,6 +15,7 @@
           ref="inputRef"
           v-model="query"
           type="text"
+          autofocus
           placeholder="Search components, charts, templates, docs..."
           class="flex-1 bg-transparent text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
           @keydown.esc="emit('update:open', false)"
@@ -243,8 +244,17 @@ watch(() => props.open, (isOpen) => {
     loadRecents()
     query.value = ''
     activeIndex.value = 0
+    const focusSearchInput = () => {
+      if (props.open) {
+        inputRef.value?.focus({ preventScroll: true })
+      }
+    }
     nextTick(() => {
-      inputRef.value?.focus({ preventScroll: true })
+      focusSearchInput()
+      if (typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(focusSearchInput)
+      }
+      setTimeout(focusSearchInput, 60)
     })
   }
 })

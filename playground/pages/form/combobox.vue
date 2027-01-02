@@ -149,7 +149,9 @@ const apiProps = [
   { name: 'allowCustom', type: 'boolean', default: 'false', description: 'Allows creating new options not in the list.' },
   { name: 'validation', type: "'email'", default: 'undefined', description: 'Validates custom added tags as email addresses.' },
   { name: 'max', type: 'number', default: 'undefined', description: 'Maximum number of tags that can be selected.' },
-  { name: 'serverSide / loading', type: 'boolean', default: 'false', description: 'Disables client filtering and shows loading spinner for async search.' }
+  { name: 'serverSide / loading', type: 'boolean', default: 'false', description: 'Disables client filtering and shows loading spinner for async search.' },
+  { name: 'mobileSheet', type: 'boolean', default: 'true', description: 'Renders options in a draggable bottom sheet modal on mobile viewports (< 768px), matching FormSelect.' },
+  { name: 'searchAutofocus', type: 'boolean', default: 'false', description: 'Autofocuses the search input when the mobile bottom sheet opens.' }
 ]
 </script>
 

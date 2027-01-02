@@ -27,17 +27,18 @@
       :aria-label="option.label || option.tooltip || option.value"
       :title="option.tooltip"
       @click="selectScrollTab(option.value, idx)"
-      class="text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap shrink-0 relative z-10 cursor-pointer inline-flex items-center gap-1.5"
+      class="text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap relative z-10 cursor-pointer inline-flex items-center gap-1.5"
       :class="[
         !option.label && getTabCount(option) === null ? 'px-2.5' : 'px-3.5',
         variant === 'underline' ? 'py-2.5' : 'py-1.5',
+        expandedButtonClass,
         modelValue === option.value
           ? 'text-theme-primary font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200'
       ]"
     >
       <Icon v-if="option.icon" :name="option.icon" class="text-[14px] shrink-0" />
-      <span v-if="option.label">{{ option.label }}</span>
+      <span v-if="option.label" :class="expanded ? 'truncate' : ''">{{ option.label }}</span>
       <span
         v-if="getTabCount(option) !== null"
         class="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none transition-colors"
@@ -82,10 +83,11 @@
       :aria-label="option.label || option.tooltip || option.value"
       :title="option.tooltip"
       @click="selectTab(option.value)"
-      class="text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+      class="text-xs font-medium rounded-lg capitalize transition-colors duration-200 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"
       :class="[
         !option.label && getTabCount(option) === null ? 'px-2.5' : 'px-3.5',
         variant === 'underline' ? 'py-2.5' : 'py-1.5',
+        expandedButtonClass,
         modelValue === option.value
           ? 'text-theme-primary font-semibold'
           : 'text-slate-500 hover:text-slate-850 dark:hover:text-slate-200',
@@ -93,7 +95,7 @@
       ]"
     >
       <Icon v-if="option.icon" :name="option.icon" class="text-[14px] shrink-0" />
-      <span v-if="option.label">{{ option.label }}</span>
+      <span v-if="option.label" :class="expanded ? 'truncate' : ''">{{ option.label }}</span>
       <span
         v-if="getTabCount(option) !== null"
         class="px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-none transition-colors"
@@ -156,10 +158,19 @@ const props = withDefaults(defineProps<{
   truncate?: boolean
   /** Shows bottom hairline border for underline variant */
   bordered?: boolean
+  /** Expand tabs to equal widths. Use 'mobile' to expand only on mobile (< 640px) without stretching on desktop. */
+  expanded?: boolean | 'mobile'
 }>(), {
   variant: 'pill',
   truncate: true,
-  bordered: true
+  bordered: true,
+  expanded: false
+})
+
+const expandedButtonClass = computed(() => {
+  if (props.expanded === true) return 'flex-1 basis-0 min-w-0 justify-center'
+  if (props.expanded === 'mobile') return 'flex-1 basis-0 min-w-0 justify-center sm:flex-none sm:basis-auto sm:justify-start'
+  return 'shrink-0'
 })
 
 const modelValue = defineModel<string>({ required: true })
@@ -291,6 +302,13 @@ const toggleDropdown = (e: Event) => {
 const calculateLayout = () => {
   if (!containerRef.value) return
 
+  const isCurrentlyExpanded = props.expanded === true || (props.expanded === 'mobile' && typeof window !== 'undefined' && window.innerWidth < 640)
+  if (isCurrentlyExpanded) {
+    visibleCount.value = props.options.length
+    nextTick(() => updatePills(true))
+    return
+  }
+
   const containerWidth = containerRef.value.clientWidth
   if (containerWidth === 0) return
 
@@ -333,6 +351,7 @@ const handleClickOutside = (e: MouseEvent) => {
 
 // Resize Observer to trigger layout calculation
 let resizeObserver: ResizeObserver | null = null
+let mobileResizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
   nextTick(() => {
@@ -355,12 +374,36 @@ onMounted(() => {
     })
     resizeObserver.observe(containerRef.value)
   }
+
+  if (mobileContainerRef.value) {
+    mobileResizeObserver = new ResizeObserver(() => {
+      updatePills(true)
+    })
+    mobileResizeObserver.observe(mobileContainerRef.value)
+  }
 })
 
 onUnmounted(() => {
   window.removeEventListener('click', handleClickOutside)
   if (resizeObserver) {
     resizeObserver.disconnect()
+  }
+  if (mobileResizeObserver) {
+    mobileResizeObserver.disconnect()
+  }
+})
+
+watch(mobileContainerRef, (el) => {
+  if (mobileResizeObserver) {
+    mobileResizeObserver.disconnect()
+    mobileResizeObserver = null
+  }
+  if (el) {
+    mobileResizeObserver = new ResizeObserver(() => {
+      updatePills(true)
+    })
+    mobileResizeObserver.observe(el)
+    nextTick(() => updatePills(false))
   }
 })
 
@@ -381,8 +424,8 @@ watch(containerRef, (el) => {
   }
 })
 
-// Recalculate on options, truncate, or modelValue change
-watch([() => props.options, () => props.truncate, () => modelValue.value], () => {
+// Recalculate on options, truncate, expanded, or modelValue change
+watch([() => props.options, () => props.truncate, () => props.expanded, () => modelValue.value], () => {
   nextTick(() => {
     if (props.truncate) {
       calculateLayout()

@@ -42,6 +42,7 @@
                   :readonly="playground.readonly"
                   :clearable="playground.clearable"
                   :loading="playground.loading"
+                  :pasteable="playground.pasteable"
                   :error="playground.hasError ? playground.errorMessage : false"
                   :hint="playground.hint"
                   :maxLength="playground.maxLength ? Number(playground.maxLength) : undefined"
@@ -99,6 +100,7 @@
                 <FormSwitch v-model="playground.disabled" label="Disabled" />
                 <FormSwitch v-model="playground.readonly" label="Readonly" />
                 <FormSwitch v-model="playground.loading" label="Loading" />
+                <FormSwitch v-model="playground.pasteable" label="Paste Button" />
                 <FormSwitch v-model="playground.hasError" label="Error State" />
               </div>
             </div>
@@ -237,6 +239,14 @@
                 }
               ]"
             />
+            <FormInput
+              v-model="examples.inviteCode"
+              label="Invite / Token (Pasteable)"
+              placeholder="Click paste icon to paste from clipboard..."
+              prefixIcon="key-01"
+              pasteable
+              hint="Shows an icon-only paste button that reads from clipboard."
+            />
           </div>
         </div>
       </div>
@@ -297,6 +307,12 @@
               <td class="px-4 py-3 font-mono">boolean / number</td>
               <td class="px-4 py-3 font-mono">false / 2</td>
               <td class="px-4 py-3">Opt-in decimal input in <code>currency</code> mode and limits fractional digits (falls back to <code>appConfig.nuxtUi.currency</code>).</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">pasteable</td>
+              <td class="px-4 py-3 font-mono">boolean</td>
+              <td class="px-4 py-3 font-mono">undefined (true for url)</td>
+              <td class="px-4 py-3">Shows an icon-only paste-from-clipboard button on the right side of the input.</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-mono font-semibold text-emerald-600 dark:text-emerald-400">maxLength</td>
@@ -388,6 +404,7 @@ const playground = reactive({
   readonly: false,
   clearable: true,
   loading: false,
+  pasteable: false,
   hasError: false,
   errorMessage: 'Username cannot be blank!'
 })
@@ -401,7 +418,8 @@ const examples = reactive({
   code: 'DISCOUNT-50',
   bio: 'Fullstack Vue & Nuxt Engineer',
   errorInput: 'admin',
-  apiKey: 'nx_live_948f9328a9b34891b29a'
+  apiKey: 'nx_live_948f9328a9b34891b29a',
+  inviteCode: ''
 })
 
 const copyApiKey = () => {
@@ -429,6 +447,7 @@ const generatedCode = computed(() => {
   if (playground.disabled) parts.push('  disabled')
   if (playground.readonly) parts.push('  readonly')
   if (playground.loading) parts.push('  loading')
+  if (playground.pasteable) parts.push('  pasteable')
   if (playground.hasError) parts.push(`  error="${playground.errorMessage}"`)
   if (playground.hint) parts.push(`  hint="${playground.hint}"`)
   parts.push('/>')

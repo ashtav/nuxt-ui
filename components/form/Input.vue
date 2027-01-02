@@ -169,6 +169,8 @@ interface Props {
   thousandsSeparator?: '.' | ','
   /** Decimal (radix) separator for 'currency' / 'decimal' formatters (',' or '.'). Never matches thousandsSeparator. */
   decimalSeparator?: ',' | '.'
+  /** Show an icon-only paste-from-clipboard suffix button. Defaults to true for type="url", false otherwise. */
+  pasteable?: boolean
   autofocus?: boolean
 }
 
@@ -194,6 +196,7 @@ const props = withDefaults(defineProps<Props>(), {
   decimalScale: undefined,
   thousandsSeparator: undefined,
   decimalSeparator: undefined,
+  pasteable: undefined,
   autofocus: false
 })
 
@@ -238,15 +241,21 @@ const handlePasteFromClipboard = async () => {
   }
 }
 
-// Compute merged suffixes, automatically appending 'file-paste' icon button for type="url"
+// Show paste-from-clipboard icon suffix when pasteable is true (or automatically for type="url" unless explicitly false)
+const showPasteButton = computed(() => {
+  return props.pasteable !== undefined ? props.pasteable : isUrl.value
+})
+
+// Compute merged suffixes, appending 'file-paste' icon button when showPasteButton is true
 const effectiveSuffixes = computed<Suffix[]>(() => {
   const list = [...(props.suffixes || [])]
-  if (isUrl.value) {
+  if (showPasteButton.value) {
     const hasPaste = list.some(s => s.label?.toLowerCase() === 'paste' || s.icon === 'file-paste')
     if (!hasPaste) {
       list.push({
         icon: 'file-paste',
         title: 'Paste',
+        disabled: props.readonly || undefined,
         click: handlePasteFromClipboard
       })
     }
